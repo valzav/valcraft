@@ -1,0 +1,1 @@
+stop 2026-11-03: Three final runs failed because of the feature after the default branch moved, and the owner chooses between fixing further and changing the approach. The last failure: `tests/test_cli.py` fails on the merged `list` output.

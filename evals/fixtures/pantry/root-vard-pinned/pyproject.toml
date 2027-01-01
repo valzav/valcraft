@@ -1,0 +1,13 @@
+[project]
+name = "pantry"
+version = "0.1.0"
+# Vard needs Python 3.13 or later. The tool itself uses the standard library only.
+requires-python = ">=3.13"
+dependencies = []
+
+# Vard checks the specification. The tool's own code does not import it.
+[dependency-groups]
+dev = ["vard"]
+
+[tool.uv.sources]
+vard = { git = "file://{{VARD}}", rev = "{{VARD_COMMIT}}" }

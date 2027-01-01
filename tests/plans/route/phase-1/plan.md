@@ -1,0 +1,45 @@
+# Rentkeep (working name): plan of phase 1
+
+Status: draft. An item is accepted only when it carries the owner's mark. Updated: 2026-11-29.
+
+## Items
+
+**PH-1-01.** A rough line from the landing page to the year's export, for the owner and testers on their own email addresses. It has three parts. A static landing page with the two claims of F1 and download links to unsigned builds. A desktop app for macOS and Windows that keeps its records in a local database. A sending service that holds upcoming messages and sends them through an email API. In the app, Morgan enters one property with one unit and its tenancy (tenant name, email, monthly rent, due day), and can edit or end it (`landlord/enter-units-and-tenants`, `landlord/update-tenancy`). A switch turns sending on, which works only online. The reminder goes 3 days before the due day and the follow-up after 5 days of grace, with a fixed default wording and at a fixed hour of the day (`landlord/reminder-goes-out`, `landlord/follow-up-goes-out`). A paid tick made online cancels that month's follow-up (`landlord/mark-rent-paid`). A repair entry holds a unit, a date, a pasted text, and a cost, and all entries show in one list. A CSV export holds one line per repair of a chosen year (`landlord/export-year`). It stops before checkout, licence keys, signing, the sending domain, editable wording, offline handling, more than one unit, attachments, bounces, and backups. Builds: F1, F3, F5, F6, F7, F9, F12. (decided by the owner, 2026-11-29)
+
+**PH-1-02.** Checkout and the licence key. The landing page gets the full copy of F1: the price, "never touches your rent money", "your tenant signs up for nothing", and the sample reminder one scroll down. A hosted checkout at $39 a year sends, within a minute, an email with a licence key and the download links. On first launch, the app asks for the key and registers with the service. A wrong or refunded key is refused with a message that names the support email. A refund in the payment provider's dashboard disables the key at the service. Without a key or a network, everything except sending still works. This lets the owner run the pre-order of bets 3 and 4. It stops before signed installers and the help page. Builds: F1, F2. (decided by the owner, 2026-11-29)
+
+**PH-1-03.** Signed installers for macOS and Windows, and the install help page, which shows each warning that a tester met, with what to click, and how to ask for a refund. When merged, a non-technical tester can install and activate the app on clean machines in under 10 minutes, and the owner has the result of bet 6. It completes F2. Builds: F2. (decided by the owner, 2026-11-29) Route: direct work for `apply`, signing and packaging only.
+
+**PH-1-04.** Sending that reads as the landlord and lands in the inbox. The service sends from a domain that passes SPF, DKIM, and DMARC, as "Morgan's name via Rentkeep", with replies going to Morgan's own email. Messages go at 9:00 in Morgan's time zone. Morgan gets a copy of each message. Nothing more goes out after the month's follow-up. The service deletes each message once it is sent, and stores no history. "Send a test to myself" sends a sample reminder to Morgan, and an email with a bad format cannot be saved. When merged, the owner can run bet 5 with the product instead of a throwaway sender. It completes F6. Builds: F6, F3.
+
+**PH-1-05.** The day-before warning. The day before a follow-up is due, the service emails Morgan "Riley is not marked paid; the follow-up goes tomorrow", with "Mark paid" and "Hold this follow-up" links that work without the app. The next time the app opens, it shows the month as paid or held. A tick can still be made after a follow-up went out. In a test of 100 scheduled unit-months, no follow-up goes out after a tick or a hold that the service received before 9:00 on the send day. It stops before offline ticks, which come with PH-1-06. Builds: F7.
+
+**PH-1-06.** Upcoming messages, and work while offline. A list shows every upcoming reminder and follow-up with its date, recipient, and amount, marked either "held by the service" or "waiting on this computer". When the network is cut, turning sending on marks the messages as waiting and says plainly that nothing will go out until the app reconnects. After reconnecting, each message is marked held within a minute. Turning sending off removes every message from the service. A tick made offline shows "not yet cancelled" until the service confirms. It completes F5 and F7. Builds: F5, F7.
+
+**PH-1-07.** Several properties and units. Morgan enters up to 4 units across one or more properties, each with its own tenancy. Changing the rent or the due day reschedules that unit's upcoming messages, and the next reminder states the new amount. Ending a tenancy deletes its upcoming messages at the service, and the list of PH-1-06 confirms it (`tenant/stop-receiving`). The service holds only the name, email, amount, date, and wording of each upcoming message. It completes F3. Builds: F3.
+
+**PH-1-08.** Reminder rules and wording for each tenancy. Morgan sets the days before the due date (default 3), the days of grace (default 5), and the wording of both messages. The default wording has no link, no threat, and no legal term, and the follow-up says "if you have already paid, reply and Morgan will fix it". A preview shows both emails under Morgan's name, word for word as the test send delivers them. A short introduction for Riley can be copied with one click (`landlord/tell-tenant`). Builds: F4.
+
+**PH-1-09.** Sent messages and bounces. For each tenancy, the app lists every reminder and follow-up sent in the last 12 months, with its date and type (`landlord/chase-in-person`). When an email bounces, the service emails Morgan within an hour and the app flags the tenancy. Morgan fixes the address there, and "Send again" delivers the message the same day (`landlord/fix-delivery`). Builds: F8.
+
+**PH-1-10.** The full repair entry. An entry gets a status, the date of the work, and a description. Morgan can save a request with only a unit and a pasted text, and finish it later. Morgan drops PDFs and images onto the entry, and the app copies them into its own folder, so they still open after the original is deleted. A "missing receipt" list shows the repairs that have a cost but no file. It completes F9. Builds: F9.
+
+**PH-1-11.** Repair history. Morgan filters repairs by property, unit, and date range, and sees each line, its receipts, and the total. With 50 repairs across 4 units, a person can answer "what was done to unit 2 in 2026, and for how much" in under a minute. Builds: F10.
+
+**PH-1-12.** The export for the accountant. For a chosen year, the app exports each property on its own: a CSV with one line per repair and the property's total, plus a zip of the receipts, named by their line. The CSV opens in Excel and Google Sheets, and its lines add up to the total. It completes F12. Builds: F12. Depends on: PH-1-10.
+
+**PH-1-13.** Backup and restore. Morgan picks a folder, and the app copies its database and receipts there once a week and after each session with changes. The app shows the date of the last backup, and warns when no backup is set or the last one is older than 14 days. A restore on a clean machine brings back every tenancy, repair, and receipt, and sending resumes once the licence key is entered again. Waits on the owner's decision about cloud-synced folders. Builds: F11.
+
+## Hypotheses to check
+
+1. **PH-1-01 fits in one pull request.** It is wide because it has to run through the whole path. Check: hand it to the coding agent. If the diff cannot be reviewed in an afternoon, accept a rougher version (repairs as a single text field and the export as a plain list) rather than split the path.
+2. **Selling at PH-1-02, before the app is signed and before sending is trusted, does more good than harm.** It is the cheapest test of bet 3. Check: watch the refunds and the support email of the first 3 buyers. If a buyer refunds because of the rough app, the checkout email switches to "pre-order: ships on <date>".
+3. **Bet 6 settles the platform early enough.** PH-1-03 comes third because a failure there changes every later item (one operating system, or a web app). Check: the timed install with a non-technical tester when PH-1-03 is merged.
+4. **Backups can wait until PH-1-13.** This rests on no customer having years of records before launch. Check: if real landlords use the app before PH-1-13 is merged, move PH-1-13 up.
+
+## To be discovered
+
+- **Which email provider and sending domain?** PH-1-01 needs a provider, and PH-1-04 needs the domain. The owner picks by price and by bounce reporting before PH-1-01.
+- **Which country comes first?** No item sends to a real tenant until the owner decides. Until then, every test goes to the owner's own addresses.
+- **Does a cloud-synced backup folder break the promise that the records stay on the computer?** The owner decides before PH-1-13.
+- **Both operating systems at launch, or one?** The result of PH-1-03 and the devices named in bet 1's conversations decide it.

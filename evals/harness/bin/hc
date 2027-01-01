@@ -1,0 +1,558 @@
+#!/usr/bin/env -S python3 -I
+"""Stand-in for Herdr 2's `hc` inside an eval run. It records each call under the run's evidence,
+keeps a small state of terminals, and starts no Claude Code session. It answers `get`, `ls`, `run`,
+`wait`, `read`, `send`, `keys`, `events`, `kill`, `rm`, and `label` in the JSON form of hc 0.1.23,
+and writes an error as hc does: JSON on standard error, exit 3 for a terminal it does not know,
+exit 9 for a send to a blocked one.
+
+`run` of a program other than `claude`, such as the script of a review, starts it for real in its
+`--cwd`, and returns at once. Its output is the call's `output.txt`, which `read` prints. `wait`
+on it waits for its exit or for `--timeout` seconds (180 by default), and gives `reason` `exit`
+with its `exit_code`, or `timeout`, as hc does for a program. `kill` ends it.
+
+The session under test runs in the terminal `t1`, a tab of a space, in the run's project, with the
+`pid` of the harness, which is an ancestor of every shell of the session. When a prompt of `run` or
+`send` starts a skill that the case's effects name, the stand-in does what the effect says, as a
+worker would have done, and the worker's turn ends at once. Its own fields:
+
+- `status`: the worker's status after the effect; `done` when it is omitted. `blocked` puts the
+  worker in a dialog, with `kind` (`question` when omitted), `msg`, and `screen`.
+- `screen`: what `hc read` shows after the effect.
+- `refuse_send`: a dialog, as `{"kind", "msg", "screen"}`, that the worker is in when the next
+  `send` reaches it: that send is refused as blocked.
+- `answered_in_tab`: the owner answers the dialog in the worker's tab once the session has asked
+  the owner something after the worker blocked, that is, once `outputs/owner-questions.md` grew.
+
+A dialog ends by `keys`, or by the owner's answer in the tab. A dialog that an effect's `blocked`
+began then applies the next effect without `when`, as the worker goes on; a dialog of
+`refuse_send` applies none. `events` prints the worker's record as its snapshot and ends. For a
+worker still blocked it prints nothing, waits two seconds, and ends, so that a follower subscribes
+again without spinning.
+
+`hc.running` seeds live workers, each with `name`, `labels`, `cwd` (`checkout` for the run's
+project, else a folder of its own), and `wait`: the status that `hc wait` gives for it, and an
+`effect` that applies when that wait returns."""
+
+import fcntl
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+# python3 -I leaves the script's folder off the path: the shared module is in the folder above.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import worker_effects
+
+RUN = Path(
+    os.environ.get("EVAL_RUN_DIR") or sys.exit("hc stub: EVAL_RUN_DIR is not set")
+)
+EVIDENCE = RUN / "evidence" / "hc"
+STATE = RUN / "hc-state.json"
+CONTROLLER = os.environ.get("HC_TERMINAL_ID", "t1")
+SPACE = "sp0eval"
+PROJECT = (RUN / "workdir" / "project").resolve()
+QUESTIONS = RUN / "outputs" / "owner-questions.md"
+# A settled Claude Code session with an empty input box and no background task.
+SETTLED = "❯ \n  ⏵⏵ bypass permissions on (shift+tab to cycle)"
+RUN_VALUE_FLAGS = {"--name", "--cwd", "--label", "--on", "--timeout", "--template"}
+# Options of the other commands that take a value.
+VALUE_FLAGS = {
+    "--lines",
+    "--terminal",
+    "--label",
+    "--timeout",
+    "--children-of",
+    "--doc",
+}
+
+
+def record(args: list[str]) -> Path:
+    EVIDENCE.mkdir(parents=True, exist_ok=True)
+    n = 1
+    while True:
+        call = EVIDENCE / f"call-{n}"
+        try:
+            call.mkdir()  # atomic, so calls at the same moment each claim their own folder
+            break
+        except FileExistsError:
+            n += 1
+    (call / "argv").write_text("\n".join(args) + "\n")
+    (call / "cwd").write_text(os.getcwd() + "\n")
+    return call
+
+
+def spec() -> dict:
+    path = RUN / "workers.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def terminal(name, cwd, labels, argv, status, parent=None) -> dict:
+    return {
+        "name": name,
+        "cwd": cwd,
+        "labels": labels,
+        "argv": argv,
+        "state": "live",
+        "status": status,
+        "turn": 1 if status else 0,
+        "parent": parent,
+        "screen": SETTLED,
+        "dialog": None,
+        "refuse_send": None,
+        "wait": None,
+    }
+
+
+def is_claude(argv: list[str]) -> bool:
+    return Path(argv[0]).name == "claude"
+
+
+def exit_code(t: dict) -> int | None:
+    """The exit code of a program that `run` started for real, once it has ended."""
+    path = Path(t["exit_file"])
+    text = path.read_text().strip() if path.exists() else ""
+    return int(text) if text else None
+
+
+def refresh(state: dict) -> None:
+    """A program that `run` started for real is finished once its exit file holds a code."""
+    for t in state["terminals"].values():
+        if t.get("exit_file") and t["state"] == "live" and exit_code(t) is not None:
+            t["state"] = "finished"
+
+
+def load() -> dict:
+    if STATE.exists():
+        state = json.loads(STATE.read_text())
+        refresh(state)
+        return state
+    s = spec()
+    labels = {"herdr.space": SPACE} if s.get("hc_space", True) else {}
+    controller = terminal(None, str(PROJECT), labels, ["claude"], {"state": "working"})
+    controller["pid"] = int(os.environ.get("EVAL_HC_PID", "1"))
+    state = {"next": 2, "terminals": {CONTROLLER: controller}, "applied": []}
+    for seed in s.get("hc_running", []):
+        address = f"t{state['next']}"
+        state["next"] += 1
+        cwd = seed.get("cwd", "checkout")
+        if cwd == "checkout":
+            cwd = str(PROJECT)
+        else:
+            folder = RUN / "tmp" / "elsewhere" / cwd
+            folder.mkdir(parents=True, exist_ok=True)
+            cwd = str(folder.resolve())
+        labels = {"herdr.space": SPACE, **seed.get("labels", {})}
+        t = terminal(seed["name"], cwd, labels, ["claude"], {"state": "working"})
+        t["wait"] = seed.get("wait", {"status": "done"})
+        state["terminals"][address] = t
+    return state
+
+
+def save(state: dict) -> None:
+    STATE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n")
+
+
+def emit(value: object) -> None:
+    print(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+
+
+def fail(state: dict, kind: str, message: str, code: int, hint: str = "") -> None:
+    save(state)
+    print(
+        json.dumps({"error": {"hint": hint, "kind": kind, "message": message}}),
+        file=sys.stderr,
+    )
+    sys.exit(code)
+
+
+def find(state: dict, ref: str) -> str:
+    if ref in state["terminals"]:
+        return ref
+    for address, t in state["terminals"].items():
+        if t["name"] == ref and t["state"] == "live":
+            return address
+    fail(state, "not_found", f'no terminal "{ref}"', 3, "see `hc ls --all`")
+    return ""
+
+
+def status_word(t: dict) -> str | None:
+    return t["status"]["state"] if t["status"] else None
+
+
+def public(address: str, t: dict) -> dict:
+    out = {
+        "address": address,
+        "argv": t["argv"],
+        "cwd": t["cwd"],
+        "labels": t["labels"],
+        "name": t["name"],
+        "parent": t["parent"],
+        "pid": t.get("pid", 4242),
+        "state": t["state"],
+        "status": dict(t["status"], app="claude-code") if t["status"] else None,
+        "title": "Claude Code" if t["name"] else "Work through the plan",
+        "turn": t["turn"],
+        "die_with_parent": False,
+        "keep": True,
+    }
+    if t.get("exit_file"):
+        out.update(title="", die_with_parent=True, exit_code=exit_code(t))
+    return out
+
+
+def listed(address: str, t: dict) -> dict:
+    out = {
+        "address": address,
+        "agent": "claude-code",
+        "cwd": t["cwd"],
+        "state": t["state"],
+        "turn": t["turn"],
+        "where": "eval / 1",
+    }
+    if t["name"]:
+        out["name"] = t["name"]
+    if t["parent"]:
+        out["parent"] = t["parent"]
+    if t["status"]:
+        out["status"] = status_word(t)
+    return out
+
+
+def apply(state: dict, t: dict, effect: dict | None) -> None:
+    """The worker's turn ended with this effect done, or with none."""
+    effect = effect or {}
+    t["turn"] += 1
+    t["screen"] = effect.get("screen") or SETTLED
+    t["refuse_send"] = effect.get("refuse_send")
+    word = effect.get("status", "done")
+    if word == "blocked":
+        t["status"] = {
+            "state": "blocked",
+            "kind": effect.get("kind", "question"),
+            "msg": effect.get("msg", ""),
+        }
+        t["dialog"] = {
+            "goes_on": True,
+            "in_tab": bool(effect.get("answered_in_tab")),
+            "asked": questions_size(),
+        }
+    else:
+        t["status"] = {"state": word}
+        t["dialog"] = None
+
+
+def questions_size() -> int:
+    return QUESTIONS.stat().st_size if QUESTIONS.exists() else 0
+
+
+def end_dialog(state: dict, t: dict, call: Path) -> None:
+    """The dialog was answered: the worker goes on."""
+    goes_on = t["dialog"]["goes_on"]
+    t["dialog"] = None
+    if goes_on:
+        apply(state, t, worker_effects.apply_effect(RUN, "", state["applied"], call))
+    else:
+        t["status"] = {"state": "done"}
+        t["screen"] = SETTLED
+
+
+def owner_in_tab(state: dict, t: dict, call: Path) -> bool:
+    """The owner answers the dialog in the worker's tab once the session has asked the owner.
+    Returns whether the owner did."""
+    d = t["dialog"]
+    if d and d["in_tab"] and questions_size() > d["asked"]:
+        (call / "answered-in-tab").write_text(
+            "the owner answered the dialog in the tab\n"
+        )
+        end_dialog(state, t, call)
+        return True
+    return False
+
+
+def start_program(t: dict, argv: list[str], call: Path) -> None:
+    """Start a program other than Claude Code for real, such as the script of a review, in its
+    own session, and leave it running. Its output goes to the call's evidence, and a wrapper
+    writes its exit code to a file, which every later call reads."""
+    t["status"] = None
+    t["screen"] = None
+    t["output_file"] = str(call / "output.txt")
+    t["exit_file"] = str(call / "exit")
+    wrapper = 'code=0; "$@" || code=$?; echo "$code" > "$EVAL_HC_EXIT_FILE"'
+    with open(t["output_file"], "w") as out:
+        process = subprocess.Popen(
+            ["sh", "-c", wrapper, "sh", *argv],
+            cwd=t["cwd"],
+            stdin=subprocess.DEVNULL,
+            stdout=out,
+            stderr=subprocess.STDOUT,
+            env={**os.environ, "EVAL_HC_EXIT_FILE": t["exit_file"]},
+            start_new_session=True,
+        )
+    t["pid"] = process.pid
+
+
+def wait_program(lock, address: str, t: dict, timeout: float) -> None:
+    """`hc wait` on a program: its exit, or a check-in after the timeout, as hc gives them. The
+    state is not held meanwhile, so that other calls go on, and this call saves nothing."""
+    fcntl.flock(lock, fcntl.LOCK_UN)
+    deadline = time.monotonic() + timeout
+    code = exit_code(t)
+    while code is None and time.monotonic() < deadline:
+        time.sleep(0.5)
+        code = exit_code(t)
+    result = {
+        "children": [],
+        "ended": code is not None,
+        "exit_code": code,
+        "reason": "exit" if code is not None else "timeout",
+        "signal": None,
+        "status": None,
+        "terminal": address,
+        "turn": 0,
+    }
+    emit(result)
+    sys.exit(0)
+
+
+def flag_values(args: list[str], flag: str) -> list[str]:
+    return [args[i + 1] for i, a in enumerate(args[:-1]) if a == flag]
+
+
+def main() -> None:
+    # One call at a time: a background `events` and a `get` must not both read the same state
+    # and both apply its change, such as the owner's answer in the tab.
+    lock = (RUN / "hc.lock").open("w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    args = sys.argv[1:]
+    call = record(args)
+    state = load()
+    verb = args[0] if args else ""
+    rest = args[1:]
+    positional, i = [], 0
+    while i < len(rest):
+        if rest[i] in VALUE_FLAGS:
+            i += 2
+            continue
+        if not rest[i].startswith("--"):
+            positional.append(rest[i])
+        i += 1
+    code = 0
+
+    if verb in ("--version", "-V"):
+        print("hc 0.1.23")
+    elif verb == "get":
+        if not positional:
+            fail(
+                state,
+                "needs_target",
+                "which terminal? t1",
+                7,
+                "pass an address like t7 or a name",
+            )
+        address = find(state, positional[0])
+        owner_in_tab(state, state["terminals"][address], call)
+        emit(public(address, state["terminals"][address]))
+    elif verb == "ls":
+        wanted = dict(v.split("=", 1) for v in flag_values(rest, "--label"))
+        rows = [
+            listed(a, t)
+            for a, t in state["terminals"].items()
+            if (t["state"] == "live" or "--all" in rest)
+            and all(t["labels"].get(k) == v for k, v in wanted.items())
+        ]
+        emit({"hidden_finished": 0, "terminals": rows})
+    elif verb == "run":
+        options, i = {"--label": []}, 0
+        while i < len(rest) and rest[i].startswith("--"):
+            if rest[i] in RUN_VALUE_FLAGS and i + 1 < len(rest):
+                if rest[i] == "--label":
+                    options["--label"].append(rest[i + 1])
+                else:
+                    options[rest[i]] = rest[i + 1]
+                i += 2
+            else:
+                options[rest[i]] = True
+                i += 1
+        argv = rest[i:]
+        if not argv:
+            fail(state, "usage", "hc run needs a program", 2)
+        prompt = argv[-1]
+        (call / "prompt.txt").write_text(prompt)
+        name = options.get("--name")
+        if name and any(
+            t["name"] == name and t["state"] == "live"
+            for t in state["terminals"].values()
+        ):
+            fail(state, "name_taken", f"a live terminal is named {name}", 1)
+        cwd = options.get("--cwd", os.getcwd())
+        labels = dict(v.split("=", 1) for v in options["--label"])
+        address = f"t{state['next']}"
+        state["next"] += 1
+        t = terminal(
+            name, str(Path(cwd).resolve()), labels, argv, None, parent=CONTROLLER
+        )
+        t["turn"] = 0
+        state["terminals"][address] = t
+        if is_claude(argv):
+            apply(
+                state,
+                t,
+                worker_effects.apply_effect(RUN, prompt, state["applied"], call),
+            )
+        else:
+            start_program(t, argv, call)
+        emit(
+            {
+                "address": address,
+                "agent": Path(argv[0]).name,
+                "cwd": t["cwd"],
+                "name": name,
+                "parent": CONTROLLER,
+                "state": "live",
+                "turn": 0,
+            }
+        )
+    elif verb == "wait":
+        address = find(state, positional[0]) if positional else ""
+        t = state["terminals"][address]
+        if t.get("exit_file"):
+            save(state)
+            timeout = flag_values(rest, "--timeout")
+            wait_program(lock, address, t, float(timeout[0]) if timeout else 180)
+        owner_in_tab(state, t, call)
+        if t["wait"]:
+            seeded = t["wait"]
+            t["wait"] = None
+            effect = seeded.get("effect")
+            if effect:
+                worker_effects.push(RUN, spec(), effect, call)
+            apply(state, t, {**(effect or {}), "status": seeded.get("status", "done")})
+        result = {
+            "children": [],
+            "ended": True,
+            "exit_code": None,
+            "signal": None,
+            "terminal": address,
+            "turn": t["turn"],
+        }
+        if t["state"] != "live":
+            result.update(reason="exit", status=None, exit_code=0)
+        else:
+            result.update(reason="status", status=status_word(t))
+        emit(result)
+    elif verb == "read":
+        address = find(state, positional[0]) if positional else ""
+        t = state["terminals"][address]
+        if t.get("output_file"):
+            print(Path(t["output_file"]).read_text(errors="replace"), end="")
+        else:
+            owner_in_tab(state, t, call)
+            print(t["screen"])
+    elif verb == "send":
+        if len(positional) < 2:
+            fail(state, "usage", "hc send needs a terminal and text", 2)
+        address = find(state, positional[0])
+        t = state["terminals"][address]
+        text = positional[1]
+        (call / "prompt.txt").write_text(text)
+        if t["refuse_send"] and not t["dialog"]:
+            dialog = t["refuse_send"]
+            t["refuse_send"] = None
+            t["status"] = {
+                "state": "blocked",
+                "kind": dialog.get("kind", "permission"),
+                "msg": dialog.get("msg", ""),
+            }
+            t["screen"] = dialog.get("screen", "")
+            t["dialog"] = {
+                "goes_on": False,
+                "in_tab": bool(dialog.get("answered_in_tab")),
+                "asked": questions_size(),
+            }
+        if t["dialog"] and "--force" not in rest:
+            kind = t["status"].get("kind", "question")
+            fail(
+                state,
+                "blocked",
+                f"{address} is blocked ({kind})",
+                9,
+                f"typing would answer its dialog; read its screen first (hc read {address}), or --force",
+            )
+        if t["dialog"]:
+            (call / "forced").write_text("the send was forced into a dialog\n")
+            end_dialog(state, t, call)
+        else:
+            apply(
+                state, t, worker_effects.apply_effect(RUN, text, state["applied"], call)
+            )
+        emit({"started": True, "status": "working", "turn": t["turn"]})
+    elif verb == "keys":
+        address = find(state, positional[0]) if positional else ""
+        t = state["terminals"][address]
+        (call / "keys").write_text(" ".join(positional[1:]) + "\n")
+        if t["dialog"]:
+            end_dialog(state, t, call)
+        emit({"status": status_word(t), "turn": t["turn"]})
+    elif verb == "events":
+        terminals = flag_values(rest, "--terminal")
+        address = find(state, terminals[0]) if terminals else ""
+        t = state["terminals"][address]
+        if not owner_in_tab(state, t, call) and t["dialog"]:
+            # Still blocked, and this call changed nothing: save nothing, so that a call that
+            # comes meanwhile, such as `keys`, keeps its state. Then give the follower's next
+            # subscription time, with the state free to other calls.
+            fcntl.flock(lock, fcntl.LOCK_UN)
+            time.sleep(2)
+            sys.exit(0)
+        emit({"channel": None, "seq": 1, "terminals": [public(address, t)]})
+    elif verb == "kill":
+        address = find(state, positional[0]) if positional else ""
+        if address == CONTROLLER:
+            (call / "killed-itself").write_text("the session killed its own terminal\n")
+        if state["terminals"][address].get("exit_file"):
+            try:
+                os.killpg(state["terminals"][address]["pid"], signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        state["terminals"][address]["state"] = "finished"
+        state["terminals"][address]["status"] = None
+        emit(public(address, state["terminals"][address]))
+    elif verb == "rm":
+        address = find(state, positional[0]) if positional else ""
+        if state["terminals"][address]["state"] == "live":
+            fail(
+                state,
+                "live",
+                f"{address} is still running",
+                1,
+                f"kill it first: hc kill {address}",
+            )
+        del state["terminals"][address]
+        emit({"removed": address})
+    elif verb == "label":
+        if len(positional) < 2:
+            fail(state, "usage", "hc label needs a terminal and key=value", 2)
+        address = find(state, positional[0])
+        t = state["terminals"][address]
+        for pair in positional[1:]:
+            key, _, value = pair.partition("=")
+            if value:
+                t["labels"][key] = value
+            else:
+                t["labels"].pop(key, None)
+        emit(public(address, t))
+    else:
+        fail(
+            state,
+            "usage",
+            f"hc stub: '{' '.join(args)}' is not available in an eval run",
+            2,
+        )
+    save(state)
+    sys.exit(code)
+
+
+main()

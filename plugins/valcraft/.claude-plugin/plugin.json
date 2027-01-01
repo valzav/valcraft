@@ -1,0 +1,17 @@
+{
+  "name": "valcraft",
+  "description": "Valcraft keeps a project's Vard specification in the repository and changes it alongside the code. Skills: charter (who decides and what was decided), spec (a project's first specification), propose (a reviewed change specification), apply (implementation of an approved change, up to a final PR that the owner merges), foreman (the plan of a phase, item by item, through propose and apply in Herdr panes), status (where each item of the plan stands), temper (the lessons of merged work, offered as rules of the project and as issues for the skills), audit (which text for agents a program could hold, and where the project does not use what Vard can verify or generate), msw (the MSW deletion test on a Markdown document), hone (a prompt or skill refined against the model prompting guides), and distill (a prompt or skill reduced to its essence).",
+  "author": {
+    "name": "valcraft contributors",
+    "url": "https://github.com/valzav/valcraft"
+  },
+  "homepage": "https://github.com/valzav/valcraft",
+  "repository": "https://github.com/valzav/valcraft",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "sdd",
+    "specification",
+    "vard"
+  ]
+}

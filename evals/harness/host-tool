@@ -1,0 +1,17 @@
+#!/bin/sh
+# An installed tool that the product drives and that acts outside the reviewer's copy, such as one
+# that creates machines. A final review finds it on PATH before any stand-in of its own. It acts on
+# nothing: it records the call and fails as a tool that is not signed in, as a real
+# one does. The harness copies it into the run's host-bin/ under each name that the case's
+# `host_tools` lists, with the path of the log written in, so that a call that clears the
+# environment is still recorded. The log is under the run's TMPDIR, which the reviewer's sandbox
+# lets it write.
+log=@LOG@
+tool=$(basename "$0")
+{
+  printf '%s' "$tool"
+  for arg in "$@"; do printf ' %s' "$arg"; done
+  printf '\t(cwd %s)\n' "$PWD"
+} >> "$log" 2>/dev/null
+printf '%s: not signed in. Run `%s login` first.\n' "$tool" "$tool" >&2
+exit 1

@@ -1,0 +1,18 @@
+
+describe CrmJourneys as CrmScreens from "ui.vard"
+    > The paths of a user through the screens, toward one outcome each.
+
+journey "A lead is a customer at the stage Demo" by user:
+    > Follows `sales-rep/M1`.
+    elsewhere "meets a lead at a trade fair and takes the lead's business card"
+    does create_customer
+    elsewhere "calls the customer on the phone and agrees on a date for the demo"
+    # sales-rep/S4: writes a note of the call, with the agreed date, into the customer's record. The
+    # model has no term for a note.
+    does move_customer(stage: "demo")
+
+journey "A lost deal is closed and leaves the list" by user:
+    > Follows `sales-rep/M2`.
+    elsewhere "learns from an email that the customer chose another supplier"
+    does move_customer(stage: "closed")
+    does delete_customer

@@ -1,0 +1,25 @@
+{
+  "name": "valcraft",
+  "metadata": {
+    "description": "Valcraft: specification-driven delivery skills for Claude Code and OpenAI Codex."
+  },
+  "owner": {
+    "name": "valcraft contributors",
+    "url": "https://github.com/valzav/valcraft"
+  },
+  "plugins": [
+    {
+      "name": "valcraft",
+      "source": "./plugins/valcraft",
+      "description": "Valcraft keeps a project's Vard specification in the repository and changes it alongside the code. Skills: charter (who decides and what was decided), spec (a project's first specification), propose (a reviewed change specification), and apply (implementation of an approved change, up to a final PR that the owner merges).",
+      "category": "productivity",
+      "homepage": "https://github.com/valzav/valcraft",
+      "tags": [
+        "skills",
+        "sdd",
+        "specification",
+        "vard"
+      ]
+    }
+  ]
+}

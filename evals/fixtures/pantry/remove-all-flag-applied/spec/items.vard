@@ -1,0 +1,38 @@
+# The pantry's items, and the events that change them.
+
+describe Items as Pantry from "pantry.vard"
+    > The items a household keeps in its pantry, and the commands that change them.
+
+codes:
+    not_a_member  blocked, label "Only a member of the household can change the pantry"
+    item_missing  blocked, label "No item with that name is in the pantry"
+
+entity Item:
+    name: text identity
+    quantity: int
+
+state items: set[Item]
+    > The items in the pantry's JSON file.
+
+contract pantry
+    > Whoever runs a command is a member.
+    actors: member
+    default deny: not_a_member
+    events: remove, remove_all
+
+describe Names:
+    host name_key(name: text): text
+        > The name with case removed, so that two names that differ only in case give one key.
+
+event remove(name: text) by member:
+    > The CLI command `pantry remove NAME` sends this event. When the event is refused, the command
+    > prints the code's message as one line on standard error and exits with status 1.
+    requires:
+        some(i in before.items where name_key(i.name) == name_key(name))  else item_missing
+    ensures:
+        after.items == {i in before.items where name_key(i.name) != name_key(name)}
+
+event remove_all() by member:
+    > The CLI command `pantry remove --all` sends this event.
+    ensures:
+        after.items == {}

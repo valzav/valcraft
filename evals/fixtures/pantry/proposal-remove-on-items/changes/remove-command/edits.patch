@@ -1,0 +1,51 @@
+diff --git a/spec/items.vard b/spec/items.vard
+index 49662fa..53a278a 100644
+--- a/spec/items.vard
++++ b/spec/items.vard
+@@ -5,6 +5,7 @@ describe Items as Pantry from "pantry.vard"
+ 
+ codes:
+     not_a_member  blocked, label "Only a member of the household can change the pantry"
++    item_missing  blocked, label "No item with that name is in the pantry"
+ 
+ entity Item:
+     name: text identity
+@@ -17,9 +18,21 @@ contract pantry
+     > Whoever runs a command is a member.
+     actors: member
+     default deny: not_a_member
+-    events: clear
++    events: clear, remove
+ 
+ event clear() by member:
+     > The CLI command `pantry clear` sends this event.
+     ensures:
+         after.items == {}
++
++describe Names:
++    host name_key(name: text): text
++        > The name with case removed, so that two names that differ only in case give one key.
++
++event remove(name: text) by member:
++    > The CLI command `pantry remove NAME` sends this event. When the event is refused, the command
++    > prints the code's message as one line on standard error and exits with status 1.
++    requires:
++        some(i in before.items where name_key(i.name) == name_key(name))  else item_missing
++    ensures:
++        after.items == {i in before.items where name_key(i.name) != name_key(name)}
+diff --git a/spec/items_scenarios.vard b/spec/items_scenarios.vard
+index 1d5be0e..14f1718 100644
+--- a/spec/items_scenarios.vard
++++ b/spec/items_scenarios.vard
+@@ -10,3 +10,11 @@ scenario "Clearing the pantry removes every item":
+     given items == {rice, beans}
+     when clear() by member
+     then after.items == {}
++
++scenario "Removing an item by a name in another case removes it whatever its quantity":
++    given items == {rice, beans}
++    given name_key("Rice") == "rice"
++    given name_key("RICE") == "rice"
++    given name_key("beans") == "beans"
++    when remove(name: "RICE") by member
++    then after.items == {beans}

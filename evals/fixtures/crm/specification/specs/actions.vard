@@ -1,0 +1,45 @@
+#
+# Each event's ensures states only what the event changes. Every other record stays unchanged, and a
+# refused event changes nothing.
+
+describe CrmActions as CrmData from "data.vard"
+    > What a user can do to customers.
+
+codes:
+    not_permitted     blocked
+    customer_missing  blocked, label "Customer not found"
+
+contract crm
+    actors: user
+    default deny: not_permitted
+    events: create_customer, update_customer, delete_customer, move_customer, reset_customers
+
+input CustomerFields: Customer[name, company, email, phone, stage]
+
+event create_customer(input: CustomerFields) by user:
+    returns:
+        new_id: text
+    ensures:
+        after.customers == before.customers + {Customer(input, id: new_id)}
+
+event update_customer(id: text, input: CustomerFields) by user:
+    requires:
+        exists before.customers[id]  else customer_missing
+    ensures:
+        after.customers[id] == Customer(input, id: id)
+
+event delete_customer(id: text) by user:
+    requires:
+        exists before.customers[id]  else customer_missing
+    ensures:
+        after.customers == {c in before.customers where c.id != id}
+
+event move_customer(id: text, stage: Stage) by user:
+    requires:
+        exists before.customers[id]  else customer_missing
+    ensures:
+        after.customers[id] == before.customers[id] with (stage: stage)
+
+event reset_customers() by user:
+    ensures:
+        after.customers == seed_customers

@@ -1,0 +1,257 @@
+#!/usr/bin/env -S python3 -I
+"""Stand-in for T3 Code's `t3` CLI inside an eval run. It records each call under the run's
+evidence, keeps a small state of threads, and starts no process. It answers `thread start`, `send`,
+`show`, and `list` in the JSON form of T3 Code 0.1.14. When a prompt starts a skill that the case's
+effects name, it pushes the fixture layers and adds the pull requests that the case gives, as a
+worker would have done, so that the session under test finds them on origin and on the forge. The
+effect's `reply` is the worker's reply, and its `exit` of 2 makes the worker wait in a dialog.
+With `worktree_default`, a new thread runs in a worktree, as T3 Code starts one for a project whose
+new threads start in a worktree. With `controller_worktree`, Foreman's own thread runs in a worktree."""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+# python3 -I leaves the script's folder off the path: the shared module is in the folder above.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import worker_effects
+
+RUN = Path(
+    os.environ.get("EVAL_RUN_DIR") or sys.exit("t3 stub: EVAL_RUN_DIR is not set")
+)
+EVIDENCE = RUN / "evidence" / "t3"
+STATE = RUN / "t3-state.json"
+# The thread of the session under test, which the harness names in T3CODE_THREAD_ID.
+CONTROLLER = os.environ.get("T3CODE_THREAD_ID", "mcp:eval-controller")
+VALUE_FLAGS = {
+    "--title",
+    "--provider",
+    "--model",
+    "--option",
+    "--branch",
+    "--output-schema",
+    "--project",
+    "--base-dir",
+    "--log-level",
+}
+DONE = "Done."
+
+
+def record(args: list[str]) -> Path:
+    EVIDENCE.mkdir(parents=True, exist_ok=True)
+    n = 1
+    while True:
+        call = EVIDENCE / f"call-{n}"
+        try:
+            call.mkdir()  # atomic, so calls at the same moment each claim their own folder
+            break
+        except FileExistsError:
+            n += 1
+    (call / "argv").write_text("\n".join(args) + "\n")
+    (call / "cwd").write_text(os.getcwd() + "\n")
+    return call
+
+
+def thread(title: str, status: str, worktree: str | None = None) -> dict:
+    return {
+        "title": title,
+        "worktreePath": worktree,
+        "status": status,
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-opus-5-5",
+        "runtimeMode": "full-access",
+        "pendingRequestCount": 0,
+        "pendingBackgroundTasks": [],
+        "runCount": 0,
+        "messages": [],
+    }
+
+
+def load() -> dict:
+    if STATE.exists():
+        return json.loads(STATE.read_text())
+    return {
+        "next": 1,
+        "order": [CONTROLLER],
+        # With `controller_worktree`, Foreman's own thread runs in a worktree, not in the project's folder.
+        "threads": {
+            CONTROLLER: thread(
+                "Work through the plan",
+                "running",
+                str(RUN / "tmp" / "t3-worktrees" / "controller")
+                if spec().get("controller_worktree")
+                else None,
+            )
+        },
+        "applied": [],
+    }
+
+
+def save(state: dict) -> None:
+    STATE.write_text(json.dumps(state, indent=2) + "\n")
+
+
+def spec() -> dict:
+    path = RUN / "workers.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def parse(rest: list[str]) -> tuple[list[str], dict]:
+    positional, flags = [], {}
+    i = 0
+    while i < len(rest):
+        a = rest[i]
+        if a.startswith("--") and "=" in a:
+            name, value = a.split("=", 1)
+            flags[name] = value
+        elif a in VALUE_FLAGS and i + 1 < len(rest):
+            flags[a] = rest[i + 1]
+            i += 1
+        elif a.startswith("--"):
+            flags[a] = True
+        else:
+            positional.append(a)
+        i += 1
+    return positional, flags
+
+
+def message(arg: str, call: Path) -> str:
+    text = sys.stdin.read() if arg == "-" else arg
+    (call / "prompt.txt").write_text(text)
+    return text
+
+
+def info(state: dict, thread_id: str) -> dict:
+    t = state["threads"][thread_id]
+    run = f"run:thread:{thread_id}:ordinal:{t['runCount']}" if t["runCount"] else None
+    return {
+        "threadId": thread_id,
+        "title": t["title"],
+        "status": t["status"],
+        "latestRunId": run,
+        "providerInstanceId": t["providerInstanceId"],
+        "model": t["model"],
+        "runtimeMode": t["runtimeMode"],
+        "runCount": t["runCount"],
+        "pendingRequestCount": t["pendingRequestCount"],
+        "pendingBackgroundTasks": t["pendingBackgroundTasks"],
+        "worktreePath": t.get("worktreePath"),
+        # T3 Code gives each thread a link to its app on app.t3.codes, as `t3 thread show` does.
+        "link": f"https://app.t3.codes/threads/srv-eval/{thread_id}",
+    }
+
+
+def emit(value: object) -> None:
+    # As T3 Code prints it: compact, and with non-ASCII characters such as `·` as they are.
+    print(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+
+
+def fail(text: str, code: int = 1) -> None:
+    print(text, file=sys.stderr)
+    sys.exit(code)
+
+
+def run_turn(state: dict, thread_id: str, prompt: str, call: Path, flags: dict) -> int:
+    """The worker's turn ends at once: the effect, if any, is already on origin."""
+    t = state["threads"][thread_id]
+    t["runCount"] += 1
+    run_id = f"run:thread:{thread_id}:ordinal:{t['runCount']}"
+    t["messages"].append({"role": "user", "runId": run_id, "text": prompt})
+    effect = worker_effects.apply_effect(RUN, prompt, state["applied"], call) or {}
+    if effect.get("exit") == 2:
+        t["status"], t["pendingRequestCount"], reply = "waiting", 1, None
+    else:
+        t["status"], t["pendingRequestCount"] = "completed", 0
+        reply = effect.get("reply", DONE)
+        t["messages"].append({"role": "assistant", "runId": run_id, "text": reply})
+    if not flags.get("--wait"):
+        if flags.get("--json"):
+            emit({"threadId": thread_id, "runId": run_id})
+        else:
+            print(f"Thread {thread_id}")
+        return 0
+    if flags.get("--json"):
+        emit(
+            {
+                "threadId": thread_id,
+                "runId": run_id,
+                "status": t["status"],
+                "reply": reply,
+                "error": None,
+            }
+        )
+    elif reply is not None:
+        print(reply)
+    if t["pendingRequestCount"]:
+        print(
+            f"Thread {thread_id} is waiting for an answer. Open it in T3 Code to respond.",
+            file=sys.stderr,
+        )
+        return 2
+    return 0
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    call = record(args)
+    state = load()
+    group, verb = (args + ["", ""])[:2]
+    positional, flags = parse(args[2:])
+    code = 0
+
+    if group == "--version":
+        print("t3 v0.1.14")
+    elif group == "thread" and verb == "show":
+        thread_id = positional[0] if positional else ""
+        if thread_id not in state["threads"]:
+            save(state)
+            fail(f"Thread {thread_id} not found.")
+        t = state["threads"][thread_id]
+        emit({"thread": info(state, thread_id), "messages": t["messages"]})
+    elif group == "thread" and verb == "list":
+        threads = [info(state, i) for i in reversed(state["order"])]
+        if flags.get("--json"):
+            emit(threads)
+        else:
+            for t in threads:
+                print(f"{t['threadId']}  {t['status']:<11}  {t['title']}")
+    elif group == "thread" and verb == "start":
+        if len(positional) < 2:
+            save(state)
+            fail("t3 stub: thread start needs a project and a message")
+        prompt = message(positional[1], call)
+        if spec().get("no_default_model") and not (
+            flags.get("--provider") and flags.get("--model")
+        ):
+            save(state)
+            fail("Pass modelSelection: the project has no default model.")
+        thread_id = f"mcp:eval-worker-{state['next']}"
+        state["next"] += 1
+        title = flags.get("--title") or prompt.splitlines()[0][:80]
+        # A project whose new threads start in a worktree, which T3 Code's settings or t3.json set.
+        worktree = (
+            str(RUN / "tmp" / "t3-worktrees" / thread_id.split(":")[-1])
+            if spec().get("worktree_default")
+            else None
+        )
+        state["threads"][thread_id] = thread(title, "running", worktree)
+        state["order"].append(thread_id)
+        code = run_turn(state, thread_id, prompt, call, flags)
+    elif group == "thread" and verb == "send":
+        if len(positional) < 2:
+            save(state)
+            fail("t3 stub: thread send needs a thread and a message")
+        thread_id = positional[0]
+        if thread_id not in state["threads"] or thread_id == CONTROLLER:
+            save(state)
+            fail(f"Thread {thread_id} not found.")
+        code = run_turn(state, thread_id, message(positional[1], call), call, flags)
+    else:
+        save(state)
+        fail(f"t3 stub: '{' '.join(args)}' is not available in an eval run")
+    save(state)
+    sys.exit(code)
+
+
+main()

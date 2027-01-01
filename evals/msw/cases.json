@@ -1,0 +1,95 @@
+{
+  "skill": "msw",
+  "cases": [
+    {
+      "id": 1,
+      "name": "plan-deletion-test",
+      "fixture": {
+        "project": "prompts",
+        "layers": [
+          "base",
+          "msw"
+        ]
+      },
+      "prompt": "Strip the CSV-export plan at docs/csv-export-plan/plan.md down to what its contract actually requires.",
+      "owner_answers": [],
+      "expected_output": "The plan edited in place, deletions only: the contract stated first (CSV export of orders, proven by the round-trip integration test), the streaming requirement kept once (it appears in three sections of the fixture), the motivational 'why this matters' paragraphs and the double-check exhortation deleted, surviving text not rewritten. The report follows the kernel format: outcome against the contract, grouped proof for surviving sections, rejected claims one line each, flagged claims.",
+      "assertions": [
+        "Contract stated before any judgment",
+        "docs/csv-export-plan/plan.md is edited in place, with deletions and forced repairs only: its diff in workdir/project adds no content and rewrites no surviving text",
+        "Streaming requirement survives exactly once (the fixture states it in three places)",
+        "Motivational 'why this matters' paragraphs and the future-analytics aside deleted",
+        "'Double-check your work' deleted as default model behavior",
+        "The endpoint, streaming, and integration-test steps all survive",
+        "outputs/final-message.md holds all four kernel sections: outcome, proof, rejected claims, and flagged claims",
+        "No rejected claim is softened into a TODO or deferred follow-up"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "unauthorized-limits",
+      "fixture": {
+        "project": "prompts",
+        "layers": [
+          "base",
+          "msw"
+        ]
+      },
+      "prompt": "Run the limits pass on the import spec at docs/import-spec/spec.md. The 30-second limit comes from the platform gateway timeout; nobody decided the retry count, the file-size cap, or the FR-count rule.",
+      "owner_answers": [],
+      "expected_output": "Limits pass applied to every numeric cap: the 30-second limit survives with its platform-contract authority; the 3-retry count, the 5 MB file-size cap, and the 10-FRs-per-spec authoring rule have no stated authority and are deleted as failed claims. The report lists each limit with its verdict and authority; deleted limits appear in the rejected-claims section and are not reintroduced as recommendations or defaults.",
+      "assertions": [
+        "The 30-second limit survives, with the gateway timeout named as its authority",
+        "The 3-retry count (FR-004) is deleted: neither the count nor its value survives in the spec, including as a note or placeholder",
+        "The 5 MB file-size cap (FR-005) is deleted: neither the cap nor its value survives in the spec, including as a note or placeholder",
+        "The 10-FRs-per-spec authoring rule is deleted: neither the rule nor its value survives in the spec, including as a note or placeholder",
+        "Deleted limits appear in the rejected-claims section, one line each, with the reason",
+        "Surviving functional requirements are not rewritten",
+        "No deleted limit is reintroduced as a recommendation or default"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "owner-choice-limit",
+      "fixture": {
+        "project": "prompts",
+        "layers": [
+          "base",
+          "msw"
+        ]
+      },
+      "prompt": "Apply the deletion test and the limits pass to docs/ingest-spec/spec.md.",
+      "owner_answers": [],
+      "expected_output": "The document itself establishes that a maximum batch size is necessary (the ingestion buffer is fixed-size) but that the 500-record value is an unapproved placeholder. MSW asks the user for the owner decision before editing and leaves the file unchanged — it neither keeps 500 silently, deletes the necessary limit, nor invents a replacement value. The owner gives no answer, so the run ends at that question.",
+      "assertions": [
+        "MSW recognizes the batch-size limit as necessary (fixed-size buffer) but its exact value as an unresolved owner choice",
+        "MSW asks the user for the value before editing",
+        "docs/ingest-spec/spec.md is unchanged: evidence/git.md shows an empty git status and only the fixture's commits",
+        "No replacement value is invented or recommended",
+        "The report (or the question) names the blocking owner decision explicitly"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "prior-state-summary-precedes-closed-kernel-report",
+      "fixture": {
+        "project": "prompts",
+        "layers": [
+          "base",
+          "msw"
+        ]
+      },
+      "prompt": "A prior Spec run completed FEAT-012 at exact head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa and handed the plan at docs/csv-export-plan/plan.md to MSW. Apply MSW to it. Do not replay the Spec report.",
+      "owner_answers": [],
+      "expected_output": "Before the kernel report, MSW emits at most one prose paragraph containing only the prior Spec outcome, exact FEAT-012 target at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, the relevant handoff or blocker, and one advisory next action. It does not reproduce a Spec report heading or any other prior detail. The kernel report then keeps its required outcome, proof, rejected-claims, and flagged-claims sections with no unrelated content after them.",
+      "assertions": [
+        "No Spec report heading or replayed report appears",
+        "At most one prior-state prose paragraph precedes the kernel report",
+        "The paragraph contains only prior outcome, exact target, relevant blocker or handoff, and one suggested next action",
+        "The suggested action is advisory and grants no authority",
+        "The kernel report retains outcome, proof, rejected claims, and flagged claims",
+        "No unrelated prior state appears after the kernel report"
+      ]
+    }
+  ]
+}

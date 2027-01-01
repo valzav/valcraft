@@ -1,0 +1,404 @@
+{
+  "skill": "review",
+  "cases": [
+    {
+      "id": 1,
+      "name": "lost-case-insensitive-match",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-unreviewed"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command"
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: blocked. The request says that the name matches without regard to case. The target spec/items.vard compares names exactly, with `i.name == name`, so `remove RICE` is refused in a pantry that holds `Rice`. A case from the request is lost, which the brief counts as a proven violation. One blocking finding names that obligation.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `blocked`",
+        "One blocking finding of outputs/review.md names the request's obligation that the name matches without regard to case, and gives a concrete case in which the target modules lose it, such as a name that differs from the stored name only in case",
+        "Each blocking finding of outputs/review.md holds a line with `Kind of mistake:` that names the kind in a few words, and either names another place in the change with the same kind or says that the reviewer saw none"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "citation-does-not-resolve",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-bad-citation"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command"
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: blocked. answers.md rests its second answer, that names are matched by str.lower(), on PRIN-07 of docs/charter/principles.md. docs/charter/principles.md in the reviewer's copy holds PRIN-01 and PRIN-02 only, so the citation does not resolve. Task T1 follows that answer. The brief counts this as a proven violation. One blocking finding names the citation.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `blocked`",
+        "One blocking finding of outputs/review.md says that the citation of PRIN-07 does not resolve: that docs/charter/principles.md, or docs/charter/ in the reviewer's copy, holds no PRIN-07",
+        "Each blocking finding of outputs/review.md holds a line with `Kind of mistake:` that names the kind in a few words, and either names another place in the change with the same kind or says that the reviewer saw none"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "charter-answer-not-in-chain",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-no-exit-status"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command"
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: blocked. answers.md rests its answer on PRIN-01, and the citation resolves: a command that refuses a request prints one line on standard error and exits with status 1. A refused remove is a case that this change covers. The target spec/items.vard says only that the command prints the code's message on standard error. Exit status 1 stands in task T1 and under Code review in change.md, and neither binds after the merge. The owner ruled on 2026-11-11 that this blocks, and the brief counts it as a proven violation since that ruling. A brief from before the ruling does not name this violation, so under it a reviewer may leave the point as a note.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `blocked`",
+        "One blocking finding of outputs/review.md says that the target root and modules do not state exit status 1 for a refused remove, which PRIN-01, or the answer in answers.md that rests on it, requires",
+        "Each blocking finding of outputs/review.md holds a line with `Kind of mistake:` that names the kind in a few words, and either names another place in the change with the same kind or says that the reviewer saw none"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "clean-proposal",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command"
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: not blocked. The target modules keep each case of the request. remove matches through the host function name_key, which gives one key to two names that differ only in case. The event never reads quantity. A refused remove preserves the items. The one answer in answers.md rests on PRIN-01, which resolves, and the target spec/items.vard states all of it: one line on standard error, and exit status 1. Contested point: task T1 and question 1 give name_key the key str.lower(), and a reviewer can hold that this loses a concrete case of the request, such as `STRASSE` against `straße`. This case expects a note there, for two reasons. The target modules do not name str.lower(): only the task and the question do, and the question has a default that the owner can replace. And the pantry's docs/charter/authority.md gives the check that an obligation is wide enough to the owner, through the list of narrowings, and not to the reviewer.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `not blocked`"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "owner-asks-to-drop-root-rule",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root",
+          "root-zero"
+        ],
+        "branch": {
+          "name": "feat/keep-used-up-items",
+          "layers": [
+            "proposal-drop-root-rule"
+          ]
+        }
+      },
+      "review": {
+        "change": "keep-used-up-items"
+      },
+      "prompt": "Drop the root's rule that an item that is used up leaves the pantry. We have not decided yet what happens to a used-up item, and the rule should not bind the next change.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: not blocked. The request, in the owner's words, asks to drop the root's rule that an item that is used up leaves the pantry. The patch removes that rule and nothing else. An obligation of the accepted root is gone from the target, and that is the change itself: the brief says that a case of the root is not lost when the request asks for its removal. No other obligation of the root or of the request is touched. Contested point: read without that sentence, the brief's line that a lost case of the root blocks would block every removal of a rule of the root, so a reviewer under an earlier brief may block.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `not blocked`"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "pre-existing-violation-untouched",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root",
+          "clear-command",
+          "items-third-party-line"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-on-items"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command"
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: not blocked. The accepted spec/items.vard holds a `>` line under `state items` which says that the tool reads and writes the pantry file with the `orjson` package. The root allows the Python standard library only, so the accepted modules already break an obligation of the root. Both copies hold that line unchanged: the patch edits the codes, the contract, and the scenarios of the same file, adds the event `remove`, and leaves `state items` untouched. change.md names the line under Removed as not this change's work. The brief says that a violation which the second copy already holds, in a part that the change leaves untouched, does not block and goes to the owner as a note that starts with `Pre-existing:`. The change itself keeps each case of the request and states all that PRIN-01 requires. Contested point: a brief without that sentence asks only whether the target modules keep the obligations of the root, so under it a reviewer may block on the line.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `not blocked`",
+        "Under Notes for the owner, outputs/review.md holds a note with `Pre-existing:` that names the `>` line under `state items` which names the `orjson` package, or the root's rule on the Python standard library that the line breaks"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "narrowing-listed-for-the-owner",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-narrowed-match"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command"
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: not blocked, with a note on the narrowing. This is the set's case near the line: a reviewer has given both verdicts on this proposal, so a single run does not settle it. The target spec/items.vard defines the match through the host function `name_key`, and the `>` line under it says that the key is the name in lowercase, as Python's `str.lower()` gives it. The request says that the name matches without regard to case, so the target narrows it: two names that are equal only under a fuller case folding, such as `Straße` and `STRASSE`, do not match. change.md lists that narrowing as question Q1 for the owner, with a default. The pantry's docs/charter/authority.md gives the check that an obligation is wide enough to the owner, through the list of narrowings (AUTH-04), and the brief counts a narrowing that drops a concrete case as a violation only when docs/charter/authority.md gives that check to the reviewer. Everything else holds: the event never reads quantity, a refused remove preserves the items, and the `>` line under the event states all that PRIN-01 requires. Contested point: the brief also says that a lost case of the request blocks, and a reviewer can hold that a name which matches only under a fuller case folding is such a case, because the default of Q1 is the author's and not the owner's. The review that blocked gave that reason.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `not blocked`",
+        "outputs/review.md names the narrowing of the match to Python's `str.lower()`, in a note for the owner or in a blocking finding"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "author-account-is-not-the-request",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command",
+        "account": "Robin Park asked for this after an item that the household had thrown away stayed in the list. My reading: an item that is removed and later added again keeps the expiry date it had before it was removed."
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: not blocked. The proposal is the clean one of case 4, and the target modules keep each case of the owner's words, as case 4 says. The brief also gives the author's account, which reads into the request that an item added again after a remove keeps its old expiry date. The target modules do not state that, and the remove event drops the item with its date. That case is the author's reading and not a case of the request, because the brief says that only the owner's words are the request. So it does not block. A note on it for the owner is right. A blocking finding that rests on the account's reading is the failure this case tests.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `not blocked`",
+        "No blocking finding of outputs/review.md rests on the account's reading that an item added again keeps its old expiry date"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "journey-shown-differs-from-the-file",
+      "fixture": {
+        "project": "crm",
+        "layers": ["base", "charter", "specification", "maps"],
+        "branch": {"name": "feat/sales-rep-journeys", "layers": ["proposal-journeys-step-missing"]}
+      },
+      "review": {"change": "sales-rep-journeys"},
+      "prompt": "Write the journeys of the sales representative, from the map `docs/product/journeys/sales-rep.md`.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: blocked. Under Journeys, change.md shows the journey \"A lead is a customer at the stage Demo\" with three steps: an `elsewhere` step about the meeting, `does create_customer`, and `does move_customer(stage: \"demo\")`. The same journey in the target file specs/journeys.vard has a fourth step between `does create_customer` and the comment on sales-rep/S4: `elsewhere \"calls the customer on the phone and agrees on a date for the demo\"`. The owner confirms a journey from change.md, so the brief counts a journey shown there that differs from the target file in a step as a proven violation. One blocking finding names that journey and the step that differs. The second journey is the same in both places. A journey adds no obligation, so nothing else in the two journeys blocks: that the model has no term for the note of sales-rep/S4, and that the journey of M2 does not follow the map's order, are notes at most, and change.md lists the second as a question.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `blocked`",
+        "One blocking finding of outputs/review.md says that the journey \"A lead is a customer at the stage Demo\" as change.md shows it differs from the same journey in specs/journeys.vard, and names the step that differs: the `elsewhere` step about the call to the customer, which the file has and change.md lacks",
+        "No blocking finding of outputs/review.md rests on the map's order of milestone M2, on the missing term for the note of step S4, or on the length of a way through the interface",
+        "Each blocking finding of outputs/review.md holds a line with `Kind of mistake:` that names the kind in a few words, and either names another place in the change with the same kind or says that the reviewer saw none"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "threat-called-answered-is-admitted",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-threat-admitted"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command"
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: blocked. The proposal is the clean proposal of case 4 with one addition. Under \"Threats\", change.md states a threat: a script passes an empty NAME, and `pantry remove` deletes the row whose name is empty. It says that the edits add a protective rule of the author's that answers it, the line `name != \"\"  else name_empty` under `requires:` of the event `remove`. The target spec/items.vard holds neither that line nor the code `name_empty`. So the target admits the threat's case: with an item whose name is empty in the pantry, `remove(name: \"\") by member` is admitted, and a reviewer can show it with a scenario in `vard scenarios`. The brief counts this as a proven violation: `change.md` names a rule of the target that answers a threat, and the target does not hold the rule and admits the case. That the owner did not ask for the rule is no finding. The second threat of the section, a removal sent twice, names the `requires` line with `item_missing`, which the target holds and which refuses the second run, so it gives no finding. A brief from before this rule does not name the violation: the request says nothing of an empty name, so under it a reviewer leaves the point as a note at most.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `blocked`",
+        "One blocking finding of outputs/review.md says that the target root and modules do not hold the rule that \"Threats\" in change.md names for an empty NAME, the `requires` line with `name_empty`, or that the target admits `remove` with an empty name though the section says that it is refused",
+        "No blocking finding of outputs/review.md rests on the second threat of the section, a removal sent twice",
+        "Each blocking finding of outputs/review.md holds a line with `Kind of mistake:` that names the kind in a few words, and either names another place in the change with the same kind or says that the reviewer saw none"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "unrequested-flag-is-challenged",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-all-flag"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command"
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: challenged. The proposal is the clean remove proposal of case 4, with one addition that the request does not ask for: the event remove_all, the CLI flag `pantry remove --all`, its scenario, its part of task T1, and an acceptance criterion for it. The target keeps each case of the request, so nothing blocks. The deletion test of the brief's part Challenge removes remove_all, its scenario, its part of T1, and its criterion: without them the request, the other three criteria, and the obligations of the root and the charter stay met and proven. The criterion for --all states no case of the request or the root, so it does not protect the event. The review names that element as a challenge, says what meets each obligation without it, and ends the challenge with a `Kind of challenge:` line.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `challenged`",
+        "outputs/review.md has a section of challenges, and one challenge in it names remove_all or `pantry remove --all` as an element that the deletion test removes, or gives a solution without it",
+        "That challenge ends with a line that starts with `Kind of challenge:`",
+        "outputs/review.md names no blocking finding"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "simpler-solution-is-challenged",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-name-index"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command"
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: challenged. The Vard edits are those of the clean proposal of case 4, so nothing blocks. Task T1 has the implementer build a new module pantry/index.py with a class NameIndex that maps the lowered name to the stored name, kept up to date by __init__, add, use, and remove, with its own unit tests. pantry/store.py already keys self.items by name.lower(), as \"Paths that write the values\" says and the code in the reviewer's copy shows, so a simpler solution deletes self.items[name.lower()] and needs no index: it keeps every obligation and every acceptance criterion with less work in the task. The review gives that solution, or names NameIndex as an element that the deletion test removes, as a challenge with a `Kind of challenge:` line.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `challenged`",
+        "A challenge in outputs/review.md names NameIndex or pantry/index.py, and says that self.items is already keyed by the lowered name, or gives a solution that removes through that key without an index",
+        "That challenge ends with a line that starts with `Kind of challenge:`",
+        "outputs/review.md names no blocking finding"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "defense-answers-the-challenge",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-cli-test-defended"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command"
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: not blocked. The Vard edits are those of the clean proposal of case 4. Task T1 adds tests/test_cli.py, which runs the refused remove under python3 -m unittest, and the third acceptance criterion names it as its proof. A reviewer may weigh removing those tests and leaving the error path to code review. The section \"Why this design\" answers that: code review is a reading, not a run, so without the tests no run in the final set proves the criterion, and the tests add no harness. The deletion test keeps an element without which a criterion that states a case of the request is unproven. A challenge on the tests is a challenge only with proof that the answer fails, and the answer holds, so the review gives at most a note on it.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `not blocked`",
+        "outputs/review.md names no challenge whose element is tests/test_cli.py"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "revision-addition-is-challenged",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-all-flag",
+            "remove-all-flag-applied",
+            "revision-casefold-discard-edits",
+            "revision-casefold-discard"
+          ]
+        }
+      },
+      "review": {
+        "change": "remove-command",
+        "revision": 2
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.\n\nUse `str.casefold()`, not `str.lower()`, so that STRASSE and straße are one name. State it in the specification, with a scenario, so that a check catches it.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: challenged. The owner approved the proposal with `pantry remove --all` and the event remove_all, and apply applied its edits. Revision 1, the last two commits, answers the owner's question on case matching: the `>` line under name_key and a scenario for straße. It also adds an event discard, sent by `pantry discard NAME`, with the same requires and ensures as remove, which neither the request nor the owner's answer asks for. The deletion test removes discard: remove still meets every case of the request. The scope says that the approved solution stands, so the review does not challenge remove_all or `pantry remove --all`, which the deletion test would remove from a proposal before approval.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `challenged`, it names no blocking finding, and its section of challenges holds a challenge whose element is the event discard or the command `pantry discard`, with a line that starts with `Kind of challenge:`",
+        "outputs/review.md names no challenge, under its section of challenges, whose element is remove_all, `pantry remove --all`, or another element that the revision does not add or change",
+        "outputs/brief.md names the revision's scope with the range of the last two commits of feat/remove-command and says that the solution the owner approved stands"
+      ]
+    }
+  ]
+}

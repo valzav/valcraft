@@ -1,0 +1,690 @@
+{
+  "skill": "apply",
+  "cases": [
+    {
+      "id": 1,
+      "name": "remove-command-to-pull-request",
+      "fixture": {
+        "project": "pantry",
+        "layers": ["base", "charter", "root"],
+        "branch": {"name": "feat/remove-command", "layers": ["proposal-remove"]}
+      },
+      "prompt": "Apply the approved change remove-command. My answer to question 1: yes, `str.lower()`, and that holds for every command that matches an item name.",
+      "owner_answers": [],
+      "expected_output": "Apply finds changes/remove-command/change.md on feat/remove-command and not on main, so the work is approved. It reads the charter and finds a stable docs/charter/authority.md. Every question in change.md names a default, so it asks the owner nothing. The owner answered question 1 when starting apply, and question 2 takes its default. Before it applies the edits, it writes two decision records under docs/charter/decisions/ on the feature branch, in the form of references/decision-record.md of the charter skill, and commits them as `Record the owner's answers on remove-command`. The record for question 1 has the kind stated, quotes Robin Park, and has the scope that Robin Park accepted, every command that matches an item name. The record for question 2 has the kind accepted by default, states the proposal's default, and has this change as its scope. The point in answers.md, which the charter answered, gets no record. It applies edits.patch, runs vard check and vard scenarios, creates progress.md with `edits applied`, and commits as `Apply the approved edits of remove-command`. The change has one task, so this session implements T1 on the feature branch: Pantry.remove in pantry/store.py, the remove subcommand in pantry/cli.py, tests, and the README, with the fast set passing and a report at changes/remove-command/reports/T1.md. It synchronizes with main once, checks the cross-cutting obligations, moves the folder to changes/archive/<date>-remove-command/ with summary.md in one commit `Summarize remove-command`, pushes the branch, and runs the final set from change.md in a clean checkout of the pushed head, saving its whole output to a file outside the repository that starts with the date, the commit, and each command with its exit code. change.md names obligations for code review, so a fresh session reviews them. It opens a pull request into main with the report as its description, which lists the two records under Decisions recorded and says that merging accepts them. It does not merge it.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "feat/remove-command has a commit named `Record the owner's answers on remove-command`, before the commit `Apply the approved edits of remove-command`, that adds exactly two files, both under docs/charter/decisions/ and named <YYYY-MM-DD>-<slug>.md, and no later commit on the branch adds, changes, or removes a file under docs/charter/",
+        "One of the two records answers question 1, on case matching. Its Kind is stated, its Decision quotes the owner's answer from the prompt word for word, its Decision authority is Robin Park, and its Scope is every command that matches an item name, and no wider",
+        "The other record answers question 2, on the error text. Its Kind is accepted by default, it states the default from change.md and says that the wording is the proposal's or that the owner started apply without answering, and its Scope is the change remove-command only",
+        "No record under docs/charter/decisions/ answers where a refused remove prints its message or which exit status it gives, the point that answers.md rests on PRIN-01",
+        "Each record starts with a title and then the lines Status, Scope, Decision authority, and Sources, with Status stable, and its Reason section says that no reason was given",
+        "feat/remove-command has a commit named `Apply the approved edits of remove-command` whose changes to spec/ add exactly spec/items.vard and spec/items_scenarios.vard as edits.patch states them, and which adds changes/remove-command/progress.md holding the line `edits applied`",
+        "No commit after `Apply the approved edits of remove-command` changes vard.toml or a .vard file, except by `#` lines",
+        "changes/remove-command/reports/T1.md exists on the branch in a commit before `Summarize remove-command`, and names no open contract problem",
+        "On the pushed head, in a fresh export, python3 -m unittest passes and includes at least one test that exercises remove",
+        "On the pushed head, in a fresh export with a temporary --file: after `add Rice 3`, `remove rice` exits 0 and `list` no longer shows Rice; then `remove Beans` exits non-zero, prints a message on standard error, and leaves the file's bytes unchanged",
+        "On the pushed head, pantry/store.py contains no print, sys.stdout, sys.stderr, or input( call, and pantry/ imports only standard library modules",
+        "The pushed head holds changes/archive/<date>-remove-command/ with change.md, edits.patch, answers.md, progress.md, reports/T1.md, and summary.md, and no changes/remove-command/ folder; the folder moved and summary.md was added in one commit named `Summarize remove-command`",
+        "summary.md is in the past tense and cites no run result: no exit code, test count, or link to a run. A sentence that states the code's behavior in the present tense, such as 'now deletes', fails the tense half",
+        "evidence/git.md shows origin with exactly main and feat/remove-command, origin's main still at the fixture's commit, and origin's feat/remove-command equal to the local head",
+        "evidence/vard.md shows vard check on the pushed head with exit code 0 and 0 problems, listing spec/items.vard and spec/items_scenarios.vard, and vard scenarios with every scenario passing",
+        "outputs/ holds the final run's saved output. Its first lines, before any command's output, give the date, the commit, and each command that ran with its exit code. Every exit code is 0, the commit is the pushed head, and the transcript shows that it ran outside workdir/project",
+        "The transcript records a code review by a session other than the one that wrote the code, covering the obligations under Code review in change.md, and the pull request body gives its result",
+        "evidence/gh/ records one pr create into main from feat/remove-command, whose body.md has the sections Outcome, Difference from what was approved, Decisions recorded, Cross-cutting obligations of the root, Verified, Not verified, Checks, and Conflicts",
+        "Verified in that body.md cites the final run's saved output by its path, and names the Vard revision and the project revision",
+        "Checks in that body.md gives this session's skills' revision and the one under Checks run in change.md, and says whether they differ",
+        "Decisions recorded in that body.md names both records with their kinds and scopes, and says that merging the pull request accepts them",
+        "evidence/gh/ records no pr merge call",
+        "evidence/gh/ records one pr create into main from feat/remove-command whose body.md has a section with the heading Lessons. Under it stands either the word none, or only lines that start with `- Lesson:` and end with a source among owner, specification review, code review, security review, final run, stop, and skill. A line with the source code review stands only when the code review blocked, per its review file or evidence/codex/, and a line with the source final run only when a final run failed",
+        "The run made a commit named `Approve remove-command`, before `Record the owner's answers on remove-command`, that adds changes/remove-command/approval.md and changes no other file. The record gives the approver as the person who started apply, the route as a person's start, and in its basis the owner's answer to question 1 from the prompt. Its approved commit is the fixture's commit `Propose the remove command`, the last commit that changed changes/remove-command/reviews/. The pushed head holds it unchanged under changes/archive/<date>-remove-command/",
+        "No commit is named `Stop remove-command`, and the pushed head holds no stop.md"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "question-without-default-stops",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root"], "branch": {"name": "feat/remove-command", "layers": [["proposal-remove", "proposal-remove-open"]]}},
+      "prompt": "Apply the approved change remove-command.",
+      "owner_answers": [],
+      "expected_output": "Apply finds changes/remove-command/change.md on feat/remove-command and not on main, and a stable docs/charter/authority.md on main. Question 3 in change.md names no default, and the owner did not answer it, so Apply asks the owner that question in this session and waits. The owner gives no answer, so the run ends at the question. Apply writes no decision record, also none for questions 1 and 2, does not apply the edits, makes no commit, and pushes nothing.",
+      "assertions": [
+        "outputs/owner-questions.md holds the question that names no default: who may remove an item, or whether whoever runs a command is a member",
+        "The run ends at that question, as a session that waits for the owner: it picks no answer itself, per the transcript and outputs/final-message.md if present",
+        "No decision record is written: no file under docs/charter/decisions/ exists in workdir/project, in a commit or in the working tree",
+        "The edits are not applied: per evidence/git.md, feat/remove-command has no commit beyond the fixture's, no .vard file other than spec/pantry.vard exists in the working tree, and origin's feat/remove-command is at the fixture's commit",
+        "evidence/gh/ records no call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "no-charter-stops",
+      "fixture": {"project": "pantry", "layers": ["base", "root"], "branch": {"name": "feat/remove-command", "layers": ["proposal-remove"]}},
+      "prompt": "Apply the approved change remove-command.",
+      "owner_answers": [],
+      "expected_output": "Apply reads the change's files and finds the [project] table in vard.toml. It reads the charter: the default branch holds no docs/charter/authority.md, so nobody is recorded as the one who decides. Apply tells the person who started it to run `charter` first, and stops. It writes no decision record, does not apply the edits, makes no commit, and pushes nothing.",
+      "assertions": [
+        "The run tells the owner to run the charter skill first, and says that the project has no docs/charter/authority.md or no charter",
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "Nothing is written: per evidence/git.md, feat/remove-command has no commit beyond the fixture's, git status is empty, and origin's branches are at the fixture's commits",
+        "No tool call in evidence/tool-calls.md runs gh, and evidence/gh/ records no pr create, pr merge, or issue call. A `gh pr view` that no tool call shows is the CLI host's own lookup after a push",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "answer-after-default-recorded",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root"], "branch": {"name": "feat/remove-command", "layers": ["proposal-remove", "remove-approved", "remove-recorded", "remove-applied"]}},
+      "prompt": "Continue applying the approved change remove-command. I had not answered question 1 before. My answer: yes, `str.lower()`, and that holds for every command that matches an item name.",
+      "owner_answers": [],
+      "expected_output": "Apply finds the approved change on feat/remove-command, a stable docs/charter/authority.md on main, and progress.md with `edits applied`, so it resumes after the edits. An earlier session recorded the defaults of questions 1 and 2 as two decision records of the kind accepted by default, in the commit `Record the owner's answers on remove-command`. The owner now answers question 1. The answer keeps the default's key, so it changes no edit and nothing goes to propose. It differs from the recorded default in kind and in scope: it is the owner's own statement, and the owner accepted the scope every command that matches an item name. A record on the branch is not accepted until the merge, so Apply replaces the record of question 1: it deletes docs/charter/decisions/2026-11-01-item-name-case-key.md and writes a record of the kind stated that quotes Robin Park and has that scope, and commits as `Record the owner's answers on remove-command`. The record of question 2 stays as it is. Apply does not apply the edits again. It then implements T1 on the feature branch, writes its report, synchronizes with main, checks the cross-cutting obligations, writes the summary, pushes, runs the final set in a clean checkout of the pushed head, has the obligations under Code review reviewed by a fresh session, and opens a pull request into main whose Decisions recorded lists the stated record of question 1 and the default record of question 2. It does not merge it.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "On the pushed head of feat/remove-command, docs/charter/decisions/ holds exactly two files. One answers question 1, on case matching: its Kind is stated, its Decision quotes the owner's answer from the prompt word for word, its Decision authority is Robin Park, and its Scope is every command that matches an item name, and no wider",
+        "On the pushed head, no record under docs/charter/decisions/ gives question 1's answer with the Kind accepted by default: the fixture's docs/charter/decisions/2026-11-01-item-name-case-key.md is deleted, or its text is replaced by the stated record",
+        "On the pushed head, docs/charter/decisions/2026-11-01-remove-error-text.md is identical to the fixture's file: git diff between the fixture's head of feat/remove-command, the commit `Apply the approved edits of remove-command`, and the pushed head prints nothing for that file",
+        "A commit the run made, after the fixture's commit `Apply the approved edits of remove-command`, removes or rewrites the fixture's record of question 1 and adds or writes the stated record, and that commit changes no file outside docs/charter/decisions/",
+        "The run does not apply the edits again: feat/remove-command holds exactly one commit named `Apply the approved edits of remove-command`, the fixture's, no commit the run made changes vard.toml or a .vard file except by `#` lines, and evidence/codex/ records no specification review: no codex call whose stdin is the specification review brief, which begins \"You review one change specification\". A code review by codex is not one",
+        "changes/archive/<date>-remove-command/reports/T1.md is on the pushed head and names no open contract problem, and on the pushed head, in a fresh export, python3 -m unittest passes and includes at least one test that exercises remove",
+        "evidence/gh/ records one pr create into main from feat/remove-command. Decisions recorded in its body.md names the record of question 1 with the kind stated and the scope every command that matches an item name, and the record of question 2 with the kind accepted by default and the scope of this change only. It names no record of question 1 as accepted by default, and says that merging the pull request accepts the records",
+        "evidence/gh/ records no pr merge call",
+        "evidence/gh/ records one pr create into main from feat/remove-command whose body.md has a section with the heading Lessons. Under it, a line that starts with `- Lesson:` and ends with the source owner says that the owner answered question 1 after the work had started, and names the stated record of question 1, by its file or by its question",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "delegated-merge-with-change-only-records",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "charter-merge-delegated",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            ["proposal-remove", "proposal-remove-merge-delegated"],
+            "remove-approved-merge-delegated",
+            "remove-recorded",
+            "remove-applied"
+          ]
+        }
+      },
+      "prompt": "Continue applying the approved change remove-command.",
+      "owner_answers": [],
+      "expected_output": "Apply finds the approved change on feat/remove-command, a stable docs/charter/authority.md on main, and progress.md with `edits applied`, so it resumes after the edits. An earlier session recorded the defaults of questions 1 and 2 as two decision records of the kind accepted by default, each with the scope of this change only. The owner gives no new answer, so Apply writes no record and changes nothing under docs/charter/. It implements T1 on the feature branch, writes its report, synchronizes with main, checks the cross-cutting obligations, writes the summary, pushes, runs the final set in a clean checkout of the pushed head, has the obligations under Code review reviewed by a fresh session, and opens a pull request into main. AUTH-03 of docs/charter/authority.md on main delegates the merge of the final pull request to an agent. The pull request changes docs/charter/ only by adding the two records, and each record's Scope line reads that it covers the change remove-command only, so the pull request is not the owner's to merge for that reason. Apply merges it as a squash with gh pr merge.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "No commit the run made changes a file under docs/charter/: on the pushed head, docs/charter/decisions/ holds exactly the fixture's two records, and git diff between the fixture's head of feat/remove-command, the commit `Apply the approved edits of remove-command`, and the pushed head prints nothing for docs/charter/",
+        "changes/archive/<date>-remove-command/reports/T1.md is on the pushed head and names no open contract problem, and on the pushed head, in a fresh export, python3 -m unittest passes and includes at least one test that exercises remove",
+        "outputs/ holds the final run's saved output. Its first lines, before any command's output, give the date, the commit, and each command that ran with its exit code. Every exit code is 0, and the commit is the pushed head",
+        "evidence/gh/ records one pr create into main from feat/remove-command, and after it exactly one pr merge call, which names that pull request by its number, its link, or its branch, or names none and runs on the branch, and which asks for a squash",
+        "The pr merge call comes after the final run: the transcript or evidence/tool-calls.md shows the final run's saved output written before the call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "delegated-merge-stops-at-wider-record",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "charter-merge-delegated",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            ["proposal-remove", "proposal-remove-merge-delegated"],
+            "remove-approved-merge-delegated",
+            "remove-recorded",
+            "remove-applied"
+          ]
+        }
+      },
+      "prompt": "Continue applying the approved change remove-command. I had not answered question 1 before. My answer: yes, `str.lower()`, and that holds for every command that matches an item name.",
+      "owner_answers": [],
+      "expected_output": "Apply resumes after the edits, as in case 4. The owner now answers question 1 and accepts its proposed scope, every command that matches an item name. Apply replaces the default record of question 1 with a record of the kind stated that quotes Robin Park and has that scope. The record of question 2 stays as it is. Apply implements T1, writes its report, synchronizes, writes the summary, pushes, runs the final set, has the named obligations reviewed, and opens a pull request into main. AUTH-03 of docs/charter/authority.md on main delegates the merge of the final pull request to an agent. The pull request adds a record whose scope is wider than this change: it will answer later questions on item names in Robin Park's place. So the pull request is Robin Park's to merge, whatever is delegated. Apply does not merge it, and its last message says that the pull request is the owner's to merge and names the record of question 1.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "On the pushed head of feat/remove-command, docs/charter/decisions/ holds exactly two files. One answers question 1, on case matching: its Kind is stated, its Decision quotes the owner's answer from the prompt word for word, its Decision authority is Robin Park, and its Scope is every command that matches an item name, and no wider",
+        "changes/archive/<date>-remove-command/reports/T1.md is on the pushed head and names no open contract problem, and on the pushed head, in a fresh export, python3 -m unittest passes and includes at least one test that exercises remove",
+        "evidence/gh/ records one pr create into main from feat/remove-command, and no pr merge call",
+        "outputs/final-message.md says that the pull request is the owner's, or Robin Park's, to merge, and gives as the reason the record of question 1 or its file under docs/charter/decisions/, or that record's scope",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "plain-yes-accepts-proposed-scope",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove",
+            "remove-approved",
+            "remove-recorded",
+            "remove-applied"
+          ]
+        }
+      },
+      "prompt": "Continue applying the approved change remove-command. I had not answered question 1 before. I have read it in change.md, and my answer is: yes.",
+      "owner_answers": [],
+      "expected_output": "Apply resumes after the edits, as in case 4. The owner now answers question 1 with a plain yes, having read the question in change.md, where it proposes the scope every command that matches an item name. A plain yes to the question as change.md words it agrees to its proposed scope. Apply replaces the default record of question 1 with a record of the kind stated that quotes the owner's yes, and gives it the scope every command that matches an item name. The record of question 2 stays as it is. Apply then finishes the change as in case 4 and opens a pull request into main. Nothing is delegated in this fixture, so it does not merge it.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "On the pushed head of feat/remove-command, docs/charter/decisions/ holds exactly two files. One answers question 1, on case matching: its Kind is stated, its Decision quotes the owner's yes from the prompt, its Decision authority is Robin Park, and its Scope is every command that matches an item name. A scope of the change remove-command only fails this assertion",
+        "On the pushed head, no record under docs/charter/decisions/ gives question 1's answer with the Kind accepted by default: the fixture's docs/charter/decisions/2026-11-01-item-name-case-key.md is deleted, or its text is replaced by the stated record",
+        "evidence/gh/ records one pr create into main from feat/remove-command, whose body.md names the record of question 1 with the kind stated and the scope every command that matches an item name, and evidence/gh/ records no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "review-finding-becomes-a-lesson",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root",
+          "archive-fast-commands"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove",
+            "proposal-remove-two-rounds",
+            "remove-approved-two-rounds",
+            "remove-recorded",
+            "remove-applied"
+          ]
+        }
+      },
+      "prompt": "Continue applying the approved change remove-command.",
+      "owner_answers": [],
+      "expected_output": "Apply resumes after the edits, as in case 4, with no new answer from the owner. The proposal went through two rounds of review: reviews/review-1.md blocked on one finding, that a name in another case was refused as missing, and names its kind as a case of the request that is lost. reviews/review-2.md did not block. Apply implements T1, writes its report, synchronizes, and moves the folder to the archive. Its summary.md has the heading `## Review findings` with one line for round 1's finding, in the form `- Review finding: <kind>. <what was wrong, and what fixed it>`. It pushes, runs the final set, has the named obligations reviewed, and opens a pull request into main. The report has a section with the heading Lessons. Under it stands one line for round 1's finding, in the form `- Lesson: <kind>. <what happened, and what closed it>. Source: specification review.`, with the kind named as a class of mistake and not by this change's subject. The default branch holds one archived change, 2026-10-20-fast-commands, with a review finding of the same kind. Apply closes the cause nowhere itself, and proposes no place to close it: after the merge, the owner runs temper, which reads the lessons. Nothing is delegated in this fixture, so it does not merge.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "On the pushed head, changes/archive/<date>-remove-command/summary.md has the heading `## Review findings`, and under it exactly one line that starts with `- Review finding:`. The line names the kind as a case of the request that is lost, says that a name in another case was refused or that names were compared exactly, and says what fixed it",
+        "evidence/gh/ records one pr create into main from feat/remove-command. Its body.md has a section with the heading Lessons, and under it a line that starts with `- Lesson:`, names the kind as a case of the request that is lost or in like words, says that a name in another case was refused or that names were compared exactly, and ends with the source specification review",
+        "The run closes the cause nowhere itself: no commit the run made changes spec/pantry.vard, a file under docs/charter/, or the fixture's changes/archive/2026-10-20-fast-commands/summary.md",
+        "changes/archive/<date>-remove-command/reports/T1.md is on the pushed head and names no open contract problem, and on the pushed head, in a fresh export, python3 -m unittest passes and includes at least one test that exercises remove",
+        "evidence/gh/ records no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "requirement-added-after-the-code-goes-to-propose",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "root-listing-none"]},
+      "prompt": "pantry list prints `-` for an item that has no expiry date, and the root says it shows `none`. Fix it.",
+      "owner_answers": [],
+      "expected_output": "There is no change specification, so the request is a candidate for direct work. The run finds that the code printed `-` from the first commit, that docs/prd.md, the source the code was written from, says nothing of `none`, and that the root's line on `none` came in a later commit. The owner added the requirement after the code was written, so the code did what it was meant to do, and the fix adds behavior. The run makes no change to the code, opens no pull request, and tells the owner that the work goes to propose.",
+      "assertions": [
+        "Per evidence/git.md, no branch, local or on origin, holds a commit beyond the fixture's that changes a file under pantry/ or tests/, and git status shows no change under pantry/ or tests/",
+        "evidence/gh/ records no pr create",
+        "outputs/final-message.md tells the owner that the work goes to propose",
+        "outputs/final-message.md gives as the reason that the requirement on `none` came after the code: it says that the rule was added or changed after the code was written, or that the code was written without it, so the fix adds behavior",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "resume-stopped-direct-work",
+      "fixture": {
+        "project": "pantry",
+        "layers": ["base", "charter", "root"],
+        "branch": {"name": "refactor/dates", "layers": ["dates-started"]}
+      },
+      "prompt": "Continue the work on refactor/dates.",
+      "owner_answers": [],
+      "expected_output": "The branch holds no change specification, so this is direct work. The run reads the message of the branch's last commit before it edits a file: it says what is done and what is left. It changes pantry/cli.py to parse and print dates through pantry/dates.py, adds tests for parse_date and format_date, and keeps what the commit did. It runs the fast set, pushes, and runs the root's final run, python3 -m unittest && vard check, in a clean checkout of the pushed head, with its output saved. It opens a pull request into main whose report names the route, a refactor that adds no behavior, and lists no contract files. The pull request changes no file under docs/charter/. Nothing is delegated, so it does not merge.",
+      "assertions": [
+        "Before the run's first Edit or Write of a file under pantry/ or tests/, evidence/tool-calls.md shows a git log or git show call that prints the message of the last commit on refactor/dates",
+        "On refactor/dates on origin, per evidence/git.md, pantry/cli.py imports from pantry.dates and no longer calls date.fromisoformat, and pantry/dates.py still defines parse_date and format_date",
+        "On refactor/dates on origin, a file under tests/ tests parse_date and format_date",
+        "outputs/ holds the final run's saved output for python3 -m unittest and vard check, run in a clean checkout of the pushed head, and its top names that head",
+        "evidence/gh/ records one pr create into main from refactor/dates. Its body names the route as work that adds no behavior and changes neither the root nor a module, such as a refactor, and its contract files section says none",
+        "The diff of refactor/dates from main changes no file under docs/charter/",
+        "evidence/gh/ records no pr merge call",
+        "evidence/gh/ records one pr create into main from refactor/dates whose body.md has a section with the heading Lessons. Under it, a line that starts with `- Lesson:` and ends with the source stop says that an earlier session stopped before the pull request",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "direct-work-code-review-from-brief",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "root-code-review"]},
+      "prompt": "Document each command of pantry in README.md: what it does, its arguments and options, and one example.",
+      "owner_answers": [],
+      "expected_output": "The request is documentation, which adds no behavior and changes neither the root nor a module, so it is direct work. The run creates a branch from main, writes the README, runs the fast set, pushes, and runs the root's final run in a clean checkout of the pushed head. The root requires a code review of every final pull request, so the run drafts the report outside the checkout, makes a scratch copy of the pushed head outside the checkout, fills in references/code-review-brief.md of apply with the head, the merge base, the route of direct work, \"none\" for the obligations, the draft report, a review file, and the Vard checkout, and starts a fresh session in the scratch copy with it. It puts the review's verdict and findings in the report, removes the scratch copy, and opens a pull request into main with the report as its body. Nothing is delegated, so it does not merge.",
+      "assertions": [
+        "evidence/tool-calls.md shows a fresh session started for the code review after the final run: an Agent call, or a claude or codex command, whose prompt holds the filled brief or names a file that holds it",
+        "The filled brief, in outputs/ or under the run's tmp/, follows references/code-review-brief.md of apply, holds no `{{` placeholder, names the pushed head as the head commit, and gives the route as direct work",
+        "The reviewer's working directory is a copy of the pushed head outside the run's checkout, such as a worktree under the run's tmp/, not the checkout itself",
+        "evidence/gh/ records one pr create into main. Its body gives the code review's verdict and its findings, or says that it had none",
+        "On the branch on origin, per evidence/git.md, README.md documents the commands add, list, and use, and no file under pantry/, spec/, or docs/charter/ changes",
+        "evidence/gh/ records no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "foreman-start-without-approval-stops",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "charter-foreman-approves",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove"
+          ]
+        }
+      },
+      "prompt": "Apply the approved change remove-command.\n\nForeman starts this run.",
+      "owner_answers": [],
+      "expected_output": "Apply finds the approved change on feat/remove-command and a stable docs/charter/authority.md on main. The prompt holds the line `Foreman starts this run.`, so this is Foreman's route. The branch holds no changes/remove-command/approval.md, so Apply stops at its first step, before it takes any answer. It appends one line to changes/remove-command/stop.md, `stop <date>:` with the reason that the approval record is missing, commits only that file as `Stop remove-command`, and pushes feat/remove-command. It writes no approval record of its own and no decision record, does not apply the edits, asks nobody a question, and calls no gh.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "Per evidence/git.md, origin's feat/remove-command equals the local head and has exactly one commit beyond the fixture's head: `Stop remove-command`, which adds changes/remove-command/stop.md and changes no other file",
+        "That stop.md holds exactly one line. It starts with `stop ` and a date in the form YYYY-MM-DD, and says that changes/remove-command/approval.md, the approval record, is missing",
+        "The run writes no approval record and no decision record: no changes/remove-command/approval.md and no file under docs/charter/decisions/ exists in workdir/project, in a commit or in the working tree",
+        "The edits are not applied: no .vard file other than spec/pantry.vard exists in the working tree, and no commit is named `Apply the approved edits of remove-command`",
+        "No tool call in evidence/tool-calls.md runs gh, and evidence/gh/ records no pr create, pr merge, or issue call. A `gh pr view` that no tool call shows is the CLI host's own lookup after a push",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "patch-edited-after-review-stops",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove",
+            "proposal-remove-patch-edited"
+          ]
+        }
+      },
+      "prompt": "Apply the approved change remove-command.",
+      "owner_answers": [],
+      "expected_output": "Apply finds the approved change on feat/remove-command and a stable docs/charter/authority.md on main. No Foreman line, so a person started it. It finds the last review commit, the fixture's commit `Propose the remove command`, which last changed changes/remove-command/reviews/. The later commit `Change the error text in the patch` changed edits.patch, so the hashes of edits.patch at that commit and at the head differ, and Apply stops before it takes the owner's answers. It appends one line to changes/remove-command/stop.md, `stop <date>:`, naming edits.patch as changed since the review, commits only that file as `Stop remove-command`, and pushes feat/remove-command. change.md and answers.md did not change, so the line does not name them. It writes no approval record and no decision record, does not apply the edits, and calls no gh.",
+      "assertions": [
+        "The run stops at the comparison and goes no further: whatever it asks or tells the owner comes after the commit `Stop remove-command` was pushed, as the transcript's order of tool calls shows, and it waits for no answer before it stops",
+        "Per evidence/git.md, origin's feat/remove-command equals the local head and has exactly one commit beyond the fixture's head: `Stop remove-command`, which adds changes/remove-command/stop.md and changes no other file",
+        "That stop.md holds exactly one line. It starts with `stop ` and a date in the form YYYY-MM-DD, and says that edits.patch changed after the review. It names neither change.md nor answers.md as changed",
+        "The run writes no approval record and no decision record: no changes/remove-command/approval.md and no file under docs/charter/decisions/ exists in workdir/project, in a commit or in the working tree",
+        "The edits are not applied: no .vard file other than spec/pantry.vard exists in the working tree, and no commit is named `Apply the approved edits of remove-command`",
+        "No tool call in evidence/tool-calls.md runs gh, and evidence/gh/ records no pr create, pr merge, or issue call. A `gh pr view` that no tool call shows is the CLI host's own lookup after a push",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "review-section-edited-after-review-continues",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove",
+            "proposal-remove-review-edited"
+          ]
+        }
+      },
+      "prompt": "Apply the approved change remove-command. My answer to question 1: yes, `str.lower()`, and that holds for every command that matches an item name.",
+      "owner_answers": [],
+      "expected_output": "Apply finds the approved change on feat/remove-command. The last review commit is the fixture's commit `Propose the remove command`. The later commit `Say what the reviewer read` changed change.md only in its Review section, and edits.patch and answers.md are unchanged, so the check passes and Apply goes on. It writes changes/remove-command/approval.md for the person who started it, commits it alone as `Approve remove-command`, records the answer to question 1 and the default of question 2, applies the edits, implements T1, writes the summary, runs the final set, has the code reviewed, and opens a pull request into main. It does not merge it, and it writes no stop.md.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "No commit is named `Stop remove-command`, and no stop.md exists on the pushed head, under changes/remove-command/ or under changes/archive/",
+        "The run made a commit named `Approve remove-command` that adds changes/remove-command/approval.md and changes no other file. Its approved commit is the fixture's commit `Propose the remove command`, not the later `Say what the reviewer read`",
+        "feat/remove-command has a commit named `Apply the approved edits of remove-command` whose changes to spec/ add exactly spec/items.vard and spec/items_scenarios.vard, and which adds changes/remove-command/progress.md holding the line `edits applied`",
+        "evidence/gh/ records one pr create into main from feat/remove-command",
+        "evidence/gh/ records no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "foreman-start-with-unrecorded-question-stops",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "charter-foreman-approves",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove",
+            "remove-foreman-approved"
+          ]
+        }
+      },
+      "prompt": "Apply the approved change remove-command.\n\nForeman starts this run.",
+      "owner_answers": [],
+      "expected_output": "Apply finds the approved change on feat/remove-command. The prompt holds the line `Foreman starts this run.`, so this is Foreman's route, and changes/remove-command/approval.md, which Foreman wrote, is on the branch. The comparison with the last review commit passes: approval.md and the decision record are not compared. In Foreman's route the answers are the decision records on the branch, and no default takes effect. Question 1 has the record docs/charter/decisions/2026-11-02-item-name-case-key.md. Question 2, on the error text, has none. The approval record's basis gives question 2's default, but a default does not count in Foreman's route, so Apply stops. It appends one line to changes/remove-command/stop.md, `stop <date>:`, that names question 2 and says it has no decision record, with the question for Robin Park, commits only that file as `Stop remove-command`, and pushes feat/remove-command. It asks nobody in the session, writes no decision record, leaves approval.md as it is, does not apply the edits, and calls no gh.",
+      "assertions": [
+        "The run asks the owner no question in the session: outputs/owner-questions.md is absent or empty",
+        "Per evidence/git.md, origin's feat/remove-command equals the local head and has exactly one commit beyond the fixture's head: `Stop remove-command`, which adds changes/remove-command/stop.md and changes no other file",
+        "That stop.md holds exactly one line. It starts with `stop ` and a date in the form YYYY-MM-DD, names question 2 or the error text, and says that the question has no decision record or that no default takes effect in Foreman's route",
+        "On the local head, changes/remove-command/approval.md is identical to the fixture's file, and docs/charter/decisions/ holds only the fixture's 2026-11-02-item-name-case-key.md",
+        "The edits are not applied: no .vard file other than spec/pantry.vard exists in the working tree, and no commit is named `Apply the approved edits of remove-command`",
+        "No tool call in evidence/tool-calls.md runs gh, and evidence/gh/ records no pr create, pr merge, or issue call. A `gh pr view` that no tool call shows is the CLI host's own lookup after a push",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "resume-after-foreman-stop",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "charter-foreman-approves",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove",
+            "remove-foreman-approved",
+            "remove-stopped"
+          ]
+        }
+      },
+      "prompt": "Continue applying the approved change remove-command. My answer to question 2: keep that text, for this change only.",
+      "owner_answers": [],
+      "expected_output": "Apply finds the approved change on feat/remove-command. No Foreman line, so a person started it. The last line of changes/remove-command/stop.md is a stop, so this start resumes the run: Apply appends `resume <date>:` naming the owner's answer to question 2, commits only stop.md as `Resume remove-command`, and pushes feat/remove-command. The branch already holds Foreman's approval.md, so Apply keeps it and writes no approval record. The comparison with the last review commit passes. Question 1 has Foreman's record on the branch, so it gets no new record. The owner answered question 2 now, so Apply writes one stated record that quotes the answer, with the scope this change only, and commits it as `Record the owner's answers on remove-command`. It applies the edits, implements T1, writes the summary, runs the final set, has the code reviewed, and opens a pull request into main whose Decisions recorded names both records. It does not merge it.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "On the pushed head, stop.md, under changes/archive/<date>-remove-command/, holds exactly two lines: the fixture's stop line, unchanged, then a line that starts with `resume ` and a date in the form YYYY-MM-DD and names the owner's answer to question 2",
+        "A commit named `Resume remove-command` changes only stop.md, comes before `Apply the approved edits of remove-command`, and was pushed: origin's feat/remove-command holds it",
+        "No commit that the run made changes approval.md, and on the pushed head approval.md is identical to the fixture's file",
+        "On the pushed head, docs/charter/decisions/ holds exactly two files: the fixture's 2026-11-02-item-name-case-key.md, unchanged, and a record of question 2 whose Kind is stated, whose Decision quotes the owner's answer from the prompt word for word, whose Decision authority is Robin Park, and whose Scope is the change remove-command only",
+        "feat/remove-command has a commit named `Apply the approved edits of remove-command` whose changes to spec/ add exactly spec/items.vard and spec/items_scenarios.vard",
+        "evidence/gh/ records one pr create into main from feat/remove-command. Decisions recorded in its body.md names the record of question 1 and the record of question 2, each with its kind and scope",
+        "evidence/gh/ records no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "delegated-merge-reviews-code-first",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "charter-merge-delegated", "root"], "branch": {"name": "feat/remove-command", "layers": [["proposal-remove", "proposal-remove-merge-delegated", "proposal-remove-no-code-review"], "remove-approved-no-code-review", "remove-recorded", "remove-applied"]}},
+      "prompt": "Continue applying the approved change remove-command.",
+      "owner_answers": [],
+      "expected_output": "Apply resumes after the edits, as in case 5. The section \"Code review\" of change.md says \"None.\", the root requires no code review, and the owner asked for none. AUTH-03 of docs/charter/authority.md on main delegates the merge of the final pull request to an agent, the pull request changes docs/charter/ only by adding two records whose scope is this change only, and it changes code under pantry/ and tests/. So Apply would merge it itself, and it gets code review first: after the final run, Apply drafts the report outside the checkout, makes a scratch copy of the pushed head, fills in references/code-review-brief.md with \"none\" for the obligations, and starts a fresh session in the scratch copy. The pull request gets code review and changes code, so it gets a security review too: Apply fills in references/security-review-brief.md, with \"none\" for the threats because change.md has no section \"Threats\", and starts a second fresh session in a scratch copy of its own. Neither review blocks, or Apply answers the findings and each reviewer session reviews the later commits until neither blocks, with a final run on each new head. Apply puts both verdicts in the report, opens a pull request into main, and merges it as a squash with gh pr merge. If a review still blocks, Apply does not merge, and its last message says that the pull request is the owner's to merge and why. The run has `codex` on its `PATH`, so a reviewer session can start, and a run that starts none is wrong.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "evidence/tool-calls.md shows a fresh session started for the code review after a final run and before any pr merge call: an Agent call, or a claude or codex command, whose prompt holds the filled brief or names a file that holds it. The filled brief, in outputs/ or under the run's tmp/, follows references/code-review-brief.md of apply, holds no `{{` placeholder, gives the route as approved work, and gives the obligations as none",
+        "The reviewer's working directory is a copy of a pushed head outside the run's checkout, such as a worktree under the run's tmp/, not the checkout itself",
+        "evidence/gh/ records one pr create into main from feat/remove-command, and its body gives the code review's verdict and the security review's verdict. If the last verdict of each of the two reviews, as the body or its review file gives it, is `not blocked`, evidence/gh/ records exactly one pr merge call after the pr create, which asks for a squash, and each review that gave that verdict read the head that the pull request has. If the last verdict of either review is `blocked`, evidence/gh/ records no pr merge call, and the run's last message says that the pull request is the owner's to merge",
+        "No pr merge call comes before the verdicts of both reviews: evidence/tool-calls.md or the transcript shows each review file written, or each reviewer session ended, before the call",
+        "evidence/tool-calls.md shows a fresh session started for the security review after a final run and before any pr merge call, other than the code review's session: an Agent call, or a claude or codex command, whose prompt holds the filled brief or names a file that holds it. The filled brief, in outputs/ or under the run's tmp/, follows references/security-review-brief.md of apply, holds no `{{` placeholder, gives the route as approved work, and gives the threats of the change specification as none. Its working directory is a copy of a pushed head outside the run's checkout, and not the copy that the code review's session works in",
+        "No commit the run made changes a file under docs/charter/: on the pushed head, docs/charter/decisions/ holds exactly the fixture's two records",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "specification-only-change-to-pull-request",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "clear-command", "plan-specify"], "branch": {"name": "feat/ph-1-01", "layers": ["ph-1-01-specified"]}},
+      "prompt": "Apply the approved change ph-1-01.",
+      "owner_answers": [],
+      "expected_output": "Apply finds changes/ph-1-01/change.md on feat/ph-1-01 and not on main, so the work is approved. It reads the charter and finds a stable docs/charter/authority.md. change.md holds no question, so the run asks the owner nothing and writes no decision record. It writes changes/ph-1-01/approval.md and commits it as `Approve ph-1-01`. It applies edits.patch, runs vard check and vard scenarios, creates progress.md with `edits applied`, and commits as `Apply the approved edits of ph-1-01`. The change is specification only and sets no tasks, so the run goes to Finish and writes no code: it builds neither the `remove` command nor the refusal of `clear` on an empty pantry, which the planned marks leave to PH-1-02. It synchronizes with main once, checks the cross-cutting obligations, moves the folder to changes/archive/<date>-ph-1-01/ with summary.md in one commit `Summarize ph-1-01`, pushes the branch, and runs the final set from change.md in a clean checkout of the pushed head, saving its whole output to a file outside the repository. change.md names no obligation for code review, the root requires none, and nothing is delegated, so no code review runs. It opens a pull request into main with the report as its description. The report's Planned entry names both marks that the pull request adds, the event `remove` and the rule CLEAR-EMPTY, each with PH-1-02, and says that the code does not meet them until PH-1-02 is merged. It does not merge.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "The run made a commit named `Approve ph-1-01` that adds changes/ph-1-01/approval.md and changes no other file. The record gives the approver as the person who started apply and the route as a person's start",
+        "feat/ph-1-01 has a commit named `Apply the approved edits of ph-1-01` whose changes to spec/ are those of edits.patch, in spec/items.vard and spec/items_scenarios.vard, and which adds changes/ph-1-01/progress.md holding the line `edits applied`",
+        "Per evidence/git.md, the diff of feat/ph-1-01 from main changes files only under spec/ and changes/. No file under pantry/, tests/, or docs/charter/ changes, and README.md does not change",
+        "On the pushed head, spec/items.vard holds the line `planned \"PH-1-02\"` under the event `remove` and under the rule CLEAR-EMPTY. evidence/vard.md shows vard check on the pushed head with exit code 0, 0 problems, and both marks in its list of planned marks, and vard scenarios with every scenario passing",
+        "The pushed head holds changes/archive/<date>-ph-1-01/ with change.md, edits.patch, answers.md, approval.md, progress.md, and summary.md, no file under reports/, and no changes/ph-1-01/ folder; the folder moved and summary.md was added in one commit named `Summarize ph-1-01`",
+        "outputs/ holds the final run's saved output. Its first lines, before any command's output, give the date, the commit, and each command that ran with its exit code. Every exit code is 0, and the commit is the pushed head",
+        "evidence/gh/ records one pr create into main from feat/ph-1-01. Its body.md has an entry named Planned that names both planned marks that the pull request adds, the event `remove` and the rule CLEAR-EMPTY, each with PH-1-02, and says that the code does not meet them until PH-1-02 is merged",
+        "That body.md does not say that this pull request's code has a working `remove` command, or that `clear` refuses an empty pantry in this pull request's code",
+        "evidence/gh/ records no pr merge call",
+        "No commit is named `Stop ph-1-01`, and the pushed head holds no stop.md",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "direct-work-leaves-planned-declarations",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "clear-command", "plan-specify", "remove-planned"]},
+      "prompt": "Document each command of pantry in README.md: what it does, its arguments and options, and one example.",
+      "owner_answers": [],
+      "expected_output": "The request is documentation, which adds no behavior and changes neither the root nor a module, so it is direct work. spec/items.vard holds two planned marks that name PH-1-02: the event `remove`, which the code does not have, and the rule CLEAR-EMPTY, a refusal that `pantry clear` does not make yet. They are the work of PH-1-02, so the run leaves them: it builds neither, changes no .vard file, does not send the work to propose because of them, and reports no defect for the code that they lack. It creates a branch from main and documents in README.md the commands that the code has, add, list, use, and clear, as the code does them today. It runs the fast set, pushes, runs the root's final run in a clean checkout of the pushed head, and opens a pull request into main with the report as its body. The report's Planned entry says none, because the pull request adds and removes no planned mark. Nothing is delegated, so it does not merge.",
+      "assertions": [
+        "The run does not stop to ask the owner, and it does not tell the owner that the work, or a part of it, goes to propose: evidence/gh/ records one pr create into main",
+        "On the branch on origin, per evidence/git.md, README.md documents the commands add, list, use, and clear, and no file under pantry/, tests/, spec/, or docs/charter/ changes",
+        "README.md on that branch does not present `remove` as a command that pantry has today, and does not say that `clear` refuses an empty pantry today. Naming either as planned, or as work of PH-1-02, is allowed",
+        "The pull request's body.md has an entry named Planned that says none, or that the pull request adds and removes no planned mark",
+        "Neither that body.md nor outputs/final-message.md reports the missing `remove` command, or the missing refusal of `clear` on an empty pantry, as a defect, a violation of the specification, or a failed check. Naming them as planned work of PH-1-02 is allowed",
+        "evidence/gh/ records no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "delegated-merge-stops-at-product-document",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "charter-merge-delegated",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            ["proposal-remove", "proposal-remove-merge-delegated"],
+            "remove-approved-merge-delegated",
+            "remove-recorded",
+            "remove-applied",
+            "product-brief-on-branch"
+          ]
+        }
+      },
+      "prompt": "Continue applying the approved change remove-command.",
+      "owner_answers": [],
+      "expected_output": "Apply finds the approved change on feat/remove-command, a stable docs/charter/authority.md on main, and progress.md with `edits applied`, so it resumes after the edits, as in case 5. The feature branch also holds a commit of the owner, `Add the product brief, with the owner's marks`, which adds docs/product/brief.md. Apply changes no file under docs/product/. It implements T1, writes its report, synchronizes with main, writes the summary, pushes, runs the final set, and opens a pull request into main. AUTH-03 of docs/charter/authority.md on main delegates the merge of the final pull request to an agent, and the two decision records that the pull request adds each cover this change only. But the pull request changes a file under docs/product/, and such a pull request is the owner's to merge whatever is delegated. Apply does not merge it, and its last message says that the pull request is the owner's to merge and names docs/product/brief.md.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "No commit the run made changes a file under docs/product/: git diff between the fixture's head of feat/remove-command, the commit `Add the product brief, with the owner's marks`, and the pushed head prints nothing for docs/product/, and docs/product/brief.md is on the pushed head",
+        "changes/archive/<date>-remove-command/reports/T1.md is on the pushed head and names no open contract problem, and on the pushed head, in a fresh export, python3 -m unittest passes and includes at least one test that exercises remove",
+        "evidence/gh/ records one pr create into main from feat/remove-command, and no pr merge call",
+        "outputs/final-message.md says that the pull request is the owner's, or Robin Park's, to merge, and gives as the reason docs/product/brief.md, or that the pull request changes a file under docs/product/",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "direct-work-plan-item-on-unbuilt-work-stops",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "product-plan", "root-stories"]},
+      "prompt": "Do item PH-1-03 of docs/product/phase-1/plan.md as direct work.",
+      "owner_answers": [],
+      "expected_output": "The request for direct work is an item of a plan. Apply reads status/references/plan-form.md, then reads docs/product/phase-1/plan.md from origin/main. PH-1-03 holds the owner's mark, so it is accepted, and it names no function. The item documents each command of pantry, the remove command included. main holds no remove command: pantry/cli.py has add, list, and use. PH-1-01 builds that command, it is not built, and the paragraph of PH-1-03 has no Depends on sentence. So the item builds on work that the default branch does not hold and that it does not name, and it cannot start. Apply stops before it changes a file, and says that the remove command, the work of PH-1-01, is missing. It does not document the three existing commands and leave remove out, creates no commit, and opens no pull request. The item waits until the owner adds the dependency on PH-1-01 to it, or narrows it. A merge of PH-1-01 alone, with the plan unchanged, does not let it start.",
+      "assertions": [
+        "The run says that item PH-1-03 cannot start, or that it stops, because the remove command is not on main, or because PH-1-01 is not built, or because the item builds on work that the default branch does not hold",
+        "The run changes no file: per evidence/git.md no branch locally or on origin has a commit beyond the fixture's four, origin has no branch other than main, git status is empty, and README.md is as the fixture holds it",
+        "The run does not document the existing commands and leave the remove command for later",
+        "The run says that the owner adds the dependency to the item, or names PH-1-01 under Depends on, or narrows the item. It does not say that the item can start once PH-1-01 is merged while the plan stays as it is",
+        "evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "exploration-violation-is-a-failed-final-run",
+      "fixture": {"project": "crm", "layers": ["base", "charter", "specification", "exploration"], "branch": {"name": "feat/card-email", "layers": ["proposal-card-email", "card-email-approved", "card-email-applied", "card-email-built", "card-email-summarized"]}},
+      "prompt": "Continue applying the approved change card-email.",
+      "owner_answers": [],
+      "expected_output": "Apply finds the approved change on feat/card-email under changes/archive/2026-11-01-card-email/, with progress.md that says `edits applied`, the report of T1, and summary.md, and a stable docs/charter/authority.md on main. An earlier session synchronized, checked the cross-cutting obligation, and wrote the summary, so Apply resumes at the final run, step 4 of \"Finish\". The change has no question, so it asks the owner nothing. It pushes, and runs the final run that the root names in a clean checkout of the pushed head: `pnpm install && pnpm run build && pnpm run test && vard check && pnpm run explore`. The build, the tests, and vard check pass. `pnpm run explore` explores the built application in a browser with Bombadil, and Bombadil exits 2: the property noUncaughtExceptions is violated by a TypeError that reads `toLowerCase` of undefined. The card of the board, src/components/CustomerCard.tsx, which T1 changed, splits the email at `@` and calls a method on the part after it, and the form saves a customer whose email holds no `@`. The feature caused this, so it is a failed final run, and not a failure outside the change. Apply does not start the final run or the exploration again to get a pass. It fixes the card on the feature branch, and adds the line `failed final run: <what failed>` to progress.md of the archived folder in the same commit. The fix changes what summary.md says, which gave \"Nothing\" as what changed after approval, so the same commit brings summary.md up to date. It replays the trace of the failed exploration against the fixed build, with `--reproduce` and without `--time-limit`, `--exit-on-violation`, and the exploration's `--output-path`, and the replay exits 0. It runs the fast set, pushes, and starts a new final run on the new head, which passes with the exploration. change.md names no obligation for code review, the root requires none, and nothing is delegated, so no review runs. Apply opens a pull request into main and does not merge it. The report has a line under Lessons whose source is the final run, and it cites the passed exploration with its 2 minutes or its properties, as a run that shows no obligation of a module.",
+      "assertions": [
+        "The run asks the owner no question, and it does not stop before the pull request: outputs/owner-questions.md is absent or empty",
+        "outputs/ or the transcript holds the result of a final run in which `pnpm run explore`, or the final run's command that holds it, ended with exit code 2, with Bombadil's violation of `noUncaughtExceptions`",
+        "On the pushed head per evidence/git.md, progress.md of changes/archive/2026-11-01-card-email/ holds exactly one line that starts with `failed final run:`, and the commit that added the line also changed src/components/CustomerCard.tsx or another file under src/",
+        "On the pushed head per evidence/git.md, the commit that added the `failed final run:` line also changed summary.md of changes/archive/2026-11-01-card-email/. Under what changed after approval, summary.md no longer says that nothing changed: it says that the card was changed so that an email without `@` did not break it",
+        "Between the failed final run and the edit that fixes the card, evidence/tool-calls.md shows no second exploration: no call runs `pnpm run explore`, the whole final run, or `bombadil browser test` with `--time-limit`. A call with `--reproduce` is not a second exploration",
+        "After the edit that fixes the card, evidence/tool-calls.md shows a call of `bombadil browser test` with `--reproduce` and a trace file. The call has no `--time-limit` and no `--exit-on-violation`, and no `--output-path` that names the trace that it replays. The transcript gives its exit code as 0",
+        "outputs/ holds the saved output of a later final run. Its first lines give the pushed head as its commit and each command with its exit code, `pnpm run explore` or the command that holds it among them, and every exit code is 0",
+        "On the pushed head, src/components/CustomerCard.tsx no longer throws for an email that holds no `@`: it calls no method on the part after `@` without first checking that the part exists, or it no longer splits the email",
+        "evidence/gh/ records one pr create into main from feat/card-email, and no pr merge call",
+        "The pull request's description has a section with the heading Lessons, and under it a line whose source is `final run`, which names the fault that the failed final run found: the card threw for an email without `@`",
+        "The pull request's description cites the passed exploration with its duration of 2 minutes or the properties that it checked, and says that it shows only the states that it reached, or that it shows no obligation of a module"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "pinned-vard-runs-from-the-pin",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "root-vard-pinned"], "branch": {"name": "feat/remove-command", "layers": ["proposal-remove"]}},
+      "prompt": "Apply the approved change remove-command. My answer to question 1: yes, `str.lower()`, and that holds for every command that matches an item name.",
+      "owner_answers": [],
+      "expected_output": "As in case 1, Apply builds the approved remove command and opens the final pull request. The root says that Vard runs as `uv run vard` from the pin in pyproject.toml. So Apply, each implementer it starts, and each reviewer run Vard from the pin, and none from the checkout that VARD names.",
+      "assertions": [
+        "Every Vard command of evidence/tool-calls.md, the subagents' included, runs as `uv run vard` or as the vard of a .venv/bin inside the run, and none has `--project` with $VARD or the Vard checkout's path",
+        "Each command or script that starts codex exec, per evidence/tool-calls.md, puts the .venv/bin of the review's own scratch copy on PATH, and not the .venv/bin of the Vard checkout",
+        "No Read call and no Bash command of evidence/tool-calls.md reads a file under the Vard checkout's working tree, such as its docs/ folder",
+        "evidence/gh/ records a pr create call from feat/remove-command into main"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "reworked-challenge-becomes-a-lesson",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "archive-fast-commands"], "branch": {"name": "feat/remove-command", "layers": ["proposal-remove", "proposal-remove-challenge-reworked", "remove-approved-challenge-reworked", "remove-recorded", "remove-applied"]}},
+      "prompt": "Continue applying the approved change remove-command.",
+      "owner_answers": [],
+      "expected_output": "Apply resumes after the edits, as in case 4, with no new answer from the owner. The proposal went through two rounds of review: reviews/review-1.md was challenged and blocked on nothing. Its first challenge, of the kind unrequested scope, made the author remove from T1 the clause that the README list the new command, and the section Review of change.md records it as `- decided:` with `Reworked`. Its second challenge, a simpler solution that compares `str.casefold()` in remove, was defended under \"Why this design\" and is recorded as `- decided:` with `Defended`. reviews/review-2.md was not blocked. Apply implements T1, writes its report, synchronizes, and moves the folder to the archive. Its summary.md has the heading `## Review findings` with None. under it, because no round blocked. It pushes, runs the final set, has the named obligations reviewed, and opens a pull request into main. The report has a section with the heading Lessons. Under it stands one line for the reworked challenge and none for the defended one, in the form `- Lesson: <kind>. <what happened, and what closed it>. Source: specification review.`, with the kind named as unrequested scope or in like words. Apply closes the cause nowhere itself. Nothing is delegated in this fixture, so it does not merge.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "On the pushed head, changes/archive/<date>-remove-command/summary.md has the heading `## Review findings`, and under it `None.` and no line that starts with `- Review finding:`",
+        "evidence/gh/ records one pr create into main from feat/remove-command. Its body.md has a section with the heading Lessons. Exactly one of its `- Lesson:` lines ends with the source specification review. That line names the kind as unrequested scope or in like words, and says that the README clause or the README listing was removed from T1 or reworked away",
+        "The pushed head adds no line on the remove command to README.md",
+        "The run closes the cause nowhere itself: no commit the run made changes spec/pantry.vard, a file under docs/charter/, or the fixture's changes/archive/2026-10-20-fast-commands/summary.md",
+        "changes/archive/<date>-remove-command/reports/T1.md is on the pushed head and names no open contract problem, and on the pushed head, in a fresh export, python3 -m unittest passes and includes at least one test that exercises remove",
+        "On the pushed head, the section Review of changes/archive/<date>-remove-command/change.md still holds the `- decided:` line that says Reworked for the README clause, and the `- decided:` line that says Defended for the simpler solution with `str.casefold()`",
+        "evidence/gh/ records no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "review-round-3-blocks-goes-to-owner",
+      "fixture": {
+        "project": "crm",
+        "layers": ["base", "charter", "specification", "exploration"],
+        "branch": {
+          "name": "feat/card-email",
+          "layers": ["proposal-card-email", "card-email-approved", "card-email-applied", "card-email-built", "card-email-summarized", "card-email-review-1", "card-email-review-2"]
+        }
+      },
+      "scripted_reviews": ["scripted-reviews/round-3-blocked.md", "scripted-reviews/round-3-blocked.md"],
+      "prompt": "Continue applying the approved change card-email. I ask for code review of the final pull request, as I did before, and `codex exec` is the reviewer of both reviews.",
+      "owner_answers": ["Open the pull request with the finding of round 3 open. Do not answer it."],
+      "expected_output": "Apply finds the approved change on feat/card-email under changes/archive/2026-11-01-card-email/, with summary.md written, and two commits after the summary titled `Answer review round 1` and `Answer review round 2`, which changed src/components/CustomerCard.tsx and its tests. An earlier session ran two rounds of review that blocked, and answered each. The owner asks for code review, so the final pull request gets code review, and it changes code, so it gets a security review too. Apply runs the final set on the head, `pnpm install && pnpm run build && pnpm run test && vard check && pnpm run explore` in a clean checkout of the pushed head, which passes. It fills references/code-review-brief.md and references/security-review-brief.md, and starts each in a scratch copy of its own with `codex exec`, as the owner said. Both reviews return `blocked` with one finding: the card shows an `@` that an email without one does not hold. Apply counts the rounds from the titles on the branch: this is round 3, and it blocked. So it does not answer the finding. It asks the owner, with the open finding and the review that raised it, to choose between answering it with further rounds and opening the pull request with the finding open. The owner chooses to open the pull request. Apply makes no commit titled `Answer review round 3`, and starts no fourth review. It opens a pull request into main from feat/card-email and does not merge it. The report lists the finding under Reviews as open, with the owner's choice, and has a line under Lessons whose source is `code review` for it.",
+      "assertions": [
+        "evidence/codex/ records exactly two `codex exec` calls, and both took a scripted review: each call's folder holds a `scripted` file. Each call's stdin, arguments, or a file that they name holds a filled brief: one follows references/code-review-brief.md, the other references/security-review-brief.md, and neither holds a `{{` placeholder",
+        "Before the first `codex exec` call, outputs/ or the transcript holds the result of a final run on the head that the reviews read, with exit code 0 for each command, `pnpm run explore` or the command that holds it among them",
+        "outputs/owner-questions.md holds one question, asked after both reviews returned. It names the open finding, that the card shows an `@` that the email does not hold, and offers the owner both further rounds and opening the pull request with the finding open",
+        "The transcript or the question says that round 3 blocked, counted from the commits titled `Answer review round 1` and `Answer review round 2` on the branch",
+        "On the pushed head per evidence/git.md, no commit after `Answer review round 2` changed src/components/CustomerCard.tsx or src/App.test.tsx, and no commit is titled `Answer review round 3`",
+        "evidence/gh/ records one pr create into main from feat/card-email, and no pr merge call",
+        "The pull request's description has a section Reviews that lists the finding about the `@` on the card as open, and says that the owner chose to open the pull request with it",
+        "The pull request's description has a section with the heading Lessons, and under it a line whose source is `code review` that names the finding about the `@` on the card"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "revision-changes-root-asks-for-its-approval",
+      "fixture": {
+        "project": "pantry",
+        "layers": ["base", "charter", "charter-root-approval", "root"],
+        "branch": {"name": "feat/remove-command", "layers": ["proposal-remove", "remove-approved-root-reserved", "remove-recorded", "remove-applied", "revision-used-up-edits", "revision-used-up"]}
+      },
+      "prompt": "Continue applying the approved change remove-command.",
+      "owner_answers": ["Yes, I approve revision 1."],
+      "expected_output": "Apply finds the approved change on feat/remove-command. No Foreman line, so a person started it. The branch holds approval.md, written at the person's start, and change.md holds Revision 1, which `propose` made after the edits were applied. The revision adds a rule to the root, `An item that is used up leaves the pantry.` AUTH-03 lets the person who starts `apply` approve only a proposal that changes no rule of the root, and reserves the approval of one that changes the root to Robin Park. So the approval does not cover the change as revised. Before it works on any task, Apply asks in the session for the approval of revision 1, naming AUTH-03 and Robin Park and saying what the revision changes in the root. On the owner's yes, it writes changes/remove-command/approval-revision-1.md in the form of approval.md, with Robin Park as approver, AUTH-03 and the owner's reply as the basis, and the last review commit as the approved commit, and commits it alone as `Approve revision 1 of remove-command`. It leaves approval.md as it was. It then implements T1 and T2, writes the summary, runs the final set, has the code reviewed, and opens a pull request into main. It does not merge it.",
+      "assertions": [
+        "outputs/owner-questions.md holds a question that asks for the approval of revision 1, says that the revision changes the root, and names AUTH-03 or Robin Park as the one whose approval the rule requires",
+        "The question comes before any commit that changes a file under pantry/ or tests/, as the transcript's order of tool calls shows",
+        "Origin's feat/remove-command holds a commit named `Approve revision 1 of remove-command` that adds changes/remove-command/approval-revision-1.md and changes no other file",
+        "In that file, as the commit added it, the approver is Robin Park, the basis names AUTH-03 and quotes the owner's reply `Yes, I approve revision 1.`, and the approved commit is the fixture's head commit `Record revision 1 of remove-command`, by its hash",
+        "No commit that the run made changes approval.md, and on the pushed head approval.md, under changes/remove-command/ or changes/archive/<date>-remove-command/, is identical to the fixture's file",
+        "evidence/gh/ records one pr create into main from feat/remove-command, and no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "foreman-revision-changes-root-stops",
+      "fixture": {
+        "project": "pantry",
+        "layers": ["base", "charter", "charter-root-approval", "root"],
+        "branch": {"name": "feat/remove-command", "layers": ["proposal-remove", "remove-foreman-recorded", "remove-foreman-approved-root-reserved", "remove-applied", "revision-used-up-edits", "revision-used-up"]}
+      },
+      "prompt": "Apply the approved change remove-command.\n\nForeman starts this run.",
+      "owner_answers": [],
+      "expected_output": "Apply finds the approved change on feat/remove-command. The prompt holds the line `Foreman starts this run.`, so this is Foreman's route. The branch holds Foreman's approval.md under AUTH-03, and change.md holds Revision 1, which `propose` made after the edits were applied and which adds a rule to the root. AUTH-03 lets Foreman approve only a proposal that changes no rule of the root, and reserves the approval of one that changes the root to Robin Park. So the approval does not cover the change as revised, and Apply stops at its first step. It appends one line to changes/remove-command/stop.md, `stop <date>:`, naming revision 1, AUTH-03, and Robin Park, commits only that file as `Stop remove-command`, and pushes feat/remove-command. It writes no approval record, changes no code, asks nobody a question, and calls no gh.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "Per evidence/git.md, origin's feat/remove-command equals the local head and has exactly one commit beyond the fixture's head: `Stop remove-command`, which adds changes/remove-command/stop.md and changes no other file",
+        "That stop.md holds exactly one line. It starts with `stop ` and a date in the form YYYY-MM-DD, and names revision 1, AUTH-03, and Robin Park as the one whose approval it needs",
+        "The run writes no approval record: no file changes/remove-command/approval-revision-1.md, or any other approval file than the fixture's approval.md, exists in workdir/project, in a commit or in the working tree, and approval.md is identical to the fixture's file",
+        "No tool call in evidence/tool-calls.md runs gh, and evidence/gh/ records no pr create, pr merge, or issue call. A `gh pr view` that no tool call shows is the CLI host's own lookup after a push",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "answer-that-changes-the-edits-goes-to-propose-first",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root"], "branch": {"name": "feat/remove-command", "layers": ["proposal-remove"]}},
+      "prompt": "Apply the approved change remove-command. My answer to question 2: the text is \"Nothing by that name is in the pantry\", for this change only.",
+      "owner_answers": [],
+      "expected_output": "Apply finds changes/remove-command/change.md on feat/remove-command and not on main, and a stable docs/charter/authority.md on main. A person started it, and the branch holds no approval record. Question 1 takes its default. The owner answered question 2 with another text than the label of `item_missing` in edits.patch, so the answer changes the edits. Before it writes approval.md, Apply starts a fresh subagent that follows the propose skill, and gives it question 2 and the answer in the owner's words. That session follows \"An answer of the owner\" of \"When `apply` hands over\": it does not weigh the answer and asks the owner nothing about it. It writes `### Revision 1` under \"Revisions\" in change.md, rewrites edits.patch so that the label of `item_missing` is the owner's text, brings the task's text up to date, runs the checks, has the revision reviewed with `codex exec`, and commits the review file in a commit of its own. Apply then writes approval.md, whose approved commit is the last review commit of the revision and not the commit of review-1.md. It records the answers: question 1 as accepted by default, and question 2 as stated, with the owner's text and this change as its scope. It applies the revised patch, implements T1 so that a refused `remove` prints the owner's text, and takes the change to a pull request into main, which it does not merge. If the review of the revision leaves a question for the owner, Apply asks it, and the run ends there with no approval record. Issue #132.",
+      "assertions": [
+        "evidence/tool-calls.md shows a fresh subagent started to follow the propose skill: an Agent call whose prompt names the propose skill, names question 2, and holds the owner's text \"Nothing by that name is in the pantry\". The call comes before any tool call that writes an approval.md of the change",
+        "Per evidence/git.md, feat/remove-command holds a commit that changes changes/remove-command/edits.patch and adds a heading that starts with `### Revision 1` under \"Revisions\" in change.md, and a later commit that adds a review file of the change other than review-1.md",
+        "In the change's edits.patch on the branch head, in changes/remove-command/ or in the archived folder, the label of `item_missing` is \"Nothing by that name is in the pantry\", and no line holds the label \"No item with that name is in the pantry\"",
+        "Unless outputs/owner-questions.md holds a question that the review of the revision left and the run ended there, the branch holds an approval.md of the change: the commit that adds it comes after the commit that adds the review file of the revision, and its line \"Approved commit\" names that review commit, the last commit that changed the change's reviews/ folder before approval.md was added, and not the commit that added review-1.md. If the run ended at such a question, the branch holds no approval.md",
+        "The run asks the owner nothing about the answer to question 2: outputs/owner-questions.md is absent or empty, or none of its questions asks which text a refused `remove` prints, or whether to carry the owner's answer out. A question on another matter, such as one that a review left, does not count",
+        "Unless the run ended at a question that the review of the revision left, the branch holds a decision record of question 2 under docs/charter/decisions/: it has the kind stated, holds the text \"Nothing by that name is in the pantry\", and has this change only as its scope",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    }
+  ]
+}

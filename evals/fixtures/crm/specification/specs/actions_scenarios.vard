@@ -1,0 +1,42 @@
+describe CrmActionScenarios as CrmActions from "actions.vard"
+    > Scenarios for the events in actions.vard.
+
+let ada = Customer(id: "c1", name: "Ada Lovelace", company: "Analytical Engines", email: "ada@example.com", phone: "+1 555 0100", stage: "prospect")
+let grace = Customer(id: "c2", name: "Grace Hopper", company: "Compilers Inc", email: "grace@example.com", phone: "+1 555 0101", stage: "demo")
+let alan = Customer(id: "c3", name: "Alan Turing", company: "Bletchley", email: "alan@example.com", phone: "+1 555 0102", stage: "prospect")
+let ada_king = ada with (name: "Ada King", stage: "demo")
+
+scenario "Creating a customer adds one record under the new id":
+    given customers == {ada, grace}
+    when create_customer(input: CustomerFields(alan)) by user
+    then after.customers["c3"] == alan
+    then new_id == "c3"
+
+scenario "Editing a customer replaces its fields":
+    given customers == {ada, grace}
+    when update_customer(id: "c1", input: CustomerFields(ada_king)) by user
+    then after.customers["c1"] == ada_king
+    refused customer_missing if id == "missing"
+
+scenario "Deleting a customer removes only that record":
+    given customers == {ada, grace}
+    when delete_customer(id: "c1") by user
+    then after.customers == {grace}
+    refused customer_missing if id == "missing"
+    refused customer_missing if before.customers == {grace}
+
+scenario "Moving a customer changes only its stage":
+    given customers == {ada, grace}
+    when move_customer(id: "c1", stage: "proposal") by user
+    then after.customers["c1"].stage == "proposal"
+    never after.customers["c1"].name == "Ada King"
+    never after.customers["c2"].stage == "closed"
+    refused customer_missing if id == "missing"
+    refused not_permitted if missing actor
+
+scenario "Resetting the data replaces the customers with the seed":
+    given customers == {ada, grace}
+    given seed_customers == {alan}
+    when reset_customers() by user
+    then after.customers == {alan}
+    never after.customers == {ada}

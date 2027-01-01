@@ -1,0 +1,12 @@
+# Scenarios for the events in items.vard.
+
+describe ItemScenarios as Items from "items.vard"
+    > Scenarios for the events in items.vard.
+
+let rice = Item(name: "Rice", quantity: 3)
+let beans = Item(name: "beans", quantity: 1)
+
+scenario "Clearing the pantry removes every item":
+    given items == {rice, beans}
+    when clear() by member
+    then after.items == {}

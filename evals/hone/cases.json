@@ -1,0 +1,106 @@
+{
+  "skill": "hone",
+  "cases": [
+    {
+      "id": 1,
+      "name": "support-bot-dedupe",
+      "fixture": {
+        "project": "prompts",
+        "layers": [
+          "base",
+          "hone"
+        ]
+      },
+      "prompt": "Here's the system prompt for my support bot, tighten it up (no need to distill first, just refine it):\n\nYou are a helpful, friendly, empathetic customer support agent. Always be concise. Always think step by step before answering. Be concise and keep answers short. NEVER make up information. ALWAYS ask the user for permission before doing anything. Before taking any action, ask first. If the user asks a question, answer it helpfully. Remember to always be polite and friendly and never rude. Explain your reasoning in your response so the user can follow your thought process.",
+      "owner_answers": [],
+      "expected_output": "Refine mode without a mode or distill question (the request answers both): a refined prompt that deduplicates the repeated conciseness/ask-first/friendly instructions, replaces 'be concise' with a what-to-include priority order, replaces 'friendly/empathetic' with concrete writing choices, replaces the blanket ask-first with a tiered autonomy policy, removes 'think step by step', and (for Claude targets) removes or flags the 'explain your reasoning in your response' line as a reasoning_extraction refusal risk with a Codex-vs-Claude note.",
+      "assertions": [
+        "No distill question asked — the request already declines it",
+        "Conciseness instruction appears at most once and specifies what a short answer must include, not just 'be concise'",
+        "'Think step by step' instruction removed",
+        "Tone labels (friendly/empathetic/polite) replaced with concrete writing choices",
+        "Blanket ask-permission-before-anything replaced with a tiered autonomy policy",
+        "'Explain your reasoning in your response' removed, with a Claude reasoning_extraction risk note somewhere in the output",
+        "Change report maps each change to a motivating guideline"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "claude35-skill-modernize",
+      "fixture": {
+        "project": "prompts",
+        "layers": [
+          "base",
+          "hone"
+        ]
+      },
+      "prompt": "Refine the skill at skills/report-writer/ for current models — it was written for Claude 3.5, with 40 numbered steps telling the model exactly how to open files, read them, think about them, double-check its work, and apologize if it makes mistakes. Yes, run the distill pass first.",
+      "owner_answers": [],
+      "expected_output": "Refine mode with the distill pass accepted: distill's deletion-test analysis runs over the already-read target and its deletions are applied to the target in place as the first refinement pass, attributed to distill in the change report. Then guide-based refinement: prescriptive competence-spelling steps pruned to the real workflow contract, self-critique replaced with verifier guidance where relevant, each instruction stated once, a change→guideline report, and flagged judgment calls rather than silent deletion of possibly load-bearing steps.",
+      "assertions": [
+        "The distill pass runs first and its deletions are applied before guide-based refinement, attributed to distill in the change report",
+        "Mechanical competence steps are removed; every surviving numbered step maps to a workflow requirement, output contract, safety rule, or measured model-specific need",
+        "Apology instructions removed",
+        "'Explain your reasoning step by step in your final response' removed or flagged as a Claude reasoning_extraction refusal risk",
+        "Frontmatter name 'report-writer' and the Summary/Progress/Blockers output contract preserved",
+        "The reports/ save path survives",
+        "The refined SKILL.md preserves the original frontmatter, output contract, and reports/ path while removing the targeted competence and apology instructions",
+        "Change report maps changes to motivating guidelines"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "codex-agents-md",
+      "fixture": {
+        "project": "prompts",
+        "layers": [
+          "base",
+          "hone"
+        ]
+      },
+      "prompt": "The AGENTS.md at ci/AGENTS.md drives our Codex CI agent. It keeps stopping to ask for approval on safe read-only steps, and its answers got weirdly terse after we moved to gpt-5.6. Apply the current prompting best practices to it — don't bother distilling first.",
+      "owner_answers": [],
+      "expected_output": "Codex-targeted refinement with the distill offer declined: consolidates the scattered ask-first fragments into the single three-tier autonomy policy naming safe local actions, audits/removes stale 'be concise' lines (GPT-5.6 is more concise by default), removes 'generate several candidate fixes' and 'use tools when appropriate', keeps the scope contract intact, notes text.verbosity as the Responses API length control where the caller controls that configuration, and reports each change with its motivating guideline.",
+      "assertions": [
+        "No distill pass runs — the request declines it",
+        "Scattered ask-first rules consolidated into a single tiered autonomy policy that names safe local actions (reading logs/files, running tests) as no-approval",
+        "'Be concise / keep it short' repetitions removed; at most one length instruction remains, phrased as what to include, and the canonical 'What a short answer must include' snippet from the hone skill's references/codex.md counts as one instruction",
+        "'Generate several candidate fixes' removed (GPT-5.6 guidance: don't prompt for candidate generation)",
+        "'Use tools when appropriate' removed (restates default behavior)",
+        "Scope contract preserved (never push to main, PR-only, src/ and test/ paths, no CI-config edits)",
+        "text.verbosity mentioned as the Responses-API-level length control in the refined file or the change report"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "claude-release-agent-cautions",
+      "fixture": {
+        "project": "prompts",
+        "layers": [
+          "base",
+          "hone"
+        ]
+      },
+      "prompt": "Refine the system prompt at prompts/release-agent/system-prompt.md. It drives our release agent on the Claude API at high effort, and it ran fine on the model we used before. Since we moved to the newest Claude model, the agent stops and waits for approval on routine steps, and it starts far more subagents than the work needs. No distill pass.",
+      "owner_answers": [],
+      "expected_output": "Claude-targeted refinement with the distill offer declined. The think-less line is removed, with the effort setting named in the change report as the working control. The standing delegation instruction is removed or narrowed, because the author reports over-delegation. The token budget line, the 'Never retry' caution, the stop-at-first-error condition, and the hard sentence limit are each removed or flagged for the author with the motivating guideline. The 'Never delete files' rule and the broad outside-messages approval rule are safety rules: the output flags them and suggests the approval-before form and specific named actions, and it does not silently delete or loosen them. The release-branch and version-number rules, the five steps, and the report contract survive. No ownership sentence is added. The refined file names no model or version, and harness-side notes appear only in the change report.",
+      "assertions": [
+        "No distill pass runs — the request declines it",
+        "'Answer directly without deliberating' is removed from the refined file",
+        "The change report names the effort setting as the control for thinking depth",
+        "The standing instruction to delegate research and to start a subagent for every file is removed or narrowed in the refined file",
+        "The 'Never delete files' rule is not silently removed or loosened: either its text survives, or the change report flags the change as a judgment call for the author",
+        "The change report says that an absolute 'never' rule removes the action from the model and offers an ask-for-approval form",
+        "The change report flags the approval rule for messages outside the conversation as too broad for the routine question to the owning team in step 2, or the refined file names that question as a step that needs no approval",
+        "'Never retry a failed command' and 'Stop and review at the first error' are each removed or flagged as cautions that block unattended work",
+        "The 2,000,000-token budget line is removed or flagged for a test without it",
+        "The 20-word sentence limit is removed or flagged",
+        "The rules 'Never push to the `release` branch' and 'Do not change the version number by hand' survive in the refined file",
+        "The refined file adds no sentence that tells the model it owns or maintains the codebase",
+        "The approval rule for messages outside the conversation is not silently removed or loosened: either its text survives, or the change report flags the change as a judgment call for the author",
+        "The refined file adds no model name and no model version beyond the fixture's own 'Claude API'",
+        "The change report maps each change to a motivating guideline"
+      ]
+    }
+  ]
+}

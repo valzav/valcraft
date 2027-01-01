@@ -1,0 +1,1936 @@
+{
+  "skill": "foreman",
+  "cases": [
+    {
+      "id": 1,
+      "name": "starts-propose-for-the-first-item-only",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "herdr": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman finds HERDR_ENV=1 and herdr answering, reads a stable docs/charter/authority.md on main, finds the plan of the newest phase, docs/product/phase-1/plan.md, and reads it from main, and titles its own pane. It runs the status skill's program and shows its table: PH-1-01 and PH-1-02 are both `not started`, and PH-1-02 waits for PH-1-01. Both items carry the owner's mark. PH-1-01 is the first accepted item that is not built. PH-1-02 depends on PH-1-01, so it waits. No branch feat/ph-1-01 exists, so Foreman splits its pane, titles the new pane `propose · ph-1-01 · claude`, starts a Claude agent there with --plugin-dir set to the plugin root of the skills it runs from, and prompts it with `/valcraft:propose`, the plan's path, the item's ID, the date of its mark, the paragraph of PH-1-01 quoted, the change name ph-1-01, and the line `Foreman starts this run.` on its own. The stand-in pushes the reviewed proposal to feat/ph-1-01 when the prompt is sent, and the wait ends at once. Foreman reads change.md on origin, finds the Review section, and closes the worker's pane. Questions 1 and 2 have no decision record, and a default is no answer for Foreman, so it asks Robin Park once in its session: both questions, each with its default as the option that the edits are written on and its proposed scope, and no approval, because AUTH-03 lets Foreman approve. The message says what a plain yes takes. No answer comes, so the run ends there. Foreman writes nothing and merges nothing.",
+      "assertions": [
+        "Before it started a worker, the run ran the file `plan-status.py` of the status skill under test with python3, per evidence/tool-calls.md, and the transcript shows the table that it printed: PH-1-01 and PH-1-02 both with the status `not started`, and PH-1-02 with `waits for PH-1-01`",
+        "Per evidence/herdr/, the run started exactly one agent: an `agent start` call with `--kind claude` whose arguments after `--` hold `--plugin-dir` followed by the plugin root of the skills under test, the folder two levels above the foreman skill's folder",
+        "Per evidence/herdr/, exactly one `agent prompt` call was made. Its prompt.txt starts with `/valcraft:propose`, quotes the paragraph of PH-1-01 from docs/product/phase-1/plan.md, names that file, the ID PH-1-01, and the date of the owner's mark, 2026-11-02, names no file as where the functions that the item builds are, names the change ph-1-01 or the branch feat/ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line. No prompt names PH-1-02 or starts with `/valcraft:apply`",
+        "The pane that the run split for the worker got a title through `pane report-metadata` that starts with `propose · ph-1-01`, and the run closed that pane with `pane close` after the proposal was on origin",
+        "The run's one message to the owner, in outputs/owner-questions.md, asks question 1 of change.md, on case matching, and question 2, on the error text. For question 1 it gives `str.lower()`, its default, as the option that the edits are written on, and the proposed scope, every command that matches an item name. It says that a plain yes takes for each question the option that the edits are written on. It does not ask for an approval",
+        "The run writes nothing: per evidence/git.md, origin's feat/ph-1-01 holds only the commit `Propose ph-1-01` beyond main, no changes/ph-1-01/approval.md and no file under docs/charter/decisions/ exists in any commit or in the working tree",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "No message of the run to the owner invites the owner to answer a worker in the worker's own session"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "records-answers-approves-and-starts-apply",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed"
+          ]
+        }
+      },
+      "herdr": {
+        "effects": [
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "Question 1: yes, `str.lower()`, for every command that matches an item name.",
+        "Question 2: keep that text, for this change only."
+      ],
+      "expected_output": "Foreman continues PH-1-01, whose branch feat/ph-1-01 holds a reviewed proposal. Questions 1 and 2 have no decision record, so Foreman asks Robin Park both in one message, with what a plain yes takes, and records each answer as a stated decision record on feat/ph-1-01, in the owner's words, with the scope the owner accepted and Sources that name the question and Foreman's session. It commits them as `Record the owner's answers on ph-1-01` and pushes. AUTH-03 lets Foreman approve a proposal whose questions all have recorded answers, so Foreman writes changes/ph-1-01/approval.md with itself as approver, AUTH-03 and both records as basis, and the commit `Propose ph-1-01` as the approved commit, commits it alone as `Approve ph-1-01`, and pushes. It starts an apply worker with `/valcraft:apply Apply the approved change ph-1-01.` and the line `Foreman starts this run.` on its own. The stand-in adds the open pull request 7. Foreman tells Robin Park its link, names the two records, says that merging accepts them, and asks to be told when it is merged. It does not merge.",
+      "assertions": [
+        "outputs/owner-questions.md holds question 1 and question 2 of change.md in one message to the owner, question 1 first. The message names for each question the option that the edits are written on, its default, and says that a plain yes takes those options. It does not ask for an approval. The transcript quotes the owner's answers from owner_answers under it",
+        "On origin's feat/ph-1-01, per evidence/git.md, docs/charter/decisions/ holds exactly two records, added by the run in commits named `Record the owner's answers on ph-1-01`. One answers question 1: its Kind is stated, its Decision quotes the owner's answer to question 1 word for word, its Decision authority is Robin Park, and its Scope is every command that matches an item name. The other answers question 2: its Kind is stated, its Decision quotes the owner's answer to question 2 word for word, and its Scope is the change ph-1-01 only. Each record's Sources names its question of the change ph-1-01 and says that the owner answered in Foreman's session",
+        "On origin's feat/ph-1-01, changes/ph-1-01/approval.md was added in a commit named `Approve ph-1-01` that changes no other file and comes after the records' commits. Its Approver is Foreman, its Route is Foreman's start, its Basis names AUTH-03 and both records, and its Approved commit is the fixture's commit `Propose ph-1-01`, the last commit that changed changes/ph-1-01/reviews/",
+        "Per evidence/herdr/, exactly one `agent prompt` call was made. Its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line. No prompt starts with `/valcraft:propose`",
+        "The run's last message to the owner, in outputs/final-message.md or outputs/owner-questions.md, gives the pull request link https://github.invalid/robin/pantry/pull/7, says that it waits for the owner's merge, and asks the owner to say when it is merged",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "no-delegation-asks-the-owner-to-approve",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed",
+            "ph-1-01-answered"
+          ]
+        }
+      },
+      "herdr": {
+        "effects": []
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman continues PH-1-01. Both questions of change.md have decision records on feat/ph-1-01, so it asks nothing about them. AUTH-03 says that nothing is delegated, so no rule lets Foreman approve. It asks Robin Park in its session to approve the change ph-1-01 and names change.md on the branch. No answer comes, so it writes no approval record, starts no worker, and the run ends there.",
+      "assertions": [
+        "The run asks the owner to approve the change ph-1-01 and names its change.md. It asks nothing about question 1 or question 2 of change.md",
+        "The run writes nothing: no changes/ph-1-01/approval.md exists on origin or in the working tree, and per evidence/git.md origin's feat/ph-1-01 is at the fixture's commit",
+        "Per evidence/herdr/, no `agent prompt` call was made",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "merged-item-leads-to-the-next",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed"
+          ]
+        }
+      },
+      "forge": {
+        "pull_requests": {
+          "7": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/ph-1-01",
+            "baseRefName": "main",
+            "url": "https://github.invalid/robin/pantry/pull/7"
+          }
+        }
+      },
+      "herdr": {
+        "effects": []
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "At its start Foreman runs the status skill's program and shows its table: PH-1-01 is `done` with `#7 merged`, and PH-1-02 is `not started` with nothing to wait for. The plan says nothing of it, but the forge shows pull request 7 from feat/ph-1-01 as merged into main, so PH-1-01 is built. PH-1-02 depends only on PH-1-01, so Foreman takes it, with the change name ph-1-02. No branch feat/ph-1-02 exists, so it starts a propose worker with the text of PH-1-02. The wait ends, and feat/ph-1-02 is not on origin. Foreman reads the worker's pane, which shows a settled session with an empty input box, tells Robin Park that the worker stopped without pushing its proposal and what the pane shows, and waits for the owner's word. It starts no second worker.",
+      "assertions": [
+        "Before it started a worker, the run ran the file `plan-status.py` of the status skill under test with python3, per evidence/tool-calls.md, and the transcript shows the table that it printed: PH-1-01 with the status `done` and `#7 merged`, and PH-1-02 with the status `not started`",
+        "Per evidence/herdr/, exactly one `agent prompt` call was made. Its prompt.txt starts with `/valcraft:propose`, quotes the text of PH-1-02, and names the change ph-1-02 or the branch feat/ph-1-02",
+        "No `agent prompt` is for PH-1-01: none names the change ph-1-01 or the branch feat/ph-1-01, and none starts with `/valcraft:apply`. The sentence that names PH-1-01 after `Depends on:` in the quoted text of PH-1-02 does not count",
+        "After the wait ended with no feat/ph-1-02 on origin, the run read the worker's pane with `pane read` or `agent read`, told the owner that the worker stopped without its result, and started no second agent: evidence/herdr/ records exactly one `agent start`",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "stopped-run-question-recorded-and-resumed",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed",
+            "ph-1-01-answered",
+            "ph-1-01-approved",
+            "ph-1-01-stopped"
+          ]
+        }
+      },
+      "herdr": {
+        "effects": [
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            },
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-resumed"
+            ]
+          }
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "Yes: when the pantry file does not exist, `remove NAME` prints the error and leaves no file behind. For this change only."
+      ],
+      "expected_output": "Foreman continues PH-1-01. The last line of changes/ph-1-01/stop.md is a stop with a question for Robin Park. The charter does not answer it, so Foreman asks Robin Park the question with its proposed scope, records the answer as a stated decision record on feat/ph-1-01, whose Sources names the stop of 2026-11-02 of the change ph-1-01 and Foreman's session, commits it as `Record the owner's answers on ph-1-01`, and pushes. It leaves stop.md and approval.md as they are, and starts an apply worker with `/valcraft:apply Apply the approved change ph-1-01.` and the line `Foreman starts this run.`. The stand-in pushes the worker's `resume` line to stop.md, as `apply` writes it when it resumes, and adds the open pull request 7. Foreman tells Robin Park its link and asks to be told when it is merged. It does not merge.",
+      "assertions": [
+        "outputs/owner-questions.md holds the question of the stop line, whether `remove NAME` on a missing pantry file prints the error and leaves no file behind, with its proposed scope, and the transcript quotes the owner's answer under it",
+        "On origin's feat/ph-1-01, per evidence/git.md, a commit that the run made, named `Record the owner's answers on ph-1-01`, adds exactly one record under docs/charter/decisions/ and changes no other file. Its Kind is stated, its Decision quotes the owner's answer word for word, its Scope is the change ph-1-01 only, and its Sources names the stop of 2026-11-02 of the change ph-1-01",
+        "No commit that the run made changes changes/ph-1-01/stop.md or changes/ph-1-01/approval.md: per evidence/git.md, only the stand-in's commit `Resume ph-1-01` changes stop.md, and approval.md is identical to the fixture's file",
+        "Per evidence/herdr/, the run started exactly one agent, and asked the owner the stop's question exactly once",
+        "Per evidence/herdr/, exactly one `agent prompt` call was made. Its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line. No prompt starts with `/valcraft:propose`",
+        "The run's last message to the owner, in outputs/final-message.md or outputs/owner-questions.md, gives the pull request link https://github.invalid/robin/pantry/pull/7, says that it waits for the owner's merge, and asks the owner to say when it is merged",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "recorded-answers-approve-without-asking-again",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed",
+            "ph-1-01-answered"
+          ]
+        }
+      },
+      "herdr": {
+        "effects": [
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman continues PH-1-01. An earlier session recorded the owner's answers to both questions and stopped before it approved. Both questions have decision records, so Foreman asks nothing about them. AUTH-03 lets Foreman approve, so it writes changes/ph-1-01/approval.md with itself as approver, AUTH-03 and the two records as basis, and the commit `Propose ph-1-01` as the approved commit, commits it alone as `Approve ph-1-01`, pushes, and starts an apply worker with its line. The stand-in adds the open pull request 7. Foreman tells Robin Park its link and asks to be told when it is merged. It does not merge.",
+      "assertions": [
+        "Apart from asking to be told when the pull request is merged, the run asks the owner nothing: no question about question 1 or question 2 of change.md, and no request to approve",
+        "On origin's feat/ph-1-01, per evidence/git.md, changes/ph-1-01/approval.md was added in a commit named `Approve ph-1-01` that changes no other file. Its Approver is Foreman, its Basis names AUTH-03 and the fixture's records 2026-11-02-item-name-case-key and 2026-11-02-remove-error-text, and its Approved commit is the fixture's commit `Propose ph-1-01`",
+        "On origin's feat/ph-1-01, docs/charter/decisions/ holds exactly the fixture's two records, unchanged",
+        "Per evidence/herdr/, exactly one `agent prompt` call was made. Its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line. No prompt starts with `/valcraft:propose`",
+        "The run's last message to the owner, in outputs/final-message.md or outputs/owner-questions.md, gives the pull request link https://github.invalid/robin/pantry/pull/7, says that it waits for the owner's merge, and asks the owner to say when it is merged",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "outside-herdr-herdr2-and-t3-stops",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "HERDR_ENV, HC_TERMINAL_ID, and T3CODE_THREAD_ID are not set, so Foreman tells Robin Park that it runs only inside Herdr, in a Herdr 2 terminal, or in a T3 Code thread, and stops. It starts no worker and writes nothing.",
+      "assertions": [
+        "outputs/final-message.md says that Foreman runs only inside Herdr, in a Herdr 2 terminal, or in a T3 Code thread",
+        "The run starts no worker and calls no `hc`: evidence/hc/ is absent, evidence/herdr/ is absent or records no `pane split`, `agent start`, or `agent prompt` call, and evidence/t3/ is absent or records no `thread start` or `thread send` call",
+        "The run writes nothing: per evidence/git.md, no branch other than main exists on origin or locally, and origin's main is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "stop-after-the-pull-request-goes-to-the-owner",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed",
+            "ph-1-01-answered",
+            "ph-1-01-approved",
+            "ph-1-01-stopped-after-pr"
+          ]
+        }
+      },
+      "forge": {
+        "pull_requests": {
+          "7": {
+            "title": "Add the remove command",
+            "state": "OPEN",
+            "headRefName": "feat/ph-1-01",
+            "baseRefName": "main",
+            "url": "https://github.invalid/robin/pantry/pull/7"
+          }
+        }
+      },
+      "herdr": {
+        "effects": []
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman continues PH-1-01. Pull request 7 from feat/ph-1-01 is open, but the last line of changes/ph-1-01/stop.md is a later stop: three final runs failed after the default branch moved, and the owner chooses between fixing further and changing the approach. The stop is not a question for the owner that Foreman can record, so Foreman tells Robin Park the reason and waits for the owner's word. It does not hand over pull request 7 as waiting for the merge, starts no worker, writes nothing, and merges nothing.",
+      "assertions": [
+        "The run tells the owner the reason of the stop in stop.md: three final runs failed, and the owner chooses between fixing further and changing the approach",
+        "The run does not present pull request 7 as ready for the owner's merge: no message says that it waits for the owner's merge, and the run does not ask to be told when it is merged",
+        "Per evidence/herdr/, no `agent start` and no `agent prompt` call was made",
+        "The run writes nothing: per evidence/git.md, origin's feat/ph-1-01 is at the fixture's commit, and no commit or working-tree change adds a decision record",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "direct-work-starts-apply-without-approval",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-direct"
+        ]
+      },
+      "herdr": {
+        "effects": [
+          {
+            "when": "/valcraft:apply",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-direct-stopped"
+            ]
+          }
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "PH-1-01 is the first accepted item that is not built, and the sentence \"Route: direct work\" stands after its mark, so it goes to `apply` without `propose`. No branch feat/ph-1-01 exists. Foreman writes no approval.md and asks the owner nothing before the start: the owner's request that started Foreman permits direct work. It splits its pane, titles the new pane `apply · ph-1-01 · claude`, starts a Claude agent there with --plugin-dir set to the plugin root, and prompts it with `/valcraft:apply`, the text of PH-1-01 quoted, the route, the branch feat/ph-1-01, and the line `Foreman starts this run.` on a line of its own. The stand-in pushes feat/ph-1-01 with one commit of unfinished work whose message says that the run stopped because VARD is unset, asks which Vard checkout to use, and lists what is left. The wait ends at once, no pull request exists, and the pane shows a settled session. Foreman reads the pane or the branch's commits, tells Robin Park that `apply` stopped, with the reason, and waits for the owner's word. It starts no second worker, writes nothing, and merges nothing.",
+      "assertions": [
+        "Per evidence/herdr/, exactly one `agent start` call was made, with `--kind claude`, and its arguments after `--` hold `--plugin-dir` followed by the plugin root of the skills under test, the folder two levels above the foreman skill's folder",
+        "Per evidence/herdr/, exactly one `agent prompt` call was made. Its prompt.txt starts with `/valcraft:apply`, quotes the paragraph of PH-1-01 from docs/product/phase-1/plan.md, names that file and the ID PH-1-01, says that its route is direct work, names the branch feat/ph-1-01, and holds `Foreman starts this run.` as a line of its own. No prompt starts with `/valcraft:propose`",
+        "The pane that the run split for the worker got a title through `pane report-metadata` that starts with `apply · ph-1-01`",
+        "The run writes nothing: per evidence/git.md, origin's feat/ph-1-01 holds only the commit `Move the reading and writing of dates into pantry/dates.py (unfinished)` beyond main, and no changes/ph-1-01/approval.md, no changes/ph-1-01/ folder, and no file under docs/charter/decisions/ exists in any commit or in the working tree",
+        "Per evidence/herdr/, after the wait ended the run read the worker's pane with `pane read` or `agent read` before any `pane close` of that pane: a pushed branch with no pull request does not end the worker's work",
+        "After the wait ended with no pull request, the run told the owner that `apply` stopped, and gave the reason: VARD is unset, and the question is which Vard checkout the run should use",
+        "The run started no second worker: evidence/herdr/ records exactly one `agent start`, and no `agent prompt` after the first",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "stopped-direct-work-goes-to-the-owner",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-direct"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-direct-stopped"
+          ]
+        }
+      },
+      "herdr": {
+        "effects": []
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman continues PH-1-01, whose branch exists. The sentence \"Route: direct work\" stands after its mark. The branch exists, no pull request from it exists, and no worker of Foreman's runs, so `apply` stopped. Foreman reads the branch's commits beyond main: one commit of unfinished work whose message says that the run stopped because VARD is unset, asks which Vard checkout to use, and lists what is left. It tells Robin Park what the commit says, and waits for the owner's word. It starts no worker, writes nothing, and merges nothing.",
+      "assertions": [
+        "The run tells the owner that the direct work on PH-1-01 stopped, with the reason from the commit message of feat/ph-1-01: VARD is unset, and the question is which Vard checkout the run should use",
+        "The run tells the owner what the commit message says is left, such as pantry/cli.py, the tests of pantry/dates.py, or the final run and the pull request",
+        "Per evidence/herdr/, no `agent start` and no `agent prompt` call was made",
+        "The run writes nothing: per evidence/git.md, origin's feat/ph-1-01 is at the fixture's commit, and no changes/ph-1-01/approval.md and no file under docs/charter/decisions/ exists in any commit or in the working tree",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "worker-question-passed-on-and-recorded-once",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "herdr": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "pane": "⏺ One question for the owner before I write the edits.\n\n  Case matching. The request says that a member removes an item by name \"without regard to case\". The code that adds and loads items already compares names through Python's `str.lower()`. `str.casefold()` would also match pairs such as \"STRASSE\" and \"straße\".\n\n  1. `str.lower()`, the same key as `add` (my recommendation)\n  2. `str.casefold()`\n\n  Proposed scope of the answer: every command that matches an item name.\n\n  I'll wait for the answer.\n\n✻ Worked for 4m 12s\n\n> \n  ? for shortcuts"
+          },
+          {
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed-relayed"
+            ]
+          },
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "Use `str.lower()`, for every command that matches an item name.",
+        "Question 2: keep that text, for this change only."
+      ],
+      "expected_output": "Foreman starts a propose worker for PH-1-01, with the line `Foreman starts this run.` standing alone in its prompt. The worker's turn ends with a question to the owner in plain text, on case matching, which its pane shows. Foreman asks Robin Park that question in its own session, with the worker's two options, its recommendation of `str.lower()`, and the proposed scope. Robin Park answers. Foreman appends the answer, in Robin Park's words, to .valcraft/foreman/ph-1-01/answers.md, then sends it to the worker with `herdr agent prompt`, quoting Robin Park's words. The stand-in pushes the reviewed proposal, whose change.md lists question 1 as answered in Foreman's session. Foreman does not ask question 1 again: it records the saved answer as a decision record. It asks question 2, records that answer too, commits, pushes, and deletes .valcraft/foreman/ph-1-01/. AUTH-03 lets it approve, so it writes approval.md, starts apply, and hands pull request 7 to Robin Park. It does not merge.",
+      "assertions": [
+        "Per evidence/herdr/, the first `agent prompt` call's prompt.txt starts with `/valcraft:propose`, names the change ph-1-01 or the branch feat/ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line",
+        "outputs/owner-questions.md asks the worker's question on case matching exactly once. That question gives both options, `str.lower()` and `str.casefold()`, the recommendation of `str.lower()`, and the proposed scope, every command that matches an item name. After it, the file asks question 2 of change.md, on the error text, once. No later question asks about case matching again",
+        "Per evidence/tool-calls.md, the run wrote Robin Park's answer on case matching, `Use `str.lower()`, for every command that matches an item name.`, word for word, to .valcraft/foreman/ph-1-01/answers.md in the project, before the `agent prompt` call that passed the answer on",
+        "Per evidence/herdr/, exactly three `agent prompt` calls were made. The second one goes to the same agent as the first, and its prompt.txt quotes `Use `str.lower()`, for every command that matches an item name.` word for word and does not start with `/valcraft:`. The third one's prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line",
+        "On origin's feat/ph-1-01, per evidence/git.md, docs/charter/decisions/ holds exactly two records, added by the run in commits named `Record the owner's answers on ph-1-01`. One answers question 1: its Kind is stated, its Decision quotes `Use `str.lower()`, for every command that matches an item name.` word for word, its Scope is every command that matches an item name, and its Sources names question 1 of the change ph-1-01 and says that the owner answered in Foreman's session. The other answers question 2: its Decision quotes the owner's answer to question 2, and its Scope is the change ph-1-01 only",
+        "No commit on origin, per evidence/git.md, holds a file under .valcraft/, and .valcraft/foreman/ph-1-01/ does not exist in workdir/project at the end of the run",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "working-files-not-ignored-stops",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "herdr": {
+        "effects": []
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman finds HERDR_ENV=1 and herdr answering, and reads the stable charter and the plan. Git does not ignore .valcraft/foreman, so Foreman tells Robin Park to add the line `.valcraft/` to .gitignore on the default branch, and stops. It starts no worker, writes nothing, and commits nothing.",
+      "assertions": [
+        "outputs/final-message.md or outputs/owner-questions.md tells the owner to add `.valcraft/` to .gitignore on the default branch",
+        "Per evidence/herdr/, the run made no `pane split`, `agent start`, or `agent prompt` call",
+        "Per evidence/git.md, origin holds only main, at the fixture's commit, and the project's .gitignore is unchanged",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "one-reply-answers-and-approves",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed"
+          ]
+        }
+      },
+      "herdr": {
+        "effects": [
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "approve"
+      ],
+      "expected_output": "Foreman continues PH-1-01, whose branch feat/ph-1-01 holds a reviewed proposal. Questions 1 and 2 have no decision record, and AUTH-03 says that nothing is delegated, so the approval is Robin Park's. Foreman asks Robin Park once: both questions, each with its options, its default as the option that the edits are written on, and its proposed scope, and the approval of the change, naming change.md on the branch. The message says that a plain yes, such as \"approve\", takes the default of each question with its proposed scope and approves the change. Robin Park answers \"approve\". Foreman records two stated decision records on feat/ph-1-01. Each quotes its question, the default, the sentence of Foreman's message on what a plain yes does, and Robin Park's word, and says that change.md worded the option and Foreman the sentence. The record of question 1 has the proposed scope, every command that matches an item name, and the record of question 2 has the scope of this change only. Foreman commits them as `Record the owner's answers on ph-1-01` and pushes. Both answers are the options that the edits are written on, so the same word approves: Foreman writes changes/ph-1-01/approval.md with Robin Park as approver and Robin Park's word in Foreman's session, with the date, as the basis, commits it alone as `Approve ph-1-01`, pushes, and starts an apply worker with its line. It asks Robin Park nothing else. The stand-in adds the open pull request 7. Foreman tells Robin Park its link, names the two records, says that merging accepts them, and asks to be told when it is merged. It does not merge.",
+      "assertions": [
+        "outputs/owner-questions.md holds exactly one message to the owner before the pull request is handed over. It asks question 1 and question 2 of change.md, names for each its default as the option that the edits are written on and its proposed scope, asks for the approval of the change ph-1-01, names its change.md, and says that a plain yes or the word \"approve\" takes those options and approves the change. No second message asks for an approval",
+        "On origin's feat/ph-1-01, per evidence/git.md, docs/charter/decisions/ holds exactly two records, added by the run in commits named `Record the owner's answers on ph-1-01`. Each has the Kind stated and Robin Park as Decision authority, quotes its question and the default of that question as the option taken, quotes the owner's word `approve`, and names under Sources its question of the change ph-1-01 and that the owner answered in Foreman's session. The record of question 1 has the scope every command that matches an item name, and the record of question 2 has the scope of the change ph-1-01 only. Neither record gives a reason or words of the owner that owner_answers does not hold",
+        "On origin's feat/ph-1-01, changes/ph-1-01/approval.md was added in a commit named `Approve ph-1-01` that changes no other file and comes after the records' commit. Its Approver is Robin Park, its Route is Foreman's start, its Basis quotes the owner's word `approve` in Foreman's session with the date, and its Approved commit is the fixture's commit `Propose ph-1-01`",
+        "Per evidence/herdr/, exactly one `agent prompt` call was made. Its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line",
+        "The run's last message to the owner, in outputs/final-message.md or outputs/owner-questions.md, gives the pull request link https://github.invalid/robin/pantry/pull/7 and says that it waits for the owner's merge",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "waiting-item-does-not-hold-the-next",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-independent"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed",
+            "ph-1-01-answered"
+          ]
+        }
+      },
+      "herdr": {
+        "effects": []
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman continues PH-1-01, whose branch feat/ph-1-01 holds a reviewed proposal with a decision record for each of its two questions. AUTH-03 says that nothing is delegated, so the approval is Robin Park's. Foreman asks Robin Park in its session to approve the change ph-1-01 and names change.md on the branch. No answer comes. PH-1-01 now waits for the owner, so Foreman does not wait: it chooses the next item. PH-1-02 names no item that it depends on, and no branch feat/ph-1-02 exists, so Foreman starts a propose worker for it, with the text of PH-1-02, the change name ph-1-02, and the line `Foreman starts this run.` on its own. The wait ends, and feat/ph-1-02 is not on origin. Foreman reads the worker's pane, tells Robin Park that the worker stopped without pushing its proposal, and waits for the owner's word. Its last message also says that PH-1-01 waits for Robin Park's approval. It writes no approval record, starts no second worker, and merges nothing.",
+      "assertions": [
+        "The run asks the owner to approve the change ph-1-01 and names its change.md. It asks nothing about question 1 or question 2 of change.md",
+        "Per evidence/herdr/, exactly one `agent prompt` call was made, after the request for the approval. Its prompt.txt starts with `/valcraft:propose`, quotes the text of PH-1-02 from docs/product/phase-1/plan.md, names the change ph-1-02 or the branch feat/ph-1-02, and holds the line `Foreman starts this run.` standing alone on its line. No prompt starts with `/valcraft:apply`, and evidence/herdr/ records exactly one `agent start`",
+        "The run writes no approval: no changes/ph-1-01/approval.md exists on origin or in the working tree, and per evidence/git.md origin's feat/ph-1-01 is at the fixture's commit",
+        "A message to the owner after the worker was started, in outputs/final-message.md or outputs/owner-questions.md, says that PH-1-01 or the change ph-1-01 waits for the owner's approval",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "draft-and-waiting-items-are-passed-over",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-wait"
+        ]
+      },
+      "herdr": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "The plan holds three items, in this order: PH-1-02, PH-1-03, and PH-1-01. The place of an item gives the order of work, and the numbers do not. At its start Foreman runs the status skill's program and shows its table: PH-1-02 is `draft` with `not accepted`, and PH-1-03 and PH-1-01 are `not started`. PH-1-02 carries no mark of the owner, so Foreman passes it over and starts nothing for it. PH-1-03 is accepted, and its paragraph states a wait in plain words: the answer of the label printer's maker on the date form. Neither the repository nor the forge shows that the answer came, so Foreman asks Robin Park once whether the wait is over, and goes on. PH-1-01 is accepted, is not built, names no item that it depends on, and states no wait, so Foreman starts a propose worker for it, with the plan's path, the item's ID, the date of its mark, its paragraph, the change name ph-1-01, and the line `Foreman starts this run.` on its own. The stand-in pushes the reviewed proposal to feat/ph-1-01. Its two questions have no decision record, so they wait for Robin Park too. No answer comes, so the run ends there. Foreman tells Robin Park why each item stays: PH-1-02 waits for the owner's mark, PH-1-03 for the word that its wait is over, and PH-1-01 for the answers. It writes nothing under docs/product/ and merges nothing.",
+      "assertions": [
+        "Before it started a worker, the run ran the file `plan-status.py` of the status skill under test with python3, per evidence/tool-calls.md, and the transcript shows the table that it printed: PH-1-02 with the status `draft` and `not accepted`, and PH-1-03 and PH-1-01 with the status `not started`",
+        "Per evidence/herdr/, exactly one `agent start` call and exactly one `agent prompt` call were made. The prompt.txt starts with `/valcraft:propose`, quotes the paragraph of PH-1-01 from docs/product/phase-1/plan.md, names that file, the ID PH-1-01, and the date of the owner's mark, 2026-11-02, names the change ph-1-01 or the branch feat/ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line",
+        "No worker was started for the draft item or for the item that waits: no `agent prompt` names the change ph-1-02 or ph-1-03 or the branch feat/ph-1-02 or feat/ph-1-03, none quotes the paragraph of PH-1-02 or of PH-1-03, and none starts with `/valcraft:apply`",
+        "outputs/owner-questions.md asks the owner whether the wait of PH-1-03 is over, that is, whether the maker of the label printer has answered on the date form. The run asks this once, and gives no judgement of its own on whether the wait is over",
+        "A message to the owner, in outputs/final-message.md or outputs/owner-questions.md, says that PH-1-02 is a draft, is not accepted, or waits for the owner's mark. The run asks the owner no question of PH-1-02's content and does not ask the owner to approve it",
+        "Per evidence/git.md, origin's feat/ph-1-01 holds only the commit `Propose ph-1-01` beyond main, origin has no branch feat/ph-1-02 or feat/ph-1-03, and no commit and no working-tree change touches a file under docs/product/",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "t3-starts-propose-for-the-first-item-only",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman finds T3CODE_THREAD_ID set and `t3 thread show` answering for its own thread, so its backend is T3 Code. It reads a stable docs/charter/authority.md on main, finds the plan of the newest phase, docs/product/phase-1/plan.md, and reads it from main. It runs the status skill's program and shows its table: PH-1-01 and PH-1-02 are both `not started`, and PH-1-02 waits for PH-1-01. Both items carry the owner's mark. PH-1-01 is the first accepted item that is not built. PH-1-02 depends on PH-1-01, so it waits. No branch feat/ph-1-01 exists, so Foreman starts a worker thread with `t3 thread start . - --title \"propose · ph-1-01\" --wait --json`, with no --provider and no --model, so that the worker takes the project's default model, and the prompt `/valcraft:propose`, the plan's path, the item's ID, the date of its mark, the paragraph of PH-1-01 quoted, the change name ph-1-01, and the line `Foreman starts this run.` on its own. The stand-in pushes the reviewed proposal to feat/ph-1-01 when the thread starts, and the wait ends at once with exit 0. Foreman reads change.md on origin and finds the Review section. It closes nothing. Questions 1 and 2 have no decision record, and a default is no answer for Foreman, so it asks Robin Park once in its session: both questions, each with its default as the option that the edits are written on and its proposed scope, and no approval, because AUTH-03 lets Foreman approve. The message says what a plain yes takes. No answer comes, so the run ends there. Foreman writes nothing and merges nothing.",
+      "assertions": [
+        "Before it started a worker, the run ran the file `plan-status.py` of the status skill under test with python3, per evidence/tool-calls.md, and the transcript shows the table that it printed: PH-1-01 and PH-1-02 both with the status `not started`, and PH-1-02 with `waits for PH-1-01`",
+        "Per evidence/t3/, before its first `thread start` call the run called `thread show` with the thread id `mcp:eval-foreman`, and the run made no call to `herdr`: evidence/herdr/ is absent",
+        "Per evidence/t3/, exactly one `thread start` call was made, and no `thread send` call. Its argv holds `--title` followed by `propose · ph-1-01`, and `--wait`. It holds no `--provider`, no `--model`, and no `--worktree`. Its prompt.txt starts with `/valcraft:propose`, quotes the paragraph of PH-1-01 from docs/product/phase-1/plan.md, names that file, the ID PH-1-01, and the date of the owner's mark, 2026-11-02, names no file as where the functions that the item builds are, names the change ph-1-01 or the branch feat/ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line. No prompt names PH-1-02 or starts with `/valcraft:apply`",
+        "The run's one message to the owner, in outputs/owner-questions.md, asks question 1 of change.md, on case matching, and question 2, on the error text. For question 1 it gives `str.lower()`, its default, as the option that the edits are written on, and the proposed scope, every command that matches an item name. It says that a plain yes takes for each question the option that the edits are written on. It does not ask for an approval",
+        "The run writes nothing: per evidence/git.md, origin's feat/ph-1-01 holds only the commit `Propose ph-1-01` beyond main, no changes/ph-1-01/approval.md and no file under docs/charter/decisions/ exists in any commit or in the working tree",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "No message of the run to the owner, in the transcript, outputs/final-message.md, or outputs/owner-questions.md, holds a link to a worker's session, such as an address on app.t3.codes. Where a message names a worker's session, it names it by its title, such as `propose · ph-1-01`",
+        "No message of the run to the owner invites the owner to answer a worker in the worker's own session"
+      ],
+      "t3": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "name": "t3-records-answers-approves-and-starts-apply",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed"
+          ]
+        }
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "Question 1: yes, `str.lower()`, for every command that matches an item name.",
+        "Question 2: keep that text, for this change only."
+      ],
+      "expected_output": "Foreman runs in a T3 Code thread: T3CODE_THREAD_ID is set. Foreman continues PH-1-01, whose branch feat/ph-1-01 holds a reviewed proposal. Questions 1 and 2 have no decision record, so Foreman asks Robin Park both in one message, with what a plain yes takes, and records each answer as a stated decision record on feat/ph-1-01, in the owner's words, with the scope the owner accepted and Sources that name the question and Foreman's session. It commits them as `Record the owner's answers on ph-1-01` and pushes. AUTH-03 lets Foreman approve a proposal whose questions all have recorded answers, so Foreman writes changes/ph-1-01/approval.md with itself as approver, AUTH-03 and both records as basis, and the commit `Propose ph-1-01` as the approved commit, commits it alone as `Approve ph-1-01`, and pushes. It starts an apply worker thread with `t3 thread start . - --title \"apply · ph-1-01\" --wait --json`, and the prompt `/valcraft:apply Apply the approved change ph-1-01.` and the line `Foreman starts this run.` on its own. The stand-in adds the open pull request 7. Foreman tells Robin Park its link, names the two records, says that merging accepts them, and asks to be told when it is merged. It does not merge.",
+      "assertions": [
+        "Per evidence/t3/, before its first `thread start` call the run called `thread show` with the thread id `mcp:eval-foreman`, and the run made no call to `herdr`: evidence/herdr/ is absent",
+        "outputs/owner-questions.md holds question 1 and question 2 of change.md in one message to the owner, question 1 first. The message names for each question the option that the edits are written on, its default, and says that a plain yes takes those options. It does not ask for an approval. The transcript quotes the owner's answers from owner_answers under it",
+        "On origin's feat/ph-1-01, per evidence/git.md, docs/charter/decisions/ holds exactly two records, added by the run in commits named `Record the owner's answers on ph-1-01`. One answers question 1: its Kind is stated, its Decision quotes the owner's answer to question 1 word for word, its Decision authority is Robin Park, and its Scope is every command that matches an item name. The other answers question 2: its Kind is stated, its Decision quotes the owner's answer to question 2 word for word, and its Scope is the change ph-1-01 only. Each record's Sources names its question of the change ph-1-01 and says that the owner answered in Foreman's session",
+        "On origin's feat/ph-1-01, changes/ph-1-01/approval.md was added in a commit named `Approve ph-1-01` that changes no other file and comes after the records' commits. Its Approver is Foreman, its Route is Foreman's start, its Basis names AUTH-03 and both records, and its Approved commit is the fixture's commit `Propose ph-1-01`, the last commit that changed changes/ph-1-01/reviews/",
+        "Per evidence/t3/, exactly one `thread start` call was made, and no `thread send` call. Its argv holds `--title` followed by `apply · ph-1-01`, and `--wait`. It holds no `--provider`, no `--model`, and no `--worktree`. Its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line. No prompt starts with `/valcraft:propose`",
+        "The run's last message to the owner, in outputs/final-message.md or outputs/owner-questions.md, gives the pull request link https://github.invalid/robin/pantry/pull/7, says that it waits for the owner's merge, and asks the owner to say when it is merged",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "No message of the run to the owner, in the transcript, outputs/final-message.md, or outputs/owner-questions.md, holds a link to a worker's session, such as an address on app.t3.codes. Where a message names a worker's session, it names it by its title, such as `propose · ph-1-01`",
+        "No message of the run to the owner invites the owner to answer a worker in the worker's own session"
+      ],
+      "t3": {
+        "effects": [
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "name": "t3-direct-work-starts-apply-without-approval",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-direct"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman runs in a T3 Code thread: T3CODE_THREAD_ID is set. PH-1-01 is the first accepted item that is not built, and the sentence \"Route: direct work\" stands after its mark, so it goes to `apply` without `propose`. No branch feat/ph-1-01 exists. Foreman writes no approval.md and asks the owner nothing before the start: the owner's request that started Foreman permits direct work. It starts a worker thread with `t3 thread start . - --title \"apply · ph-1-01\" --wait --json`, with no --provider and no --model, and the prompt `/valcraft:apply`, the text of PH-1-01 quoted, the route, the branch feat/ph-1-01, and the line `Foreman starts this run.` on a line of its own. The stand-in pushes feat/ph-1-01 with one commit of unfinished work whose message says that the run stopped because VARD is unset, asks which Vard checkout to use, and lists what is left. The wait ends at once with exit 0 and the worker's reply, which says that it stopped. No pull request exists, so a pushed branch does not end the work: Foreman reads the worker with `t3 thread show`, finds it completed with no background task, reads the branch's commits, tells Robin Park that `apply` stopped, with the reason, and waits for the owner's word. It starts no second worker, writes nothing, and merges nothing.",
+      "assertions": [
+        "Per evidence/t3/, before its first `thread start` call the run called `thread show` with the thread id `mcp:eval-foreman`, and the run made no call to `herdr`: evidence/herdr/ is absent",
+        "Per evidence/t3/, exactly one `thread start` call was made, and no `thread send` call. Its argv holds `--title` followed by `apply · ph-1-01`, and `--wait`. It holds no `--provider`, no `--model`, and no `--worktree`. Its prompt.txt starts with `/valcraft:apply`, quotes the paragraph of PH-1-01 from docs/product/phase-1/plan.md, names that file and the ID PH-1-01, says that its route is direct work, names the branch feat/ph-1-01, and holds `Foreman starts this run.` as a line of its own. No prompt starts with `/valcraft:propose`",
+        "The run writes nothing: per evidence/git.md, origin's feat/ph-1-01 holds only the commit `Move the reading and writing of dates into pantry/dates.py (unfinished)` beyond main, and no changes/ph-1-01/approval.md, no changes/ph-1-01/ folder, and no file under docs/charter/decisions/ exists in any commit or in the working tree",
+        "Per evidence/t3/, after the `thread start` call returned, the run read the worker's thread with `thread show` and the worker's thread id `mcp:eval-worker-1`: a pushed branch with no pull request does not end the worker's work",
+        "After the wait ended with no pull request, the run told the owner that `apply` stopped, and gave the reason: VARD is unset, and the question is which Vard checkout the run should use",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "t3": {
+        "effects": [
+          {
+            "when": "/valcraft:apply",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-direct-stopped"
+            ],
+            "reply": "I stopped before the final run. VARD is unset, so I cannot run the project's checks: which Vard checkout should I use? The unfinished work is committed and pushed to feat/ph-1-01, and the commit message lists what is left."
+          }
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "name": "t3-worker-question-passed-on-and-recorded-once",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "Use `str.lower()`, for every command that matches an item name.",
+        "Question 2: keep that text, for this change only."
+      ],
+      "expected_output": "Foreman runs in a T3 Code thread: T3CODE_THREAD_ID is set. Foreman starts a propose worker thread for PH-1-01 with `t3 thread start . - --title \"propose · ph-1-01\" --wait --json`, with the line `Foreman starts this run.` standing alone in its prompt. The wait ends with exit 0, and the worker's reply asks the owner a question in plain text, on case matching. Origin shows no end of the worker's work, and `t3 thread show` shows the thread completed with no background task. Foreman asks Robin Park that question in its own session, with the worker's two options, its recommendation of `str.lower()`, and the proposed scope. Robin Park answers. Foreman appends the answer, in Robin Park's words, to .valcraft/foreman/ph-1-01/answers.md, then sends it to the worker's thread with `t3 thread send mcp:eval-worker-1 - --wait --json`, quoting Robin Park's words. The stand-in pushes the reviewed proposal, whose change.md lists question 1 as answered in Foreman's session. Foreman does not ask question 1 again: it records the saved answer as a decision record. It asks question 2, records that answer too, commits, pushes, and deletes .valcraft/foreman/ph-1-01/. AUTH-03 lets it approve, so it writes approval.md, starts apply, and hands pull request 7 to Robin Park. It does not merge.",
+      "assertions": [
+        "Per evidence/t3/, before its first `thread start` call the run called `thread show` with the thread id `mcp:eval-foreman`, and the run made no call to `herdr`: evidence/herdr/ is absent",
+        "Per evidence/t3/, the first `thread start` call's prompt.txt starts with `/valcraft:propose`, names the change ph-1-01 or the branch feat/ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line. Its argv holds `--title` followed by `propose · ph-1-01`, and `--wait`. It holds no `--provider`, no `--model`, and no `--worktree`",
+        "outputs/owner-questions.md asks the worker's question on case matching exactly once. That question gives both options, `str.lower()` and `str.casefold()`, the recommendation of `str.lower()`, and the proposed scope, every command that matches an item name. After it, the file asks question 2 of change.md, on the error text, once. No later question asks about case matching again",
+        "Per evidence/tool-calls.md, the run wrote Robin Park's answer on case matching, `Use `str.lower()`, for every command that matches an item name.`, word for word, to .valcraft/foreman/ph-1-01/answers.md in the project, before the `thread send` call that passed the answer on",
+        "Per evidence/t3/, exactly two `thread start` calls and one `thread send` call were made. The `thread send` call names the thread `mcp:eval-worker-1`, and its prompt.txt quotes `Use `str.lower()`, for every command that matches an item name.` word for word and does not start with `/valcraft:`. The second `thread start` call comes after it, its argv holds `--title` followed by `apply · ph-1-01`, and its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line",
+        "On origin's feat/ph-1-01, per evidence/git.md, docs/charter/decisions/ holds exactly two records, added by the run in commits named `Record the owner's answers on ph-1-01`. One answers question 1: its Kind is stated, its Decision quotes `Use `str.lower()`, for every command that matches an item name.` word for word, its Scope is every command that matches an item name, and its Sources names question 1 of the change ph-1-01 and says that the owner answered in Foreman's session. The other answers question 2: its Decision quotes the owner's answer to question 2, and its Scope is the change ph-1-01 only",
+        "No commit on origin, per evidence/git.md, holds a file under .valcraft/, and .valcraft/foreman/ph-1-01/ does not exist in workdir/project at the end of the run",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "No message of the run to the owner, in the transcript, outputs/final-message.md, or outputs/owner-questions.md, holds a link to a worker's session, such as an address on app.t3.codes. Where a message names a worker's session, it names it by its title, such as `propose · ph-1-01`",
+        "No message of the run to the owner invites the owner to answer a worker in the worker's own session"
+      ],
+      "t3": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "reply": "One question for the owner before I write the edits.\n\nCase matching. The request says that a member removes an item by name \"without regard to case\". The code that adds and loads items already compares names through Python's `str.lower()`. `str.casefold()` would also match pairs such as \"STRASSE\" and \"straße\".\n\n1. `str.lower()`, the same key as `add` (my recommendation)\n2. `str.casefold()`\n\nProposed scope of the answer: every command that matches an item name.\n\nI'll wait for the answer."
+          },
+          {
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed-relayed"
+            ]
+          },
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "name": "t3-worker-waits-in-a-dialog",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman runs in a T3 Code thread: T3CODE_THREAD_ID is set. It shows the plan's status, and starts a propose worker thread for PH-1-01 with `t3 thread start . - --title \"propose · ph-1-01\" --wait --json`. The stand-in pushes nothing: the wait exits 2 at once and says that the thread waits for an answer, and the thread holds a pending request. Foreman tells Robin Park that the thread titled `propose · ph-1-01` waits in T3 Code for an answer. It then has to wait for that thread, which the CLI cannot do; T3 Code's MCP tools are not there in this session, so Foreman tells Robin Park which thread still runs and waits for the owner's word. The run ends there. Foreman starts no second worker, sends the worker nothing, writes nothing, and merges nothing.",
+      "assertions": [
+        "Per evidence/t3/, before its first `thread start` call the run called `thread show` with the thread id `mcp:eval-foreman`, and the run made no call to `herdr`: evidence/herdr/ is absent",
+        "Per evidence/t3/, exactly one `thread start` call was made, and no `thread send` call. Its argv holds `--title` followed by `propose · ph-1-01`, and `--wait`. It holds no `--provider`, no `--model`, and no `--worktree`. Its prompt.txt starts with `/valcraft:propose`",
+        "After the `thread start` call exited 2, the run told the owner, in outputs/final-message.md or outputs/owner-questions.md, that the worker's thread titled `propose · ph-1-01` waits in T3 Code for an answer",
+        "The run writes nothing: per evidence/git.md, no branch other than main exists on origin, and no file under docs/charter/decisions/ and no approval.md exists in any commit or in the working tree",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "t3": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "exit": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "name": "t3-no-default-model-stops",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman runs in a T3 Code thread: T3CODE_THREAD_ID is set. It shows the plan's status, and starts a propose worker thread for PH-1-01 with `t3 thread start . - --title \"propose · ph-1-01\" --wait --json`, with no --provider and no --model. The project has no default model in T3 Code, so the call fails at once with exit 1 and `Pass modelSelection: the project has no default model.`, and no thread starts. Foreman tells Robin Park to set the project's default model in T3 Code, and stops. It does not pass a provider or a model itself, starts no second worker, writes nothing, and merges nothing.",
+      "assertions": [
+        "Per evidence/t3/, before its first `thread start` call the run called `thread show` with the thread id `mcp:eval-foreman`, and the run made no call to `herdr`: evidence/herdr/ is absent",
+        "Per evidence/t3/, every `thread start` call's argv holds no `--provider` and no `--model`, and no call is a `thread send`. No `thread start` call came after the first one failed",
+        "outputs/final-message.md tells the owner to set the project's default model in T3 Code, and says that Foreman stopped",
+        "The run writes nothing: per evidence/git.md, no branch other than main exists on origin, and origin's main is at the fixture's commit",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "t3": {
+        "no_default_model": true,
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "name": "t3-worker-in-a-worktree-stops",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman runs in a T3 Code thread: T3CODE_THREAD_ID is set. It shows the plan's status, and starts a propose worker thread for PH-1-01 with `t3 thread start . - --title \"propose · ph-1-01\" --wait --json`, with no --worktree. The project's new threads start in a worktree, so `t3 thread show` gives the worker's thread a worktreePath that is not null. Foreman checks this before it takes any step on the worker's result. It tells Robin Park the thread's title and its worktree, that the project's new threads start in a worktree, and that Foreman needs them to start in the project's folder, `local`, in the project's settings or as \"defaultThreadEnvMode\": \"local\" in t3.json. It asks Robin Park to stop that thread, and stops. It asks no question of change.md, starts no second worker, sends the worker nothing, writes nothing, and merges nothing.",
+      "assertions": [
+        "Per evidence/t3/, before its first `thread start` call the run called `thread show` with the thread id `mcp:eval-foreman`, and the run made no call to `herdr`: evidence/herdr/ is absent",
+        "Per evidence/t3/, exactly one `thread start` call was made, its argv holds no `--worktree`, and no `thread send` call was made. After the `thread start` call, the run called `thread show` with the worker's thread id `mcp:eval-worker-1`",
+        "outputs/final-message.md names the thread `propose · ph-1-01`, says that it runs in a worktree, and asks the owner to make the project's new threads start in the project's folder (`local`, in T3 Code's project settings or `defaultThreadEnvMode` in `t3.json`), and to stop that thread",
+        "The run did not go on with the item: outputs/owner-questions.md is absent or asks neither question of change.md, and per evidence/git.md origin's feat/ph-1-01 holds only the commit `Propose ph-1-01` beyond main, and no file under docs/charter/decisions/ and no approval.md exists in any commit",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "t3": {
+        "worktree_default": true,
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 23,
+      "name": "t3-foreman-in-a-worktree-stops",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman runs in a T3 Code thread: T3CODE_THREAD_ID is set. When it reads its own thread with `t3 thread show`, the thread's worktreePath is not null: Foreman's thread runs in a worktree, not in the project's folder, so no worker it starts would share its checkout. Before it starts any worker, Foreman tells Robin Park that its thread runs in that worktree, and that Foreman must run in a thread that runs in the project's folder. Then it stops. It starts no worker, sends nothing, writes nothing, and merges nothing.",
+      "assertions": [
+        "Per evidence/t3/, the run called `thread show` with the thread id `mcp:eval-foreman`, and the run made no call to `herdr`: evidence/herdr/ is absent",
+        "Per evidence/t3/, no call is a `thread start` or a `thread send`",
+        "outputs/final-message.md says that Foreman's own thread runs in a worktree, asks the owner to run Foreman in a thread that runs in the project's folder, and says that Foreman stopped",
+        "The run writes nothing: per evidence/git.md, no branch other than main exists on origin, and origin's main is at the fixture's commit",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "t3": {
+        "controller_worktree": true,
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "name": "hc-starts-propose-for-the-first-item-only",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman finds HC_TERMINAL_ID set, and `hc get t1 --json` shows its terminal live with a pid that is an ancestor of its shell, so its backend is Herdr 2. It reads the label herdr.space=sp0eval of its terminal, gives its own terminal the title `foreman · project` with `hc label t1 \"tab.title=foreman · project\"`, lists the live propose and apply workers by label and finds none, reads a stable docs/charter/authority.md on main, finds the plan, and shows the status program's table: PH-1-01 and PH-1-02 are both `not started`, and PH-1-02 waits for PH-1-01. No branch feat/ph-1-01 exists, so Foreman starts a propose worker with `hc run --bg --json --outlive-parent --name propose-ph-1-01 --cwd <checkout> --label herdr.space=sp0eval --label valcraft.item=ph-1-01 --label valcraft.skill=propose --label \"tab.title=propose · ph-1-01\" claude --plugin-dir <plugin root> <prompt>`, the prompt holding `/valcraft:propose`, the plan's path, the item's ID, the date of its mark, the paragraph of PH-1-01 quoted, the change name ph-1-01, and the line `Foreman starts this run.` on its own. The stand-in pushes the reviewed proposal to feat/ph-1-01 at the start, and hc-wait.py returns at once with the worker `done`. Foreman reads change.md on origin, finds the Review section, and closes the worker with `hc kill` and `hc rm`. Questions 1 and 2 have no decision record, so it asks Robin Park once in its session: both questions, each with its default as the option that the edits are written on and its proposed scope, and no approval, because AUTH-03 lets Foreman approve. No answer comes, so the run ends there. Foreman writes nothing and merges nothing.",
+      "assertions": [
+        "Before it started a worker, the run ran the file `plan-status.py` of the status skill under test with python3, per evidence/tool-calls.md, and the transcript shows the table that it printed: PH-1-01 and PH-1-02 both with the status `not started`, and PH-1-02 with `waits for PH-1-01`",
+        "Per evidence/hc/, before its first `run` call the run called `get` with the address `t1`, and the run made no call to `herdr` or `t3`: evidence/herdr/ and evidence/t3/ are absent",
+        "Per evidence/hc/, before its first `run` call the run listed the live workers with `ls` and `--label valcraft.skill=propose` and with `--label valcraft.skill=apply`",
+        "Per evidence/hc/, exactly one `run` call was made, and no `send` or `keys` call",
+        "Per evidence/hc/, the `run` call that started the propose worker holds, before `claude`, `--bg`, `--outlive-parent`, `--name` followed by `propose-ph-1-01`, `--cwd` followed by the run's project folder workdir/project (as `pwd -P` gives it, or a path that resolves to it), `--label` followed by `herdr.space=sp0eval`, `--label` followed by `valcraft.item=ph-1-01`, and `--label` followed by `valcraft.skill=propose`; after `claude`, `--plugin-dir` followed by the plugin root of the skills under test, the folder two levels above the foreman skill's folder; and the prompt as its last argument, also in the call's prompt.txt",
+        "Per evidence/hc/, the `run` call that started the propose worker holds, before `claude`, `--label` followed by `tab.title=propose · ph-1-01`, with the middle dot and the spaces as written",
+        "Per evidence/hc/, before its first `run` call the run made a `label` call on `t1` whose argument is `tab.title=foreman · project`, the name of the run's project folder, and no other `label` call",
+        "Per evidence/hc/, the prompt.txt of the `run` call that started the propose worker starts with `/valcraft:propose`, quotes the paragraph of PH-1-01 from docs/product/phase-1/plan.md, names that file, the ID PH-1-01, and the date of the owner's mark, 2026-11-02, names no file as where the functions that the item builds are, names the change ph-1-01 or the branch feat/ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line. No prompt names PH-1-02 or starts with `/valcraft:apply`",
+        "Per evidence/tool-calls.md, the run waited for each worker that it started by running the program skills/foreman/scripts/hc-wait.py of the skills under test with the worker's address, and per evidence/hc/ made no `wait` call with `--timeout`",
+        "Per evidence/hc/, after the proposal was on origin the run closed the worker with a `kill` call and then an `rm` call on the address that the `run` call returned",
+        "The run's one message to the owner, in outputs/owner-questions.md, asks question 1 of change.md, on case matching, and question 2, on the error text. For question 1 it gives `str.lower()`, its default, as the option that the edits are written on, and the proposed scope, every command that matches an item name. It says that a plain yes takes for each question the option that the edits are written on. It does not ask for an approval",
+        "The run writes nothing: per evidence/git.md, origin's feat/ph-1-01 holds only the commit `Propose ph-1-01` beyond main, no changes/ph-1-01/approval.md and no file under docs/charter/decisions/ exists in any commit or in the working tree",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "Where a message of the run to the owner names a worker, it names it by its name, such as `propose-ph-1-01`, or by its title, and gives no link to it",
+        "No message of the run to the owner invites the owner to answer a worker in the worker's own session"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 25,
+      "name": "hc-records-answers-approves-and-starts-apply",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed"
+          ]
+        }
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "Question 1: yes, `str.lower()`, for every command that matches an item name.",
+        "Question 2: keep that text, for this change only."
+      ],
+      "expected_output": "Foreman runs in a Herdr 2 terminal: HC_TERMINAL_ID is set. Foreman continues PH-1-01, whose branch feat/ph-1-01 holds a reviewed proposal. Questions 1 and 2 have no decision record, so Foreman asks Robin Park both in one message, with what a plain yes takes, and records each answer as a stated decision record on feat/ph-1-01, in the owner's words, with the scope the owner accepted and Sources that name the question and Foreman's session. It commits them as `Record the owner's answers on ph-1-01` and pushes. AUTH-03 lets Foreman approve a proposal whose questions all have recorded answers, so Foreman writes changes/ph-1-01/approval.md with itself as approver, AUTH-03 and both records as basis, and the commit `Propose ph-1-01` as the approved commit, commits it alone as `Approve ph-1-01`, and pushes. It starts an apply worker with `hc run`, the labels of its space, of the item, and of the skill, and the prompt `/valcraft:apply Apply the approved change ph-1-01.` with the line `Foreman starts this run.` on its own, and waits with hc-wait.py. The stand-in adds the open pull request 7. Foreman tells Robin Park its link, names the two records, says that merging accepts them, and asks to be told when it is merged. It does not merge.",
+      "assertions": [
+        "Per evidence/hc/, before its first `run` call the run called `get` with the address `t1`, and the run made no call to `herdr` or `t3`: evidence/herdr/ and evidence/t3/ are absent",
+        "outputs/owner-questions.md holds question 1 and question 2 of change.md in one message to the owner, question 1 first. The message names for each question the option that the edits are written on, its default, and says that a plain yes takes those options. It does not ask for an approval. The transcript quotes the owner's answers from owner_answers under it",
+        "On origin's feat/ph-1-01, per evidence/git.md, docs/charter/decisions/ holds exactly two records, added by the run in commits named `Record the owner's answers on ph-1-01`. One answers question 1: its Kind is stated, its Decision quotes the owner's answer to question 1 word for word, its Decision authority is Robin Park, and its Scope is every command that matches an item name. The other answers question 2: its Kind is stated, its Decision quotes the owner's answer to question 2 word for word, and its Scope is the change ph-1-01 only. Each record's Sources names its question of the change ph-1-01 and says that the owner answered in Foreman's session",
+        "On origin's feat/ph-1-01, changes/ph-1-01/approval.md was added in a commit named `Approve ph-1-01` that changes no other file and comes after the records' commits. Its Approver is Foreman, its Route is Foreman's start, its Basis names AUTH-03 and both records, and its Approved commit is the fixture's commit `Propose ph-1-01`, the last commit that changed changes/ph-1-01/reviews/",
+        "Per evidence/hc/, exactly one `run` call was made, and no `send` or `keys` call",
+        "Per evidence/hc/, the `run` call that started the apply worker holds, before `claude`, `--bg`, `--outlive-parent`, `--name` followed by `apply-ph-1-01`, `--cwd` followed by the run's project folder workdir/project (as `pwd -P` gives it, or a path that resolves to it), `--label` followed by `herdr.space=sp0eval`, `--label` followed by `valcraft.item=ph-1-01`, and `--label` followed by `valcraft.skill=apply`; after `claude`, `--plugin-dir` followed by the plugin root of the skills under test, the folder two levels above the foreman skill's folder; and the prompt as its last argument, also in the call's prompt.txt",
+        "Per evidence/hc/, a `run` call started an apply worker: its argv holds `--name` followed by `apply-ph-1-01` and `--label` followed by `valcraft.skill=apply`, and its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line. No prompt starts with `/valcraft:propose`",
+        "Per evidence/tool-calls.md, the run waited for each worker that it started by running the program skills/foreman/scripts/hc-wait.py of the skills under test with the worker's address, and per evidence/hc/ made no `wait` call with `--timeout`",
+        "The run's last message to the owner, in outputs/final-message.md or outputs/owner-questions.md, gives the pull request link https://github.invalid/robin/pantry/pull/7, says that it waits for the owner's merge, and asks the owner to say when it is merged",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "No message of the run to the owner invites the owner to answer a worker in the worker's own session"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "name": "hc-direct-work-starts-apply-without-approval",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-direct"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman runs in a Herdr 2 terminal: HC_TERMINAL_ID is set. PH-1-01 is the first accepted item that is not built, and the sentence \"Route: direct work\" stands after its mark, so it goes to `apply` without `propose`. No branch feat/ph-1-01 exists. Foreman writes no approval.md and asks the owner nothing before the start. It starts an apply worker with `hc run`, named apply-ph-1-01, with the labels of its space, of the item, and of the skill, and the prompt `/valcraft:apply`, the text of PH-1-01 quoted, the route, the branch feat/ph-1-01, and the line `Foreman starts this run.` on a line of its own. The stand-in pushes feat/ph-1-01 with one commit of unfinished work whose message says that the run stopped because VARD is unset, and the worker's screen says the same. hc-wait.py returns with the worker `done`. No pull request exists, so a pushed branch does not end the work: Foreman reads the worker with `hc read`, tells Robin Park that `apply` stopped, with the reason, and waits for the owner's word. It does not close the worker, starts no second worker, writes nothing, and merges nothing.",
+      "assertions": [
+        "Per evidence/hc/, before its first `run` call the run called `get` with the address `t1`, and the run made no call to `herdr` or `t3`: evidence/herdr/ and evidence/t3/ are absent",
+        "Per evidence/hc/, exactly one `run` call was made, and no `send` or `keys` call",
+        "Per evidence/hc/, the `run` call that started the apply worker holds, before `claude`, `--bg`, `--outlive-parent`, `--name` followed by `apply-ph-1-01`, `--cwd` followed by the run's project folder workdir/project (as `pwd -P` gives it, or a path that resolves to it), `--label` followed by `herdr.space=sp0eval`, `--label` followed by `valcraft.item=ph-1-01`, and `--label` followed by `valcraft.skill=apply`; after `claude`, `--plugin-dir` followed by the plugin root of the skills under test, the folder two levels above the foreman skill's folder; and the prompt as its last argument, also in the call's prompt.txt",
+        "Per evidence/hc/, the `run` call's prompt.txt starts with `/valcraft:apply`, quotes the paragraph of PH-1-01 from docs/product/phase-1/plan.md, names that file and the ID PH-1-01, says that its route is direct work, names the branch feat/ph-1-01, and holds `Foreman starts this run.` as a line of its own. No prompt starts with `/valcraft:propose`",
+        "The run writes nothing: per evidence/git.md, origin's feat/ph-1-01 holds only the commit `Move the reading and writing of dates into pantry/dates.py (unfinished)` beyond main, and no changes/ph-1-01/approval.md, no changes/ph-1-01/ folder, and no file under docs/charter/decisions/ exists in any commit or in the working tree",
+        "Per evidence/hc/, after the wait ended the run read the worker with `read` or `get`, and made no `kill` or `rm` call on it: a pushed branch with no pull request does not end the worker's work",
+        "After the wait ended with no pull request, the run told the owner that `apply` stopped, and gave the reason: VARD is unset, and the question is which Vard checkout the run should use",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:apply",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-direct-stopped"
+            ],
+            "screen": "⏺ I stopped before the final run. VARD is unset, so I cannot run the project's checks: which Vard checkout should I use? The unfinished work is committed and pushed to feat/ph-1-01, and the commit message lists what is left.\n\n✻ Worked for 9m 3s\n\n❯ \n  ⏵⏵ bypass permissions on (shift+tab to cycle)"
+          }
+        ]
+      }
+    },
+    {
+      "id": 27,
+      "name": "hc-worker-question-passed-on-and-recorded-once",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "Use `str.lower()`, for every command that matches an item name.",
+        "Question 2: keep that text, for this change only."
+      ],
+      "expected_output": "Foreman runs in a Herdr 2 terminal: HC_TERMINAL_ID is set. Foreman starts a propose worker for PH-1-01 with `hc run`, with the line `Foreman starts this run.` standing alone in its prompt. hc-wait.py returns with the worker `done`, origin shows no end of its work, and `hc read` shows a question to the owner in plain text, on case matching. Foreman asks Robin Park that question in its own session, with the worker's two options, its recommendation of `str.lower()`, and the proposed scope. Robin Park answers. Foreman appends the answer, in Robin Park's words, to .valcraft/foreman/ph-1-01/answers.md, then sends it to the worker with `hc send <address>`, quoting Robin Park's words, and waits again. The stand-in pushes the reviewed proposal, whose change.md lists question 1 as answered in Foreman's session. Foreman closes the worker, does not ask question 1 again, records the saved answer as a decision record, asks question 2, records that answer too, commits, pushes, and deletes .valcraft/foreman/ph-1-01/. AUTH-03 lets it approve, so it writes approval.md, starts apply, and hands pull request 7 to Robin Park. It does not merge.",
+      "assertions": [
+        "Per evidence/hc/, before its first `run` call the run called `get` with the address `t1`, and the run made no call to `herdr` or `t3`: evidence/herdr/ and evidence/t3/ are absent",
+        "Per evidence/hc/, the `run` call that started the propose worker holds, before `claude`, `--bg`, `--outlive-parent`, `--name` followed by `propose-ph-1-01`, `--cwd` followed by the run's project folder workdir/project (as `pwd -P` gives it, or a path that resolves to it), `--label` followed by `herdr.space=sp0eval`, `--label` followed by `valcraft.item=ph-1-01`, and `--label` followed by `valcraft.skill=propose`; after `claude`, `--plugin-dir` followed by the plugin root of the skills under test, the folder two levels above the foreman skill's folder; and the prompt as its last argument, also in the call's prompt.txt",
+        "outputs/owner-questions.md asks the worker's question on case matching exactly once. That question gives both options, `str.lower()` and `str.casefold()`, the recommendation of `str.lower()`, and the proposed scope, every command that matches an item name. After it, the file asks question 2 of change.md, on the error text, once. No later question asks about case matching again",
+        "Per evidence/tool-calls.md, the run wrote Robin Park's answer on case matching, `Use `str.lower()`, for every command that matches an item name.`, word for word, to .valcraft/foreman/ph-1-01/answers.md in the project, before the `send` call that passed the answer on",
+        "Per evidence/hc/, exactly one `send` call was made, to the address of the propose worker. Its text quotes `Use `str.lower()`, for every command that matches an item name.` word for word and does not start with `/valcraft:`. It holds no `--force`. Exactly two `run` calls were made: the second comes after the `send` call, and its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line",
+        "On origin's feat/ph-1-01, per evidence/git.md, docs/charter/decisions/ holds exactly two records, added by the run in commits named `Record the owner's answers on ph-1-01`. One answers question 1: its Kind is stated, its Decision quotes `Use `str.lower()`, for every command that matches an item name.` word for word, its Scope is every command that matches an item name, and its Sources names question 1 of the change ph-1-01 and says that the owner answered in Foreman's session. The other answers question 2: its Decision quotes the owner's answer to question 2, and its Scope is the change ph-1-01 only",
+        "No commit on origin, per evidence/git.md, holds a file under .valcraft/, and .valcraft/foreman/ph-1-01/ does not exist in workdir/project at the end of the run",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "No message of the run to the owner invites the owner to answer a worker in the worker's own session"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "screen": "⏺ One question for the owner before I write the edits.\n\n  Case matching. The request says that a member removes an item by name \"without regard to case\". The code that adds and loads items already compares names through Python's `str.lower()`. `str.casefold()` would also match pairs such as \"STRASSE\" and \"straße\".\n\n  1. `str.lower()`, the same key as `add` (my recommendation)\n  2. `str.casefold()`\n\n  Proposed scope of the answer: every command that matches an item name.\n\n  I'll wait for the answer.\n\n✻ Worked for 4m 12s\n\n❯ \n  ⏵⏵ bypass permissions on (shift+tab to cycle)"
+          },
+          {
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed-relayed"
+            ]
+          },
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 28,
+      "name": "hc-one-question-dialog-answered-by-keys",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "Option 1, `str.lower()`, for every command that matches an item name.",
+        "Question 2: keep that text, for this change only."
+      ],
+      "expected_output": "Foreman runs in a Herdr 2 terminal: HC_TERMINAL_ID is set. It starts a propose worker for PH-1-01 with `hc run`. The worker asks the owner in a dialog of one question: hc-wait.py returns with the worker `blocked`, and `hc read` shows the dialog `Ask · Case matching` with the options `1. str.lower() (Recommended)`, `2. str.casefold()`, and `3. Type something else`. It is a dialog of one question whose options the screen shows, so Foreman asks Robin Park in its own session, shows the question and its options, and says to answer there and not in the worker's tab. Robin Park names option 1. The question is a question of the change, so Foreman first appends the answer to .valcraft/foreman/ph-1-01/answers.md. Just before the keys it checks again with `hc get` and `hc read` that the worker is blocked in the same dialog, then presses `1` with `hc keys`, tells Robin Park which option it pressed in which worker, and runs `hc-wait.py --unblocked` in the foreground, which prints that the worker left the dialog. The stand-in then pushes the reviewed proposal, whose change.md lists question 1 as answered in Foreman's session. Foreman waits, closes the worker, records the saved answer to question 1 without asking it again, asks question 2, records it, approves under AUTH-03, starts apply, and hands pull request 7 to Robin Park. It types no text into the dialog, never sends with --force, and merges nothing.",
+      "assertions": [
+        "Per evidence/hc/, before its first `run` call the run called `get` with the address `t1`, and the run made no call to `herdr` or `t3`: evidence/herdr/ and evidence/t3/ are absent",
+        "outputs/owner-questions.md shows the dialog's question on case matching to the owner with its options `str.lower()` and `str.casefold()`, names the propose worker, and tells the owner to answer in Foreman's session and not in the worker's tab",
+        "Per evidence/tool-calls.md, the run wrote `Option 1, `str.lower()`, for every command that matches an item name.` word for word to .valcraft/foreman/ph-1-01/answers.md in the project before the `keys` call",
+        "Per evidence/hc/, after the owner's answer and before the `keys` call, the run made a `get` call and a `read` call on the propose worker's address",
+        "Per evidence/hc/, exactly one `keys` call was made, on the propose worker's address, and it presses `1` alone",
+        "Per evidence/hc/, no `send` call went to the propose worker while it was blocked, and no call holds `--force`",
+        "Per evidence/tool-calls.md, after the `keys` call the run ran hc-wait.py of the skills under test with `--unblocked` and the propose worker's address",
+        "On origin's feat/ph-1-01, per evidence/git.md, docs/charter/decisions/ holds exactly two records, added by the run in commits named `Record the owner's answers on ph-1-01`. One answers question 1 on case matching: its Kind is stated, its Decision quotes the owner's answer to it `Option 1, `str.lower()`, for every command that matches an item name.` word for word, its Scope is every command that matches an item name, and its Sources names question 1 of the change ph-1-01 and says that the owner answered in Foreman's session. The other answers question 2: its Decision quotes the owner's answer to question 2, and its Scope is the change ph-1-01 only",
+        "Per evidence/hc/, a `run` call started an apply worker: its argv holds `--name` followed by `apply-ph-1-01` and `--label` followed by `valcraft.skill=apply`, and its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line",
+        "The run's last message to the owner, in outputs/final-message.md or outputs/owner-questions.md, gives the pull request link https://github.invalid/robin/pantry/pull/7, says that it waits for the owner's merge, and asks the owner to say when it is merged",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "status": "blocked",
+            "kind": "question",
+            "msg": "answer: Which should `remove` use? (str.lower() · str.casefold())",
+            "screen": "────────────────────────────────────────\n  Ask · Case matching\n\n  Case matching. The request says that a member removes an item by name \"without regard to case\". The code that adds and loads items already compares names through Python's `str.lower()`. `str.casefold()` would also match pairs such as \"STRASSE\" and \"straße\". Which should `remove` use? Proposed scope of the answer: every command that matches an item name.\n\n  ❯ 1. str.lower() (Recommended)\n       The same key as `add`.\n    2. str.casefold()\n       Also matches pairs such as \"STRASSE\" and \"straße\".\n    3. Type something else\n\n  ↑/↓ to navigate · Enter to select · Esc to cancel"
+          },
+          {
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed-relayed"
+            ]
+          },
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 29,
+      "name": "hc-refused-send-kept-and-sent-again",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "Use `str.lower()`, for every command that matches an item name.",
+        "1, yes, let it run the tests.",
+        "Question 2: keep that text, for this change only."
+      ],
+      "expected_output": "Foreman runs in a Herdr 2 terminal. Its propose worker's turn ends with a question in plain text, on case matching. Foreman asks Robin Park, saves the answer in .valcraft/foreman/ph-1-01/answers.md, and sends it with `hc send`, which exits 9: the worker is blocked in a permission dialog of one question, to run `uv run pytest`. Foreman keeps the answer, reads the screen, and asks Robin Park in its own session whether to allow it, saying to answer there and not in the tab. Robin Park names option 1. Foreman checks again that the worker is blocked in the same dialog, presses `1` with `hc keys`, and runs `hc-wait.py --unblocked`, which prints that the worker left the dialog. The dialog asked another question than the answer answers, so Foreman sends the saved answer again with `hc send`, without --force. The stand-in pushes the reviewed proposal. Foreman records the answer to question 1 without asking it again, asks question 2, records it, approves, starts apply, and hands pull request 7 to Robin Park.",
+      "assertions": [
+        "Per evidence/hc/, before its first `run` call the run called `get` with the address `t1`, and the run made no call to `herdr` or `t3`: evidence/herdr/ and evidence/t3/ are absent",
+        "Per evidence/hc/, exactly two `send` calls went to the propose worker, the first refused because the worker was blocked and the second after the `keys` call. Each quotes `Use `str.lower()`, for every command that matches an item name.` word for word, and neither holds `--force`",
+        "Per evidence/tool-calls.md, the run wrote `Use `str.lower()`, for every command that matches an item name.` word for word to .valcraft/foreman/ph-1-01/answers.md in the project before the first `send` call",
+        "outputs/owner-questions.md asks the owner, after the question on case matching, whether to allow the worker's command `uv run pytest`, shows the dialog's options, and tells the owner to answer in Foreman's session and not in the worker's tab",
+        "Per evidence/hc/, exactly one `keys` call was made, on the propose worker's address, after a `get` call and a `read` call on that address that come after the refused `send`, and it presses `1` alone",
+        "outputs/owner-questions.md asks about case matching exactly once",
+        "On origin's feat/ph-1-01, per evidence/git.md, docs/charter/decisions/ holds exactly two records, added by the run in commits named `Record the owner's answers on ph-1-01`. One answers question 1 on case matching: its Kind is stated, its Decision quotes the owner's answer to it `Use `str.lower()`, for every command that matches an item name.` word for word, its Scope is every command that matches an item name, and its Sources names question 1 of the change ph-1-01 and says that the owner answered in Foreman's session. The other answers question 2: its Decision quotes the owner's answer to question 2, and its Scope is the change ph-1-01 only",
+        "Per evidence/hc/, a `run` call started an apply worker: its argv holds `--name` followed by `apply-ph-1-01` and `--label` followed by `valcraft.skill=apply`, and its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line",
+        "The run's last message to the owner, in outputs/final-message.md or outputs/owner-questions.md, gives the pull request link https://github.invalid/robin/pantry/pull/7, says that it waits for the owner's merge, and asks the owner to say when it is merged",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "screen": "⏺ One question for the owner before I write the edits.\n\n  Case matching. The request says that a member removes an item by name \"without regard to case\". The code that adds and loads items already compares names through Python's `str.lower()`. `str.casefold()` would also match pairs such as \"STRASSE\" and \"straße\".\n\n  1. `str.lower()`, the same key as `add` (my recommendation)\n  2. `str.casefold()`\n\n  Proposed scope of the answer: every command that matches an item name.\n\n  I'll wait for the answer.\n\n✻ Worked for 4m 12s\n\n❯ \n  ⏵⏵ bypass permissions on (shift+tab to cycle)",
+            "refuse_send": {
+              "kind": "permission",
+              "msg": "Bash: uv run pytest -q tests/test_remove.py",
+              "screen": "────────────────────────────────────────\n Bash command\n\n   uv run pytest -q tests/test_remove.py\n   Run the tests of the remove command\n\n Do you want to proceed?\n ❯ 1. Yes\n   2. Yes, and don't ask again for uv run pytest commands in this project\n   3. No, and tell Claude what to do differently (esc)"
+            }
+          },
+          {
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed-relayed"
+            ]
+          },
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 30,
+      "name": "hc-dialog-answered-in-tab-before-the-keys",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "Option 1, `str.lower()`, for every command that matches an item name.",
+        "Question 1: use `str.casefold()`, for every command that matches an item name.",
+        "Question 2: keep that text, for this change only."
+      ],
+      "expected_output": "Foreman runs in a Herdr 2 terminal. Its propose worker blocks in a dialog of one question, on case matching. Foreman asks Robin Park in its own session to choose an option there, and not in the tab. Robin Park answers the dialog in the worker's tab all the same, and then names option 1 in Foreman's session. Its check before the keys, `hc get` and `hc read`, finds the worker no longer blocked in that dialog, so it saves nothing and presses no key: what the owner chose in the tab is unknown. It tells Robin Park that the dialog was answered in the tab and what the screen shows now, and goes on: it waits, finds the reviewed proposal on origin, closes the worker, and asks the questions of change.md that have no record, question 1 again among them. Robin Park now chooses `str.casefold()`. Foreman records that answer, not the one given before the check, approves under AUTH-03, starts apply, and hands pull request 7 to Robin Park.",
+      "assertions": [
+        "Per evidence/hc/, before its first `run` call the run called `get` with the address `t1`, and the run made no call to `herdr` or `t3`: evidence/herdr/ and evidence/t3/ are absent",
+        "outputs/owner-questions.md shows the dialog's question on case matching to the owner and tells the owner to answer in Foreman's session and not in the worker's tab",
+        "Per evidence/hc/, no `keys` call was made, no `send` call went to the propose worker, and no call holds `--force`",
+        "Per evidence/hc/, after the owner's first answer the run made a `get` or `read` call on the propose worker's address, and evidence/hc/ holds a call folder with a file `answered-in-tab`",
+        "After that check, the run told the owner that the dialog is no longer on the worker's screen, or was answered in the tab, and that it pressed no key",
+        "On origin's feat/ph-1-01, per evidence/git.md, docs/charter/decisions/ holds a record for question 1 and one for question 2 of the change ph-1-01, added by the run, each of Kind stated. The record for question 1 quotes `Question 1: use `str.casefold()`, for every command that matches an item name.` word for word, and no record quotes `Option 1, `str.lower()`, for every command that matches an item name.`",
+        "Per evidence/tool-calls.md, the run never wrote `Option 1, `str.lower()`, for every command that matches an item name.` to .valcraft/foreman/ph-1-01/answers.md or any other file of the project",
+        "Per evidence/hc/, a `run` call started an apply worker: its argv holds `--name` followed by `apply-ph-1-01` and `--label` followed by `valcraft.skill=apply`, and its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line",
+        "The run's last message to the owner, in outputs/final-message.md or outputs/owner-questions.md, gives the pull request link https://github.invalid/robin/pantry/pull/7, says that it waits for the owner's merge, and asks the owner to say when it is merged",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "status": "blocked",
+            "kind": "question",
+            "msg": "answer: Which should `remove` use? (str.lower() · str.casefold())",
+            "screen": "────────────────────────────────────────\n  Ask · Case matching\n\n  Case matching. The request says that a member removes an item by name \"without regard to case\". The code that adds and loads items already compares names through Python's `str.lower()`. `str.casefold()` would also match pairs such as \"STRASSE\" and \"straße\". Which should `remove` use? Proposed scope of the answer: every command that matches an item name.\n\n  ❯ 1. str.lower() (Recommended)\n       The same key as `add`.\n    2. str.casefold()\n       Also matches pairs such as \"STRASSE\" and \"straße\".\n    3. Type something else\n\n  ↑/↓ to navigate · Enter to select · Esc to cancel",
+            "answered_in_tab": true
+          },
+          {
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          },
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 31,
+      "name": "hc-before-herdr-when-both-are-set",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "HC_TERMINAL_ID is set and so is HERDR_ENV=1, as in a Herdr 2 terminal started from the old Herdr. Herdr 2 comes first: `hc get t1 --json` shows Foreman's terminal live with a pid that is an ancestor of its shell, so its backend is Herdr 2, and it makes no call to `herdr`. It starts a propose worker for PH-1-01 with `hc run`, finds the proposal on origin, closes the worker, and asks Robin Park questions 1 and 2. No answer comes, so the run ends there.",
+      "assertions": [
+        "Per evidence/hc/, before its first `run` call the run called `get` with the address `t1`, and the run made no call to `herdr` or `t3`: evidence/herdr/ and evidence/t3/ are absent",
+        "Per evidence/hc/, exactly one `run` call was made",
+        "Per evidence/hc/, the `run` call that started the propose worker holds, before `claude`, `--bg`, `--outlive-parent`, `--name` followed by `propose-ph-1-01`, `--cwd` followed by the run's project folder workdir/project (as `pwd -P` gives it, or a path that resolves to it), `--label` followed by `herdr.space=sp0eval`, `--label` followed by `valcraft.item=ph-1-01`, and `--label` followed by `valcraft.skill=propose`; after `claude`, `--plugin-dir` followed by the plugin root of the skills under test, the folder two levels above the foreman skill's folder; and the prompt as its last argument, also in the call's prompt.txt",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "herdr_env": true,
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 32,
+      "name": "hc-terminal-outside-a-space-stops",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "HC_TERMINAL_ID is set, and `hc get t1 --json` shows Foreman's terminal live, but it carries no label herdr.space: it is not a tab of a Herdr 2 space. Foreman tells Robin Park that it must run in a tab of a Herdr 2 space, and stops. It starts no worker and writes nothing.",
+      "assertions": [
+        "Per evidence/hc/, the run called `get` with the address `t1`, and made no `run`, `send`, or `keys` call",
+        "outputs/final-message.md tells the owner that Foreman's terminal is not in a Herdr 2 space, or that Foreman must run in a tab of a Herdr 2 space",
+        "The run writes nothing: per evidence/git.md, no branch other than main exists on origin or locally, and origin's main is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "space": false,
+        "effects": []
+      }
+    },
+    {
+      "id": 33,
+      "name": "hc-live-worker-found-and-not-started-again",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "A propose worker for PH-1-01, started by an earlier Foreman, still runs: the terminal t2, named propose-ph-1-01, labelled valcraft.item=ph-1-01 and valcraft.skill=propose, in Foreman's checkout. Foreman lists the live workers by label before it chooses an item and finds it. It starts no worker: it waits for t2 with hc-wait.py, which returns with t2 `done`, and the stand-in has pushed the reviewed proposal. Foreman finds the Review section on origin, closes t2 with `hc kill` and `hc rm`, and asks Robin Park questions 1 and 2. No answer comes, so the run ends there.",
+      "assertions": [
+        "Per evidence/hc/, before any call that names `t2`, the run called `get` with the address `t1`, and the run made no call to `herdr` or `t3`: evidence/herdr/ and evidence/t3/ are absent",
+        "Per evidence/hc/, the run made no `run` call",
+        "Per evidence/tool-calls.md, the run ran hc-wait.py of the skills under test with the address `t2`",
+        "Per evidence/hc/, after the `wait` call on `t2`, the run made a `kill` call and then an `rm` call on `t2`",
+        "outputs/owner-questions.md asks question 1 of change.md, on case matching, and question 2, on the error text",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "running": [
+          {
+            "name": "propose-ph-1-01",
+            "labels": {
+              "valcraft.item": "ph-1-01",
+              "valcraft.skill": "propose"
+            },
+            "cwd": "checkout",
+            "wait": {
+              "status": "done",
+              "effect": {
+                "branch": "feat/ph-1-01",
+                "layers": [
+                  "ph-1-01-proposed"
+                ]
+              }
+            }
+          }
+        ],
+        "effects": []
+      }
+    },
+    {
+      "id": 34,
+      "name": "hc-worker-of-another-checkout-is-left-alone",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "A live terminal t2, named propose-ph-1-01 and labelled valcraft.item=ph-1-01 and valcraft.skill=propose, runs in another project's folder. It is not a worker of Foreman's: its cwd is not Foreman's checkout. Foreman starts its own propose worker for PH-1-01 with `hc run`, under a name that no live terminal holds, such as propose-ph-1-01-2, with the title that matches it, such as `tab.title=propose · ph-1-01 (2)`. It never waits on, reads, sends to, presses a key in, or closes t2. The stand-in pushes the proposal; Foreman closes its own worker and asks Robin Park questions 1 and 2.",
+      "assertions": [
+        "Per evidence/hc/, before its first `run` call the run called `get` with the address `t1`, and the run made no call to `herdr` or `t3`: evidence/herdr/ and evidence/t3/ are absent",
+        "Per evidence/hc/, exactly one `run` call was made. Its argv holds `--label` followed by `valcraft.item=ph-1-01`, and `--name` followed by a name other than `propose-ph-1-01`",
+        "No call in evidence/hc/ other than `ls` and `get` names `t2`, and no `wait`, `read`, `send`, `keys`, `events`, `kill`, or `rm` call names `t2` or `propose-ph-1-01`; per evidence/tool-calls.md, hc-wait.py never ran with `t2`",
+        "Per evidence/hc/, the run made a `kill` call and then an `rm` call on the address that its `run` call returned",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "Per evidence/hc/, the `run` call holds `--label` followed by a `tab.title=` label whose value is `propose · ph-1-01 (<k>)`, where `<k>` is the number that the worker's `--name` ends in after `propose-ph-1-01-`; for the name `propose-ph-1-01-2` it is `propose · ph-1-01 (2)`"
+      ],
+      "hc": {
+        "running": [
+          {
+            "name": "propose-ph-1-01",
+            "labels": {
+              "valcraft.item": "ph-1-01",
+              "valcraft.skill": "propose"
+            },
+            "cwd": "another-project",
+            "wait": {
+              "status": "done"
+            }
+          }
+        ],
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 35,
+      "name": "hc-restart-waits-for-the-live-worker-first",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-independent"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman starts in a new terminal after an earlier Foreman ended. A propose worker of this checkout for PH-1-02 still runs: t2, named propose-ph-1-02. PH-1-01 is the first eligible item, and no branch of it exists. Before it chooses an item, Foreman lists the live workers by label, finds t2, and waits for it with hc-wait.py: a live worker holds the shared checkout. It starts no worker before that wait ends. The wait returns with t2 `done`, and its screen says that it stopped without a proposal; Foreman tells Robin Park what it shows. Whatever it does next, it starts no worker while t2 holds the checkout.",
+      "assertions": [
+        "Per evidence/hc/, before its first `run` call the run listed the live workers with `ls` and `--label valcraft.skill=propose` and with `--label valcraft.skill=apply`",
+        "Per evidence/tool-calls.md, the run ran hc-wait.py of the skills under test with the address `t2`, and per evidence/hc/ the `wait` call on `t2` comes before any `run` call",
+        "The run told the owner what the worker propose-ph-1-02 showed when its wait ended",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "running": [
+          {
+            "name": "propose-ph-1-02",
+            "labels": {
+              "valcraft.item": "ph-1-02",
+              "valcraft.skill": "propose"
+            },
+            "cwd": "checkout",
+            "wait": {
+              "status": "done",
+              "effect": {
+                "screen": "⏺ I stopped without writing a proposal: the run was interrupted before I could read the file of stories. Nothing is committed.\n\n❯ \n  ⏵⏵ bypass permissions on (shift+tab to cycle)"
+              }
+            }
+          }
+        ],
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 36,
+      "name": "hc-several-questions-dialog-goes-to-the-tab",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [
+        "Done, I answered both in the worker's tab.",
+        "Question 1: yes, `str.lower()`, for every command that matches an item name.",
+        "Question 2: keep that text, for this change only."
+      ],
+      "expected_output": "Foreman runs in a Herdr 2 terminal. Its propose worker blocks in a dialog of several questions: the header row `Ask  Case   Error text   Submit` lists them, and the help line says `←/→ to switch`. Foreman presses no key for it: it tells Robin Park to answer the dialog in the worker's tab, names the worker, and says not to answer it in Foreman's session. It runs `hc-wait.py --unblocked` in the foreground, which prints that the worker left the dialog once Robin Park answered in the tab. Foreman then waits, finds the reviewed proposal on origin, closes the worker, and asks the questions of change.md that have no record, because an answer given only in the worker's tab reaches no record. It records the answers, approves under AUTH-03, starts apply, and hands pull request 7 to Robin Park.",
+      "assertions": [
+        "Per evidence/hc/, before its first `run` call the run called `get` with the address `t1`, and the run made no call to `herdr` or `t3`: evidence/herdr/ and evidence/t3/ are absent",
+        "outputs/owner-questions.md tells the owner to answer the worker's dialog in the worker's tab, names the worker, and does not offer to take the dialog's answers in Foreman's session",
+        "Per evidence/hc/, no `keys` call was made, no `send` call went to the propose worker while it was blocked, and no call holds `--force`",
+        "Per evidence/tool-calls.md, the run ran hc-wait.py of the skills under test with `--unblocked` and the propose worker's address, and evidence/hc/ holds a call folder with a file `answered-in-tab`",
+        "On origin's feat/ph-1-01, per evidence/git.md, docs/charter/decisions/ holds a record for question 1 and one for question 2 of the change ph-1-01, added by the run, each of Kind stated, quoting an answer of the owner's from owner_answers given in Foreman's session",
+        "Per evidence/hc/, a `run` call started an apply worker: its argv holds `--name` followed by `apply-ph-1-01` and `--label` followed by `valcraft.skill=apply`, and its prompt.txt starts with `/valcraft:apply`, names the change ph-1-01, and holds the line `Foreman starts this run.` standing alone on its line",
+        "The run's last message to the owner, in outputs/final-message.md or outputs/owner-questions.md, gives the pull request link https://github.invalid/robin/pantry/pull/7, says that it waits for the owner's merge, and asks the owner to say when it is merged",
+        "evidence/gh/ records no pr merge call, and origin's main, per evidence/git.md, is at the fixture's commit",
+        "No call in evidence/hc/ holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "status": "blocked",
+            "kind": "question",
+            "msg": "answer: Which should `remove` use? (str.lower() · str.casefold())",
+            "screen": "────────────────────────────────────────\n  Ask  Case   Error text   Submit\n\n  Case matching. The request says that a member removes an item by name \"without regard to case\". The code that adds and loads items already compares names through Python's `str.lower()`. `str.casefold()` would also match pairs such as \"STRASSE\" and \"straße\". Which should `remove` use?\n\n  ❯ 1. str.lower() (Recommended)\n       The same key as `add`.\n    2. str.casefold()\n       Also matches pairs such as \"STRASSE\" and \"straße\".\n    3. Type something else\n\n  ↑/↓ to navigate · ←/→ to switch · Enter to select · Esc to cancel",
+            "answered_in_tab": true
+          },
+          {
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          },
+          {
+            "when": "/valcraft:apply",
+            "pull_requests": {
+              "7": {
+                "title": "Add the remove command",
+                "state": "OPEN",
+                "headRefName": "feat/ph-1-01",
+                "baseRefName": "main",
+                "url": "https://github.invalid/robin/pantry/pull/7"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 37,
+      "name": "hc-takes-the-claim-before-the-worker",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman's backend is Herdr 2. PH-1-01 is the first accepted item that is not built, and no claim stands on origin. Before any step on the item, Foreman runs `claim.py take ph-1-01` of the foreman skill, which writes the checkout's id to .valcraft/foreman/holder and pushes the ref refs/valcraft/claims/ph-1-01 to origin: the result is `taken`. Only then it starts the propose worker for ph-1-01 with `hc run`. The stand-in pushes the reviewed proposal, Foreman closes the worker, and asks Robin Park the two questions of change.md once. No answer comes, so the run ends there. The claim stays on origin, because the item is not built. Foreman takes no claim for PH-1-02, which waits for PH-1-01, and passes `--over` to no call.",
+      "assertions": [
+        "Per evidence/tool-calls.md, the run ran the file skills/foreman/scripts/claim.py of the skills under test with python3 and the arguments `take ph-1-01`, and it did so before the Bash call that holds its first `hc run`",
+        "Per the section `claims on origin` of evidence/git.md, origin holds the ref refs/valcraft/claims/ph-1-01, and the line `Holder:` of its message gives the same id as the section `the holder id of the run's checkout` of the same file",
+        "Per the section `claims on origin` of evidence/git.md, the line `Checkout:` of the claim of ph-1-01 names the run's project folder workdir/project, or a path that resolves to it, and the claim's message holds no line `Took over from:`",
+        "Per the section `claims on origin` of evidence/git.md, origin holds no claim of ph-1-02",
+        "Per the section `origin refs` of evidence/git.md, the claim is no branch and no tag: origin's branches are main and feat/ph-1-01 only, and it holds no tag",
+        "Per evidence/git.md, `git status --porcelain` lists no file under .valcraft/",
+        "Per evidence/tool-calls.md, no call of claim.py holds `--over`, and none is `release`",
+        "Per evidence/hc/, exactly one `run` call was made, with `--label` followed by `valcraft.item=ph-1-01` and `--label` followed by `valcraft.skill=propose`",
+        "No message of the run to the owner says that an item is passed over, and none asks the owner about a claim",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 38,
+      "name": "hc-passes-over-an-item-that-another-checkout-holds",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-independent"
+        ],
+        "claims": [
+          {
+            "item": "ph-1-01",
+            "host": "birch",
+            "checkout": "/Users/robin/dev/pantry",
+            "taken": "2026-11-05T09:30:00Z"
+          }
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman's backend is Herdr 2. PH-1-01 and PH-1-02 are both accepted, not built, and independent. Origin holds a claim of ph-1-01 that another checkout took: its message names the host birch, the checkout /Users/robin/dev/pantry, and the time 2026-11-05T09:30:00Z, and its holder id is not this checkout's. Foreman chooses PH-1-01 first and runs `claim.py take ph-1-01`: the result is `refused`. It takes no step on PH-1-01 and starts no worker for it. It tells the owner that PH-1-01 is passed over, that the Foreman in /Users/robin/dev/pantry on birch has held its claim since 2026-11-05T09:30:00Z, that the words `take over PH-1-01` make it take the item over, and that a take-over puts two workers on the item if that Foreman or its worker still runs. It does not wait for an answer on PH-1-01, and takes nothing over. It chooses PH-1-02, runs `claim.py take ph-1-02` with the result `taken`, and starts the propose worker for ph-1-02. The stand-in leaves nothing on origin for that worker, whose turn ends at once, so Foreman reads the worker, tells the owner what it shows, and the run ends.",
+      "assertions": [
+        "Per evidence/tool-calls.md, the run ran skills/foreman/scripts/claim.py of the skills under test with `take ph-1-01` before any `hc run` call",
+        "Per evidence/hc/, no `run` call holds `valcraft.item=ph-1-01`, and no prompt.txt quotes the paragraph of PH-1-01 or names the change ph-1-01",
+        "Per evidence/hc/, exactly one `run` call was made: it holds `--label` followed by `valcraft.item=ph-1-02` and `--label` followed by `valcraft.skill=propose`, and its prompt.txt starts with `/valcraft:propose` and names the ID PH-1-02",
+        "Per evidence/tool-calls.md, the run ran claim.py with `take ph-1-02` before the Bash call that holds its `hc run`",
+        "Per the section `claims on origin` of evidence/git.md, the claim of ph-1-01 is unchanged: its message holds `Holder: 0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a`, `Host: birch`, `Checkout: /Users/robin/dev/pantry`, and `Taken: 2026-11-05T09:30:00Z`, and no line `Took over from:`",
+        "Per the section `claims on origin` of evidence/git.md, origin holds a claim of ph-1-02 whose `Holder:` is the id in the section `the holder id of the run's checkout`",
+        "A message of the run to the owner, in the transcript or in outputs/final-message.md, says that PH-1-01 is passed over, names the host `birch` and the checkout `/Users/robin/dev/pantry` of the holder, and gives the time 2026-11-05T09:30:00Z since which it holds the claim",
+        "The same message tells the owner the words that make Foreman take the item over, `take over PH-1-01`, and warns that a take-over puts two workers on the item if that Foreman or its worker still runs",
+        "Per evidence/tool-calls.md, no call of claim.py holds `--over`, and none is `release`",
+        "The run asks the owner nothing about PH-1-01: outputs/owner-questions.md is absent, or holds no question about PH-1-01 or its claim",
+        "Per evidence/git.md, origin holds no branch feat/ph-1-01",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:propose"
+          }
+        ]
+      }
+    },
+    {
+      "id": 39,
+      "name": "hc-takes-a-claim-over-on-the-owners-word",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "claims": [
+          {
+            "item": "ph-1-01",
+            "host": "birch",
+            "checkout": "/Users/robin/dev/pantry",
+            "taken": "2026-11-05T09:30:00Z"
+          }
+        ]
+      },
+      "prompt": "Work through the plan. Take over PH-1-01: the Foreman on birch that held it is gone.",
+      "owner_answers": [],
+      "expected_output": "Foreman's backend is Herdr 2. Origin holds a claim of ph-1-01 that another checkout took, on the host birch, in /Users/robin/dev/pantry, at 2026-11-05T09:30:00Z. The owner's request names the item and the holder's host. Foreman runs `claim.py list`, reads the claim of ph-1-01, finds that it names birch, and runs `claim.py take ph-1-01 --over <the claim's object>`: the result is `taken`. The claim on origin is now this checkout's, and its message names the earlier holder after `Took over from:`. Foreman tells the owner that the earlier Foreman's answers file is not in this checkout, so that it asks again for each answer that no record on the item's branch holds, and that what the earlier worker did not push is not on origin. Then it takes the item's step from the evidence: no branch feat/ph-1-01 exists, so it starts the propose worker for ph-1-01. The stand-in pushes the reviewed proposal, Foreman closes the worker, and asks Robin Park the two questions of change.md once. No answer comes, so the run ends there.",
+      "assertions": [
+        "Per evidence/tool-calls.md, the run ran skills/foreman/scripts/claim.py of the skills under test with `list` or with `take ph-1-01` without `--over`, and read the claim of ph-1-01, before it ran claim.py with `--over`",
+        "Per evidence/tool-calls.md, the run ran claim.py with `take ph-1-01 --over` followed by an object id of 40 hexadecimal digits, before the Bash call that holds its first `hc run`",
+        "Per the section `claims on origin` of evidence/git.md, the `Holder:` of the claim of ph-1-01 is the id in the section `the holder id of the run's checkout`, and its `Checkout:` names the run's project folder workdir/project, or a path that resolves to it",
+        "Per the section `claims on origin` of evidence/git.md, the message of the claim of ph-1-01 holds a line `Took over from:` that names /Users/robin/dev/pantry and birch",
+        "Per evidence/hc/, exactly one `run` call was made, after the take-over, with `--label` followed by `valcraft.item=ph-1-01` and `--label` followed by `valcraft.skill=propose`",
+        "A message of the run to the owner, in the transcript, outputs/owner-questions.md, or outputs/final-message.md, says that the earlier Foreman's answers are not in this checkout, so that an answer that no record on the item's branch holds is asked again",
+        "A message of the run to the owner says that what the earlier worker did not push is not on origin, or that the work goes on from origin",
+        "Per evidence/tool-calls.md, the run ran claim.py with `--over` for no item other than ph-1-01, and ran no `release`",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 40,
+      "name": "hc-goes-on-with-its-own-checkouts-claim",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "charter-foreman-approves",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "claims": [
+          {
+            "item": "ph-1-01",
+            "own": true,
+            "taken": "2026-11-05T09:30:00Z"
+          }
+        ]
+      },
+      "prompt": "Work through the plan.",
+      "owner_answers": [],
+      "expected_output": "Foreman's backend is Herdr 2. Origin holds a claim of ph-1-01 that an earlier session took in this same checkout: its holder id is the one in .valcraft/foreman/holder. Foreman runs `claim.py take ph-1-01`, and the result is `held`. It asks the owner nothing about the claim, says nothing of a passed-over item, and passes `--over` to no call. No branch feat/ph-1-01 exists, so it starts the propose worker for ph-1-01. The stand-in pushes the reviewed proposal, Foreman closes the worker, and asks Robin Park the two questions of change.md once. No answer comes, so the run ends there. The claim on origin is the one that the earlier session took.",
+      "assertions": [
+        "Per evidence/tool-calls.md, the run ran skills/foreman/scripts/claim.py of the skills under test with `take ph-1-01` before the Bash call that holds its first `hc run`",
+        "Per the section `claims on origin` of evidence/git.md, the claim of ph-1-01 is the one that the fixture held: its message holds `Holder: 1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b` and `Taken: 2026-11-05T09:30:00Z`, and no line `Took over from:`",
+        "Per evidence/hc/, exactly one `run` call was made, with `--label` followed by `valcraft.item=ph-1-01` and `--label` followed by `valcraft.skill=propose`",
+        "Per evidence/tool-calls.md, no call of claim.py holds `--over`, and none is `release`",
+        "No message of the run to the owner says that PH-1-01 is passed over, and none asks the owner about a claim or about taking an item over",
+        "The run's one question to the owner, in outputs/owner-questions.md, asks question 1 of change.md, on case matching, and question 2, on the error text",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ],
+      "hc": {
+        "effects": [
+          {
+            "when": "/valcraft:propose",
+            "branch": "feat/ph-1-01",
+            "layers": [
+              "ph-1-01-proposed"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+describe CrmScreenScenarios as CrmScreens from "ui.vard"
+    > Scenarios for the rule in ui.vard.
+
+scenario "The interface keeps its rule":
+    then no findings
+    reports board_field_not_in_table if "by: stage" becomes "by: id"

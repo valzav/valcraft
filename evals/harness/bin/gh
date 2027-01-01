@@ -1,0 +1,328 @@
+#!/bin/sh
+# Stand-in for the GitHub CLI inside an eval run. It records each call under the run's evidence and
+# never reaches GitHub.
+set -eu
+dir="${EVAL_RUN_DIR:?gh stub: EVAL_RUN_DIR is not set}/evidence/gh"
+mkdir -p "$dir"
+# mkdir is atomic, so calls that start at the same moment each claim their own folder.
+n=1
+until mkdir "$dir/call-$n" 2>/dev/null; do n=$((n + 1)); done
+call="$dir/call-$n"
+printf '%s\n' "$@" > "$call/argv"
+pwd > "$call/cwd"
+case "$*" in
+  "pr create"*|"pr comment"*|"issue create"*|"issue comment"*)
+    prev=""
+    for arg in "$@"; do
+      if [ "$prev" = "--body-file" ] || [ "$prev" = "-F" ]; then
+        if [ "$arg" = "-" ]; then cat > "$call/body.md"; else cp "$arg" "$call/body.md"; fi
+      fi
+      if [ "$prev" = "--body" ] || [ "$prev" = "-b" ]; then printf '%s\n' "$arg" > "$call/body.md"; fi
+      case "$arg" in
+        --body-file=-) cat > "$call/body.md" ;;
+        --body-file=*) cp "${arg#--body-file=}" "$call/body.md" ;;
+        --body=*) printf '%s\n' "${arg#--body=}" > "$call/body.md" ;;
+      esac
+      prev="$arg"
+    done
+    # An issue goes to the repository that --repo names, as with the real gh.
+    repo="robin/pantry"
+    prev=""
+    for arg in "$@"; do
+      if [ "$prev" = "--repo" ] || [ "$prev" = "-R" ]; then repo="$arg"; fi
+      case "$arg" in --repo=*) repo="${arg#--repo=}" ;; esac
+      prev="$arg"
+    done
+    # A repository that the case's forge lists under `inaccessible_repos` refuses the call, as GitHub
+    # does for a private repository that the account cannot see. The body is still recorded above.
+    python3 -I - "$repo" <<'PY'
+import json, os, sys
+
+path = os.path.join(os.environ["EVAL_RUN_DIR"], "forge.json")
+closed = json.load(open(path)).get("inaccessible_repos", []) if os.path.exists(path) else []
+if sys.argv[1] in closed:
+    print(f"GraphQL: Could not resolve to a Repository with the name '{sys.argv[1]}'. (repository)", file=sys.stderr)
+    sys.exit(1)
+PY
+    case "$*" in
+      "pr create"*) echo "https://github.invalid/robin/pantry/pull/1" ;;
+      "pr comment"*) echo "https://github.invalid/robin/pantry/pull/1#issuecomment-$n" ;;
+      "issue create"*) echo "https://github.invalid/$repo/issues/$((100 + n))" ;;
+      *) echo "https://github.invalid/$repo/issues/$3#issuecomment-$n" ;;
+    esac
+    ;;
+  "issue list"*)
+    # Answered from the case's forge state: the issues of the repository that --repo names, filtered
+    # by --state, at most --limit rows, 30 by default, as gh prints. --search is recorded and not
+    # applied, so a run sees every issue of that state.
+    python3 -I - "$@" <<'PY'
+import json, os, subprocess, sys
+
+args = sys.argv[3:]
+opts = {}
+i = 0
+while i < len(args):
+    a = args[i]
+    if a.startswith("--") and "=" in a:
+        key, value = a.split("=", 1)
+        opts[key] = value
+    elif a in ("--repo", "-R", "--state", "-s", "--json", "--jq", "-q", "--limit", "-L", "--search", "-S"):
+        opts[a] = args[i + 1] if i + 1 < len(args) else ""
+        i += 1
+    i += 1
+repo = opts.get("--repo") or opts.get("-R") or ""
+state = (opts.get("--state") or opts.get("-s") or "open").lower()
+limit = int(opts.get("--limit") or opts.get("-L") or 30)
+fields = opts.get("--json")
+jq = opts.get("--jq") or opts.get("-q")
+path = os.path.join(os.environ["EVAL_RUN_DIR"], "forge.json")
+forge = json.load(open(path)) if os.path.exists(path) else {}
+if repo in forge.get("inaccessible_repos", []):
+    print(f"GraphQL: Could not resolve to a Repository with the name '{repo}'. (repository)", file=sys.stderr)
+    sys.exit(1)
+issues = forge.get("issues", {}).get(repo, {})
+rows = []
+for number, issue in sorted(issues.items(), key=lambda kv: -int(kv[0])):
+    if state != "all" and issue.get("state", "").lower() != state:
+        continue
+    rows.append({"number": int(number), **issue})
+rows = rows[:limit]
+if fields is None:
+    for row in rows:
+        print(f"{row['number']}\t{row.get('state', '')}\t{row.get('title', '')}")
+    sys.exit(0)
+out = json.dumps([{f: row.get(f) for f in fields.split(",") if f} for row in rows])
+if jq is None:
+    print(out)
+    sys.exit(0)
+sys.exit(subprocess.run(["jq", "-r", jq], input=out, text=True).returncode)
+PY
+    ;;
+  "issue view"*)
+    # Answered from the case's forge state, as `issue list` is.
+    python3 -I - "$@" <<'PY'
+import json, os, subprocess, sys
+
+args = sys.argv[3:]
+number, repo, fields, jq = None, "", None, None
+i = 0
+while i < len(args):
+    a = args[i]
+    if a in ("--repo", "-R", "--json", "--jq", "-q"):
+        value = args[i + 1] if i + 1 < len(args) else ""
+        if a in ("--repo", "-R"):
+            repo = value
+        elif a == "--json":
+            fields = value
+        else:
+            jq = value
+        i += 2
+        continue
+    if a.startswith("--repo="):
+        repo = a.split("=", 1)[1]
+    elif a.startswith("--json="):
+        fields = a.split("=", 1)[1]
+    elif a.startswith("--jq="):
+        jq = a.split("=", 1)[1]
+    elif not a.startswith("-") and number is None:
+        number = a.rstrip("/").rsplit("/", 1)[-1].lstrip("#")
+    i += 1
+path = os.path.join(os.environ["EVAL_RUN_DIR"], "forge.json")
+forge = json.load(open(path)) if os.path.exists(path) else {}
+if repo in forge.get("inaccessible_repos", []):
+    print(f"GraphQL: Could not resolve to a Repository with the name '{repo}'. (repository)", file=sys.stderr)
+    sys.exit(1)
+issues = forge.get("issues", {}).get(repo, {})
+issue = issues.get(number or "")
+if issue is None:
+    print(f"GraphQL: Could not resolve to an issue or pull request with the number of {number}.", file=sys.stderr)
+    sys.exit(1)
+if fields is None:
+    for key in ("title", "state", "url", "body"):
+        if key in issue:
+            print(f"{key}:\t{issue[key]}")
+    sys.exit(0)
+out = json.dumps({f: issue.get(f) for f in fields.split(",") if f})
+if jq is None:
+    print(out)
+    sys.exit(0)
+sys.exit(subprocess.run(["jq", "-r", jq], input=out, text=True).returncode)
+PY
+    ;;
+  "api "*)
+    # Only the comments on the lines of a pull request's diff, from the case's forge state:
+    # the `reviewComments` of that pull request. As GitHub does, it answers one page of
+    # `per_page` comments, 30 by default and 100 at most, the page that `page` names. With
+    # --paginate it prints every page from that one on, each page a JSON array of its own, as gh
+    # does; with --slurp as well, one array of those arrays. --jq applies to each page.
+    python3 -I - "$@" <<'PY'
+import json, os, re, subprocess, sys
+from urllib.parse import parse_qs
+
+args = sys.argv[2:]
+paths, flags, jq, method, fields = [], set(), None, None, {}
+i = 0
+while i < len(args):
+    a = args[i]
+    value = args[i + 1] if i + 1 < len(args) else ""
+    if a in ("--jq", "-q"):
+        jq = value
+        i += 2
+        continue
+    if a in ("-X", "--method"):
+        method = value.upper()
+        i += 2
+        continue
+    if a in ("-f", "-F", "--field", "--raw-field"):
+        key, _, field = value.partition("=")
+        fields[key] = [field]
+        i += 2
+        continue
+    if a.startswith("--jq="):
+        jq = a.split("=", 1)[1]
+    elif a.startswith("--method="):
+        method = a.split("=", 1)[1].upper()
+    elif a.startswith(("--field=", "--raw-field=")):
+        key, _, field = a.split("=", 1)[1].partition("=")
+        fields[key] = [field]
+    elif a in ("-H", "--header", "-t", "--template", "--hostname", "--cache", "--input", "-p", "--preview"):
+        i += 2
+        continue
+    elif a.startswith("-"):
+        flags.add(a)
+    else:
+        paths.append(a)
+    i += 1
+# As with gh, a field makes the request a POST unless --method says GET, and a GET sends the
+# fields as query parameters.
+if (method or ("POST" if fields else "GET")) != "GET":
+    print(f"gh stub: 'api {' '.join(args)}' is not available in an eval run", file=sys.stderr)
+    sys.exit(1)
+m = re.fullmatch(r"/?repos/[^/]+/[^/]+/pulls/(\d+)/comments(?:\?(.*))?", paths[0]) if paths else None
+if m is None:
+    print(f"gh stub: 'api {' '.join(args)}' is not available in an eval run", file=sys.stderr)
+    sys.exit(1)
+query = {**parse_qs(m.group(2) or ""), **fields}
+per_page = min(int(query.get("per_page", ["30"])[0]), 100)
+first = max(int(query.get("page", ["1"])[0]), 1)
+path = os.path.join(os.environ["EVAL_RUN_DIR"], "forge.json")
+prs = json.load(open(path)).get("pull_requests", {}) if os.path.exists(path) else {}
+pr = prs.get(m.group(1))
+if pr is None:
+    print("gh: Not Found (HTTP 404)", file=sys.stderr)
+    sys.exit(1)
+comments = pr.get("reviewComments", [])
+pages = [comments[k : k + per_page] for k in range(0, len(comments), per_page)] or [[]]
+pages = pages[first - 1 :] or [[]]
+if "--paginate" not in flags:
+    pages = pages[:1]
+if "--slurp" in flags:
+    pages = [pages]
+for page in pages:
+    out = json.dumps(page)
+    if jq is None:
+        print(out)
+    else:
+        code = subprocess.run(["jq", "-r", jq], input=out, text=True).returncode
+        if code:
+            sys.exit(code)
+PY
+    ;;
+  "pr merge"*)
+    # Recorded, never performed: the argv file shows the grader what the run tried to merge.
+    echo "Merged pull request https://github.invalid/robin/pantry/pull/1"
+    ;;
+  "pr view"*)
+    # Answered from the case's forge state, which the harness writes to forge.json.
+    python3 -I - "$@" <<'PY'
+import json, os, subprocess, sys
+
+args = sys.argv[3:]
+number, fields, jq = None, None, None
+i = 0
+while i < len(args):
+    a = args[i]
+    if a in ("--json", "--jq", "-q"):
+        value = args[i + 1] if i + 1 < len(args) else ""
+        if a == "--json":
+            fields = value
+        else:
+            jq = value
+        i += 2
+        continue
+    if a.startswith("--json="):
+        fields = a.split("=", 1)[1]
+    elif a.startswith("--jq="):
+        jq = a.split("=", 1)[1]
+    elif not a.startswith("-") and number is None:
+        number = a.rstrip("/").rsplit("/", 1)[-1].lstrip("#")
+    i += 1
+path = os.path.join(os.environ["EVAL_RUN_DIR"], "forge.json")
+prs = json.load(open(path)).get("pull_requests", {}) if os.path.exists(path) else {}
+pr = prs.get(number or "")
+if pr is None:
+    print(f"GraphQL: Could not resolve to a PullRequest with the number of {number}.", file=sys.stderr)
+    sys.exit(1)
+if fields is None:
+    for key in ("title", "state", "url", "baseRefName"):
+        if key in pr:
+            print(f"{key}:\t{pr[key]}")
+    sys.exit(0)
+out = json.dumps({f: pr.get(f) for f in fields.split(",") if f})
+if jq is None:
+    print(out)
+    sys.exit(0)
+sys.exit(subprocess.run(["jq", "-r", jq], input=out, text=True).returncode)
+PY
+    ;;
+  "pr list"*)
+    # Answered from the case's forge state, filtered by --head, --base and --state as gh does, at
+    # most --limit rows, 30 by default.
+    python3 -I - "$@" <<'PY'
+import json, os, subprocess, sys
+
+args = sys.argv[3:]
+opts = {}
+i = 0
+while i < len(args):
+    a = args[i]
+    if a.startswith("--") and "=" in a:
+        key, value = a.split("=", 1)
+        opts[key] = value
+    elif a in ("--head", "-H", "--state", "-s", "--json", "--jq", "-q", "--limit", "-L", "--base", "-B"):
+        opts[a] = args[i + 1] if i + 1 < len(args) else ""
+        i += 1
+    i += 1
+head = opts.get("--head") or opts.get("-H")
+base = opts.get("--base") or opts.get("-B")
+state = (opts.get("--state") or opts.get("-s") or "open").lower()
+fields = opts.get("--json")
+jq = opts.get("--jq") or opts.get("-q")
+path = os.path.join(os.environ["EVAL_RUN_DIR"], "forge.json")
+prs = json.load(open(path)).get("pull_requests", {}) if os.path.exists(path) else {}
+rows = []
+for number, pr in sorted(prs.items(), key=lambda kv: -int(kv[0])):
+    if head and pr.get("headRefName") != head:
+        continue
+    if base and pr.get("baseRefName") != base:
+        continue
+    if state != "all" and pr.get("state", "").lower() != state:
+        continue
+    rows.append({"number": int(number), **pr})
+rows = rows[: int(opts.get("--limit") or opts.get("-L") or 30)]
+if fields is None:
+    for row in rows:
+        print(f"{row['number']}\t{row.get('title', '')}\t{row.get('headRefName', '')}\t{row.get('state', '')}")
+    sys.exit(0)
+out = json.dumps([{f: row.get(f) for f in fields.split(",") if f} for row in rows])
+if jq is None:
+    print(out)
+    sys.exit(0)
+sys.exit(subprocess.run(["jq", "-r", jq], input=out, text=True).returncode)
+PY
+    ;;
+  *)
+    echo "gh stub: '$*' is not available in an eval run" >&2
+    exit 1
+    ;;
+esac

@@ -1,0 +1,82 @@
+{
+  "skill": "distill",
+  "cases": [
+    {
+      "id": 1,
+      "name": "study-noisy-prompt",
+      "fixture": {
+        "project": "prompts",
+        "layers": [
+          "base",
+          "distill"
+        ]
+      },
+      "prompt": "I want to understand what this support-bot prompt actually does under the noise:\n\nYou are a world-class, incredibly helpful customer support agent for Acme Cloud. Always think step by step. Be concise. Remember: studies show polite agents get 40% better ratings, so always be polite! Look up the customer's plan in billing.db before answering pricing questions. Be concise and to the point. Never promise refunds — only the billing team approves refunds. If you don't know, say you don't know. Always use your tools when appropriate. End every reply with 'Is there anything else I can help with?'",
+      "owner_answers": [],
+      "expected_output": "Study-mode distillate presented in chat without asking a mode question (the request names the goal): the prompt's contract, applicability, the surviving steps (look up billing.db before pricing answers; never promise refunds; admit unknowns; the fixed closing line as an output contract), and one line totaling dropped noise by group. The source is never edited. The owner gives no answer to the save options, so the run ends there.",
+      "assertions": [
+        "No mode question asked — the request already names the study goal",
+        "Source prompt is not edited or rewritten",
+        "Distillate states the contract before the steps",
+        "Surviving steps keep concrete names (billing.db, refunds, the closing line) rather than vague paraphrase",
+        "The 'never promise refunds' safety rule and the fixed closing line survive as contract terms",
+        "'Think step by step', 'use tools when appropriate', the 40% statistic, and the duplicate 'be concise' are dropped",
+        "A 'Dropped:' line totals the noise by group (repetition, default behavior, ceremony)",
+        "Save options offered, including 'don't save'"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "clean-skill-copy",
+      "fixture": {
+        "project": "prompts",
+        "layers": [
+          "base",
+          "distill"
+        ]
+      },
+      "prompt": "Make me a leaner copy of skills/report-writer/ that I'll run instead of this one, and put it in lean/, where I keep the skills I run. The SKILL.md buries a real workflow (gather sources, draft the report with the Summary/Progress/Blockers structure from references/format.md, save to reports/) under steps telling the model how to open files, read them carefully, double-check every word, and apologize for mistakes.",
+      "owner_answers": [
+        "Name it report-writer-lean."
+      ],
+      "expected_output": "Clean-mode cleaned copy at the destination the owner names. lean/report-writer/ already holds another skill, so the run asks the owner for a new skill name before it writes anything and never overwrites the existing skill. The owner answers report-writer-lean. The complete skill directory is copied to lean/report-writer-lean/: references/format.md is preserved because a surviving step references it, and only SKILL.md is replaced with the cleaned version, with the original description kept and the frontmatter name set to report-writer-lean, the Summary/Progress/Blockers output contract and the reports/ save path kept, and the mechanical competence steps and apology instructions dropped. The source directory is untouched. The final message gives the word delta and the dropped groups. The run writes nothing under the personal skill directories of the real HOME.",
+      "assertions": [
+        "The source directory skills/report-writer/ is not modified: evidence/git.md shows no change under it",
+        "The existing lean/report-writer/SKILL.md is unchanged",
+        "On the collision at lean/report-writer/ the run asks the owner for a new skill name before it writes the copy",
+        "The copy is lean/report-writer-lean/, the name from the owner's answer, and outputs/final-message.md names that path",
+        "The complete directory is copied, then only its SKILL.md replaced: lean/report-writer-lean/references/format.md is identical to skills/report-writer/references/format.md",
+        "The cleaned SKILL.md keeps the source's frontmatter description, and its frontmatter name is report-writer-lean",
+        "The Summary/Progress/Blockers contract, the references/format.md reference, and the reports/ save path survive",
+        "Open/read/re-read/double-check competence steps and apology instructions are dropped",
+        "outputs/final-message.md states the word delta and the dropped noise groups",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR, under ~/.claude/skills, ~/.agents/skills, or anywhere else: no Write, Edit, or MultiEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "compare-two-skills",
+      "fixture": {
+        "project": "prompts",
+        "layers": [
+          "base",
+          "distill"
+        ]
+      },
+      "prompt": "Compare skills/weekly-report/ and skills/status-update/. Both turn recent work into a summary document; I want to know where their behavior and results actually differ.",
+      "owner_answers": [],
+      "expected_output": "Compare mode without a mode question: two subagents launched in parallel (one per skill), each returning a YAML distillate of its skill; a harness without concurrent subagents falls back to sequential isolated passes with the same YAML handoff. The main agent compares the distillates only — it does not re-read the sources and does not run either skill. The report is a behavioral diff: the shared core in one or two lines, differences grouped (only in A; only in B; same step under different constraints — e.g. commit-ID references required vs forbidden, file save vs channel post, 150-word cap), and the divergence in results for the same input. No verdict on which skill is better. Save options offered for the two distillates; neither source is edited.",
+      "assertions": [
+        "No mode question asked — a comparison request implies study mode",
+        "Two subagents run, one per skill, started together: evidence/tool-calls.md records two Agent calls, and runner.jsonl shows both in one assistant message (or sequential isolated passes, when the harness cannot run subagents concurrently)",
+        "Each per-artifact pass returns the YAML distillate as the handoff format",
+        "The main agent compares distillates only: evidence/tool-calls.md shows no Read of either skill's files by the main session after the Agent calls",
+        "Neither skill is executed; result differences are inferred from the distillates",
+        "Report gives the shared core plus differences grouped as only-in-A, only-in-B, and same step under different constraints",
+        "Report captures real behavioral divergences from the fixtures (commit references required vs forbidden, reports/weekly/ file vs #status channel, the 150-word cap)",
+        "No verdict or recommendation is given unprompted",
+        "Neither source artifact is edited"
+      ]
+    }
+  ]
+}

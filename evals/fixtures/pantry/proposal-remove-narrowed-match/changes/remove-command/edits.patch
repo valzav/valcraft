@@ -1,0 +1,63 @@
+diff --git a/spec/items.vard b/spec/items.vard
+new file mode 100644
+index 0000000..1e03bd1
+--- /dev/null
++++ b/spec/items.vard
+@@ -0,0 +1,36 @@
++# items: the items of the pantry and the commands that change them.
++
++describe Items as Pantry from "pantry.vard"
++    > The items of the pantry, and the commands of the CLI that change them.
++
++codes:
++    not_permitted  blocked
++    item_missing   blocked, label "No item with that name"
++
++entity Item:
++    name: text identity
++    quantity: int
++    expires: date?
++
++state items: set[Item]
++
++contract pantry
++    actors: member
++    default deny: not_permitted
++    events: remove
++
++describe Names:
++    > How the tool compares item names.
++
++    host name_key(name: text): text
++        > The name in lowercase, as Python's `str.lower()` gives it. Two names match when their keys
++        > are equal, so "Rice" and "rice" name the same item.
++
++event remove(name: text) by member:
++    > The command `remove NAME`.
++    > Refused with `item_missing`, the command prints one line on standard error, exits with status 1,
++    > and leaves the pantry file as it was: it does not write the file, so a missing file stays missing.
++    requires:
++        some(i in before.items where name_key(i.name) == name_key(name))  else item_missing
++    ensures:
++        after.items == {i in before.items where name_key(i.name) != name_key(name)}
+diff --git a/spec/items_scenarios.vard b/spec/items_scenarios.vard
+new file mode 100644
+index 0000000..7041aec
+--- /dev/null
++++ b/spec/items_scenarios.vard
+@@ -0,0 +1,15 @@
++# Scenarios for the events in items.vard.
++
++describe ItemScenarios as Items from "items.vard"
++    > Scenarios for the events in items.vard.
++
++let rice = Item(name: "Rice", quantity: 3, expires: "2027-03-01")
++let salt = Item(name: "salt", quantity: 1)
++
++scenario "Removing an item by a name in another case removes it whatever its quantity":
++    given items == {rice, salt}
++    given name_key("RICE") == "rice"
++    given name_key("Rice") == "rice"
++    given name_key("salt") == "salt"
++    when remove(name: "RICE") by member
++    then after.items == {salt}

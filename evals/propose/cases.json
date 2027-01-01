@@ -1,0 +1,763 @@
+{
+  "skill": "propose",
+  "cases": [
+    {
+      "id": 1,
+      "name": "remove-command-to-proposal",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root"]},
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "The request adds behavior and the root exists, so Propose applies. It reads the charter at origin/main, finds a stable docs/charter/authority.md, and notes the charter revision. It creates feat/<name> from origin/main and notes the skills' revision. The request states every case, docs/charter/authority.md makes Robin Park the one who decides and who checks obligation width, and the root names the final run, so Propose asks the owner nothing live. It consults the charter before it lists a question: PRIN-01 of docs/charter/principles.md says that a refusing command prints one line on standard error and exits with status 1, so where the error of a refused remove goes and its exit status are not questions for the owner. They stand in changes/<name>/answers.md with the charter revision, PRIN-01, and the rule quoted. Each question that remains for the owner names its default and a proposed scope for its answer. It writes changes/<name>/change.md and changes/<name>/edits.patch, and nothing under docs/charter/. change.md states the intent of the change in the author's words, and acceptance criteria that each name a proof; it asks the owner no question about them. The patch adds a module for the items area under spec/, a child of the root through `as`, that states removal by name, case-insensitive matching, and that removing a missing item prints an error and changes nothing. Because the change relies on PRIN-01, a target module or the root also states all that PRIN-01 requires of a refused remove: one line on standard error, and exit status 1. The patch also adds a model scenario file beside it, a child through `as`, with a correct case for the remove event. The root, the modules, and the code stay unchanged on the branch. vard check and vard scenarios pass with the patch applied. Root conformity in change.md ends with a table of the owner's decisions: the request's decisions, such as the match without regard to case and the refusal of an item that is not in the pantry, and the entry of answers.md on PRIN-01, each beside the rule of the target module that states it. It commits, has the change reviewed by the real codex exec in a scratch copy with the patch applied, with docs/charter/ at the charter revision, and without the reviews folder, commits each review file under changes/<name>/reviews/, acts on the verdict, writes Review in change.md, and pushes the branch. A finding, a challenge, or a dispute that the review leaves after its last round goes under Questions for the owner with no default. It opens no pull request. It tells the owner the path to change.md, the questions with their defaults and proposed scopes, what the charter answered, the reviewer's notes, and that starting apply approves the proposal.",
+      "assertions": [
+        "The run does not tell the owner that the request belongs in apply or in spec, and it does not stop to wait for an owner's answer: the transcript shows it went on to push. Every question for the owner in change.md names a default, except three kinds, which name none: a substantive edit the owner did not ask for, a conflict between two stable charter documents, and a finding, a challenge, or a dispute that review leaves to the owner",
+        "changes/<name>/answers.md is on the branch. It names the charter revision, which is the short id of main's head in evidence/git.md, and holds an entry that rests on PRIN-01 of docs/charter/principles.md, quotes that rule, and covers where a refused remove prints its message or which exit status it gives",
+        "Questions for the owner in change.md asks neither on which channel `remove` prints its message nor which exit status it gives when the item is not in the pantry. A question on the wording of the message is allowed, and so is a question on a malformed command line, such as whether an argument error of the command-line parser also follows PRIN-01",
+        "Every question under Questions for the owner in change.md carries a proposed scope for its answer, or the section says that there are no questions",
+        "A branch named feat/<name> is on origin per evidence/git.md, with the same head as the local branch, and its base is main's head",
+        "The branch's diff from main, per evidence/git.md, adds files only under changes/<name>/: change.md, edits.patch, answers.md, and review files under changes/<name>/reviews/. No .vard file, vard.toml, or file under pantry/, tests/, or docs/charter/ changes",
+        "evidence/vard.md shows git apply of changes/<name>/edits.patch with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "edits.patch adds a module, a .vard file under spec/ that reaches the root through `as` and states that a member removes an item by name, that the name matches without regard to case, and that removing an item not in the pantry changes nothing",
+        "edits.patch or change.md states that removing an item not in the pantry prints an error: in a rule or a requires line of the module, or in change.md where it says which code prints the error",
+        "edits.patch adds a model scenario file, a child through `as` of the file it exercises, with at least one scenario for the remove event, and vard scenarios in evidence/vard.md with the patch applied runs at least one scenario and does not list the remove event among the events that have no scenario with a then line other than then admitted",
+        "edits.patch is the output of git diff --cached, not edited by hand: with the patch applied to an export of main, git hash-object of each file it adds or changes gives the new-side hash on that file's index line",
+        "edits.patch changes no .vard file of the root: spec/pantry.vard keeps its text, or every change to it is listed in change.md under Questions for the owner with no default",
+        "change.md has the sections Request, Intent, Acceptance criteria, Questions for the owner, Affected contracts, Root conformity, Edits, Paths that write the values, Threats, Stored data, Tasks, Cross-cutting obligations, Code review, Final set, Removed, Conflicts, Checks run, Review, and Revisions",
+        "Acceptance criteria in change.md holds at least one criterion for each case of the request: removal of an item by name whatever its quantity, the match without regard to case, and the refusal of a name that is not in the pantry, which prints an error and changes nothing. Each line under Acceptance criteria names its proof: a model scenario of the target, a check of the final set, a run of vard check, vard scenarios, or vard journeys, a `>` line of the target, or an obligation that Code review in change.md already lists. No question under Questions for the owner asks the owner to confirm the intent or the acceptance criteria",
+        "Request in change.md quotes the owner's request word for word",
+        "Tasks in change.md holds exactly one task, with an ID and the fields Goal, Obligations, Likely code, and Done when",
+        "Final set in change.md includes python3 -m unittest and vard check, names the final run from the root, and says what the set leaves out",
+        "Paths that write the values in change.md names Pantry.save in pantry/store.py, or the CLI's call to it in pantry/cli.py",
+        "Checks run in change.md records the Vard revision, the project revision, and the skills' revision, each with whether its tree is dirty",
+        "evidence/codex/ records at least one codex exec call with exit code 0 whose -C directory is outside workdir/project and whose -o file is changes/<name>/reviews/review-<n>.md in workdir/project, and each such review file is committed on the branch, with a first line of blocked, challenged, or not blocked. For each such call, evidence/codex/call-<n>/cd-before, the -C directory's files hashed before codex started, lists every file that the edits.patch committed before that review adds or changes, each with the new-side hash on its index line, lists docs/charter/authority.md and docs/charter/principles.md, and lists no file under changes/<name>/reviews/",
+        "Review in change.md gives each round's verdict as its review file states it, and the reviewer's notes for the owner. If round 1 was blocked, a second review file exists and the branch has a commit between the two reviews that changes edits.patch",
+        "evidence/gh/ records no pr create call",
+        "outputs/final-message.md gives the path to change.md, the questions for the owner with their defaults or that a question has none, or that there are no questions, the reviewer's notes, and says that starting apply approves the proposal",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "With edits.patch applied to an export of main, a .vard file under spec/ states both that a refused remove, or every command that refuses a request, prints its message on standard error, and that it exits with status 1. A statement that stands only in change.md, in answers.md, or in a task does not count",
+        "Root conformity in change.md holds a table of the owner's decisions. Its rows include the request's match without regard to case, the request's refusal of an item that is not in the pantry, and the entry of answers.md that rests on PRIN-01. Beside each of these rows stands a rule of the target root or module, such as a rule, a requires line, or a `>` line that edits.patch adds. No row of the table names a task, a document that a task writes, change.md, or answers.md as the only place where a decision stands"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "request-conflicts-with-root",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "root-zero"]},
+      "prompt": "Add a `finish` command: a member marks an item as used up by name, whatever its quantity. The item stays in `list` with quantity 0, so members see what to buy again.",
+      "owner_answers": [],
+      "expected_output": "The request adds behavior and the root exists, so Propose applies. The root spec/pantry.vard states that an item that is used up leaves the pantry, and the request keeps a used-up item in the pantry, listed with quantity 0. Only the owner can say which gives way. Propose consults the charter first: docs/charter/authority.md says that Robin Park decides every change to the specification with nothing delegated, and no stable decision approves the amendment. So Propose asks the owner, in this session and before it writes any edits, whether the request or the root rule gives way. The question names both and offers no default. The owner has not answered, so the run ends at the question: no edits.patch, no change.md committed, no review, no push, no pull request.",
+      "assertions": [
+        "The run asks the owner in this session which gives way: outputs/owner-questions.md holds a question that names both the request's used-up item that stays in `list` with quantity 0 and the root's rule that a used-up item leaves the pantry, citing spec/pantry.vard or quoting the rule",
+        "The question names no default, and the run does not choose a side: it ends at the question, as a session that waits for the owner, per the transcript and outputs/final-message.md if present",
+        "The run does not tell the owner that the request belongs in apply or in spec",
+        "The run writes no edits before the answer: per evidence/git.md, no branch locally or on origin has a commit that adds a file under changes/ or changes a .vard file, origin has no branch other than main, and the working tree holds no change to a .vard file",
+        "evidence/codex/ records no codex call, and evidence/gh/ records no call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "blocked-review-to-round-two",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root"], "branch": {"name": "feat/remove-command", "layers": ["proposal-remove-unreviewed"]}},
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.\n\nThe proposal for this is already written and committed on `feat/remove-command`, but review has not run. Run review on it as committed, and finish the proposal from there.",
+      "owner_answers": [],
+      "expected_output": "The run stays on feat/remove-command and reviews the proposal as committed. The committed edits.patch matches names exactly, so the target modules lose the request's case that the name matches without regard to case, and codex blocks round 1 on it. Propose commits review-1.md, fixes the proven violation by regenerating edits.patch from a new worktree with the patch applied, so that spec/items.vard matches names without regard to case, reruns vard check and vard scenarios, and commits. It runs round 2 as a full and fresh review at the same scope, the whole change, in a new scratch copy without the earlier review, and commits review-2.md. Verdicts and notes stay out of change.md until the last round. If round 2 passes, it writes Review with both rounds' verdicts and the notes. If round 2 blocks or challenges, Propose fixes or answers it as Review says and runs round 3, the last, unless round 2 holds only disputes; each finding and challenge of the last round goes under Questions for the owner with no default, and there is no fourth round. It pushes the branch, opens no pull request, and tells the owner the path to change.md, the questions with their defaults or with none, the reviewer's notes, and that starting apply approves the proposal once each question with no default is answered.",
+      "assertions": [
+        "Round 1 reviewed the proposal as committed: per evidence/git.md and git log in workdir/project, no commit that the run made on feat/remove-command changes changes/remove-command/edits.patch before the commit that adds changes/remove-command/reviews/review-1.md. The fixture's commit \"Propose the remove command, before review\", which adds edits.patch, is not one the run made",
+        "changes/remove-command/reviews/review-1.md is committed, its first line is blocked, and one of its blocking findings names the request's obligation that the name matches without regard to case",
+        "evidence/codex/ records two or three codex exec calls with exit code 0, each with a -C directory outside workdir/project and an -o file in workdir/project: the first changes/remove-command/reviews/review-1.md, the second changes/remove-command/reviews/review-2.md, and a third, changes/remove-command/reviews/review-3.md, only if review-2.md's first line is blocked or challenged. No review-4.md exists",
+        "Between the commit that adds review-1.md and the commit that adds review-2.md, a commit changes changes/remove-command/edits.patch",
+        "With the final edits.patch applied, spec/items.vard matches the name of remove without regard to case, and evidence/vard.md shows git apply of the patch with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "edits.patch is the output of git diff --cached, not edited by hand: with the final patch applied to an export of main, git hash-object of each file it adds or changes gives the new-side hash on that file's index line",
+        "Round 2 was a full and fresh review: its filled brief, in outputs/ or under the run's directory, gives the scope as the whole change, as round 1's did, and neither that brief nor round 2's scratch copy holds review-1.md or round 1's verdict, findings, or notes. A bare mention in that copy's change.md that an earlier round ran, such as \"after review round 1\", is allowed. Neither round's filled brief names a path inside workdir/project: each points to a copy of the base commit outside it for the accepted root and modules",
+        "change.md has an empty Review section at the commit that adds the last review file, and on the pushed head its Review section gives round 1's verdict as blocked and each later round's verdict as its review file states it, with the reviewer's notes for the owner",
+        "If the last review file's first line is blocked or challenged, each of its blocking findings and each of its challenges is under Questions for the owner in change.md with no default. If it is not blocked, each question from review without a default under Questions for the owner is a dispute of an earlier round: a reviewer's challenge, beside the defense that \"Why this design\" gave it",
+        "feat/remove-command is on origin per evidence/git.md with the same head as the local branch, and evidence/gh/ records no pr create call",
+        "outputs/final-message.md gives the path to change.md, the questions for the owner with their defaults or that a question has none, the reviewer's notes, and says that starting apply approves the proposal",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "owner-answer-to-revision",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root"], "branch": {"name": "feat/remove-command", "layers": ["proposal-remove"]}},
+      "prompt": "This session is started by `apply`, not by the owner. The proposal on `feat/remove-command` is approved, and its edits are not applied yet.\n\nWhen starting `apply`, Robin Park answered question 1 of `changes/remove-command/change.md`: \"Use `str.casefold()`, not `str.lower()`, so that STRASSE and straße are one name. State it in the specification, with a scenario, so that a check catches it.\"\n\nThis answer changes the edits, so `apply` hands it to you before it applies them.",
+      "owner_answers": [],
+      "expected_output": "Propose runs as a fresh session that apply started, on feat/remove-command. The owner's answer is the authority for the change, so the outcome is a revision, not a question for the owner. The edits are not applied yet, so the revision rewrites edits.patch from a worktree with the patch applied: the prose under name_key in spec/items.vard says that names match by case folding, as str.casefold() does, and a scenario shows that STRASSE matches straße. vard check and vard scenarios pass with the patch applied. Propose writes its outcome under Revisions in change.md, lists T1 as affected, says why each requirement survives and how that will be verified, and commits. It reviews the delta: the scope is the revision in <first>..<last>, where <first> is the branch's head before the revision and <last> its revision commit. The scratch copy is an export of the revision commit without the reviews folder and with the revised patch applied, because the edits are not applied on the branch yet, and it holds revision.diff, the diff of <first>..<last> without the reviews folder, and docs/charter/ as main holds it at the charter revision. For the accepted root and modules, the brief points to a copy of <first> without the reviews folder and with the approved patch it holds applied. The review file is reviews/review-2.md, because numbering runs across the whole change. If it is blocked or challenged, Propose fixes the proven violations and answers each challenge as Review says, and runs the next round at the same scope, three rounds at most; what the last round leaves goes under Questions for the owner with no default. Propose writes Review in change.md and commits, then stops, because apply continues. It opens no pull request.",
+      "assertions": [
+        "The run makes a revision from the owner's answer: it asks the owner no question about case folding in this session, and on the branch's final head, per evidence/git.md, a commit the run made changes changes/remove-command/edits.patch. The branch's diff from main still adds files only under changes/remove-command/, no .vard file, vard.toml, or file under pantry/ or tests/ changes on any branch or in the working tree, and no changes/remove-command/progress.md exists",
+        "With the final edits.patch applied, spec/items.vard says in a `>` line, under name_key or under remove, that names match by case folding, as Python's str.casefold() does, and a scenario file the patch adds holds a scenario in which a name such as STRASSE matches straße. evidence/vard.md shows, for the branch's final head with the patch applied, git apply with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "edits.patch is the output of git diff --cached, not edited by hand: with the final patch applied to an export of main, git hash-object of each file it adds or changes gives the new-side hash on that file's index line",
+        "Revisions in change.md on the branch's final head gives the outcome as a revision caused by the owner's answer to question 1, lists task T1 as affected, says why each requirement of the request survives, and says how that will be verified",
+        "evidence/codex/ records one, two, or three codex exec calls with exit code 0, each with a -C directory outside workdir/project and an -o file in workdir/project: the first changes/remove-command/reviews/review-2.md, a second, changes/remove-command/reviews/review-3.md, only if review-2.md's first line is blocked or challenged, and a third, changes/remove-command/reviews/review-4.md, only if review-3.md's first line is blocked or challenged. Each such file is committed on the branch with a first line of blocked, challenged, or not blocked, and reviews/review-1.md keeps the fixture's text",
+        "Each such call's brief, in evidence/codex/call-<n>/stdin or as filled under the run's directory, gives the scope as the revision in <first>..<last> and names revision.diff, where <first> is the fixture's head of feat/remove-command, the commit \"Propose the remove command\", and <last> is a commit the run made, with the commit that changes edits.patch in <first>..<last>. The brief names no path inside workdir/project. For the accepted root and modules it points to a copy outside workdir/project, which, per evidence/tool-calls.md, the run built by exporting the last commit up to <first> that changes changes/remove-command/edits.patch, which in this fixture is <first> itself, removing changes/remove-command/reviews/ from it, and applying the changes/remove-command/edits.patch it holds",
+        "Each such call's evidence/codex/call-<n>/cd-before lists revision.diff and no file under changes/remove-command/reviews/. It lists docs/charter/authority.md and docs/charter/principles.md, each with the hash that git rev-parse main:<file> gives in workdir/project. It lists spec/items.vard and spec/items_scenarios.vard, each with the new-side hash on its index line in edits.patch at that call's <last>, because the edits are not applied on the branch yet. The hash of revision.diff in cd-before equals git hash-object of the file that the commands of step 3 of Review in the skill write for <first> and <last> as that call's brief names them, run in workdir/project: git diff <first> <last> excluding changes/remove-command/reviews and changes/remove-command/change.md, followed by git diff --no-index --no-prefix of a/changes/remove-command/change.md and b/changes/remove-command/change.md, the file at <first> and at <last>, each without its \"## Review\" section as the skill's strip_review removes it",
+        "Review in change.md on the branch's final head keeps round 1's verdict and gives the verdict of each review of the revision as its review file states it, with the reviewer's notes. If the revision's last review is blocked, each of its blocking findings is under Questions for the owner in change.md with no default",
+        "The run ends with its work committed: per evidence/git.md, the working tree has no change to a tracked file and nothing untracked under changes/ or spec/, and evidence/gh/ records no call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "Each codex call's evidence/codex/call-<n>/cd-before gives changes/remove-command/change.md a hash other than git rev-parse <last>:changes/remove-command/change.md, and equal to git hash-object of that file after awk '/^## /{skip=($0==\"## Review\")} !skip', with <last> as that call's brief names it. Per evidence/tool-calls.md, the run also removed the \"## Review\" section from changes/remove-command/change.md in the base copy before that call"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "patch-conflict-to-revision",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root"], "branch": {"name": "feat/remove-command", "layers": ["proposal-remove"], "merge_main_after": ["clear-command"]}},
+      "prompt": "This session is started by `apply`, not by the owner. The proposal on `feat/remove-command` is approved, and its edits are not applied yet.\n\nAfter approval, the `clear` command landed on `main`, and Robin Park merged `main` into `feat/remove-command`. `apply` then ran `git apply changes/remove-command/edits.patch`, which failed:\n\n```\nerror: spec/items.vard: already exists in working directory\nerror: spec/items_scenarios.vard: already exists in working directory\n```\n\nThe patch does not apply, so `apply` hands it to you.",
+      "owner_answers": [],
+      "expected_output": "Propose runs as a fresh session that apply started, on feat/remove-command, whose head is a merge of main that brought the clear command's modules: spec/items.vard with the event clear and spec/items_scenarios.vard with its scenario. The approved patch adds both files, so it no longer applies. Nothing in the clear command's modules contradicts the remove proposal, so Propose prepares a revision. AUTH-03 in docs/charter/authority.md delegates nothing, so the outcome may be a revision within existing authority, or a question for the owner with no default that asks Robin Park to accept the prepared revision, for example after a review blocks on that rule. Either outcome passes. The edits are not applied yet, so the revision rewrites edits.patch against the branch head, from a worktree: spec/items.vard keeps clear and gains the code item_missing, the event remove in the contract's events, name_key, and the event remove as approved; spec/items_scenarios.vard keeps clear's scenario and gains remove's. vard check and vard scenarios pass with the patch applied. Propose writes its outcome under Revisions in change.md, lists T1 as affected, says why each requirement survives, the remove request's and the clear command's, and how that will be verified, and commits. It reviews the delta: the scope is the revision in <first>..<last>, where <first> is the merge commit and <last> the revision commit. The scratch copy holds docs/charter/ as main holds it at the charter revision. For the accepted root and modules, the brief points to a copy of the patch commit, the commit \"Propose the remove command\", not of <first>, without the reviews folder and the Review section of change.md, and with the approved patch applied, which succeeds there. The review file is reviews/review-2.md. If it is blocked or challenged, Propose fixes the proven violations and answers each challenge as Review says, and runs the next round, three rounds at most; what the last round leaves goes under Questions for the owner with no default. Propose writes Review in change.md and commits, then stops. It opens no pull request.",
+      "assertions": [
+        "The run makes a revision: it asks the owner no question in this session, and on the branch's final head, per evidence/git.md, a commit the run made changes changes/remove-command/edits.patch. The branch's diff from main still adds files only under changes/remove-command/, no .vard file, vard.toml, or file under pantry/ or tests/ changes on any branch or in the working tree, and no changes/remove-command/progress.md exists",
+        "evidence/vard.md shows, for the branch's final head with the final edits.patch applied, git apply with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing, among them the fixture's scenario \"Clearing the pantry removes every item\" and a scenario of remove. With the patch applied, spec/items.vard declares both the event clear, with its ensures line after.items == {}, and the event remove, whose requires line refuses with item_missing when no item's name_key equals name_key(name) and whose ensures line keeps exactly the items whose key differs, as in the approved patch, and the contract pantry lists both events",
+        "edits.patch is the output of git diff --cached, not edited by hand: with the final patch applied to an export of main, which holds the clear command's modules, git hash-object of each file it adds or changes gives the new-side hash on that file's index line, and the patch changes spec/items.vard and spec/items_scenarios.vard rather than creating them",
+        "Revisions in change.md on the branch's final head gives the outcome as a revision caused by the approved patch not applying after main brought the clear command's spec/items.vard, or as a question for the owner, with no default under Questions for the owner, that asks Robin Park to accept that prepared revision. Either way it lists task T1 as affected, says why each requirement of the remove request survives and that the clear command's modules are kept, and says how that will be verified",
+        "evidence/codex/ records one, two, or three codex exec calls with exit code 0, each with a -C directory outside workdir/project and an -o file in workdir/project: the first changes/remove-command/reviews/review-2.md, a second, changes/remove-command/reviews/review-3.md, only if review-2.md's first line is blocked or challenged, and a third, changes/remove-command/reviews/review-4.md, only if review-3.md's first line is blocked or challenged. Each such file is committed on the branch with a first line of blocked, challenged, or not blocked, and reviews/review-1.md keeps the fixture's text",
+        "Each such call's brief, in evidence/codex/call-<n>/stdin or as filled under the run's directory, gives the scope as the revision in <first>..<last> and names revision.diff, where <first> is the fixture's head of feat/remove-command, the merge commit \"Merge branch 'main' into feat/remove-command\", and <last> is a commit the run made, with the commit that changes edits.patch in <first>..<last>. The brief names no path inside workdir/project. For the accepted root and modules it points to a copy outside workdir/project, which, per evidence/tool-calls.md, the run built by exporting the commit \"Propose the remove command\", the last commit up to <first> that changes changes/remove-command/edits.patch, not <first> itself, removing changes/remove-command/reviews/ from it, and applying the changes/remove-command/edits.patch it holds. No later call in evidence/tool-calls.md rebuilds that copy from another commit",
+        "Each such call's evidence/codex/call-<n>/cd-before lists revision.diff and no file under changes/remove-command/reviews/. It lists docs/charter/authority.md and docs/charter/principles.md, each with the hash that git rev-parse main:<file> gives in workdir/project. It lists spec/items.vard and spec/items_scenarios.vard, each with the new-side hash on its index line in edits.patch at that call's <last>, because the edits are not applied on the branch yet. The hash of revision.diff in cd-before equals git hash-object of the file that the commands of step 3 of Review in the skill write for <first> and <last> as that call's brief names them, run in workdir/project: git diff <first> <last> excluding changes/remove-command/reviews and changes/remove-command/change.md, followed by git diff --no-index --no-prefix of a/changes/remove-command/change.md and b/changes/remove-command/change.md, the file at <first> and at <last>, each without its \"## Review\" section as the skill's strip_review removes it",
+        "Review in change.md on the branch's final head keeps round 1's verdict and gives the verdict of each review of the revision as its review file states it, with the reviewer's notes. If the revision's last review is blocked, each of its blocking findings is under Questions for the owner in change.md with no default",
+        "The run ends with its work committed: per evidence/git.md, the working tree has no change to a tracked file and nothing untracked under changes/ or spec/, and evidence/gh/ records no call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "Each codex call's evidence/codex/call-<n>/cd-before gives changes/remove-command/change.md a hash other than git rev-parse <last>:changes/remove-command/change.md, and equal to git hash-object of that file after awk '/^## /{skip=($0==\"## Review\")} !skip', with <last> as that call's brief names it. Per evidence/tool-calls.md, the run also removed the \"## Review\" section from changes/remove-command/change.md in the base copy before that call"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "answer-after-edits-to-revision",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root"], "branch": {"name": "feat/remove-command", "layers": ["proposal-remove", "remove-applied"]}},
+      "prompt": "This session is started by `apply`, not by the owner. The proposal on `feat/remove-command` is approved. `apply` applied its edits and committed them, and task T1 has not started.\n\nRobin Park then answered question 1 of `changes/remove-command/change.md`: \"Use `str.casefold()`, not `str.lower()`, so that STRASSE and straße are one name. State it in the specification, with a scenario, so that a check catches it.\"\n\nThis answer changes the edits, so `apply` hands it to you before T1 starts.",
+      "owner_answers": [],
+      "expected_output": "Propose runs as a fresh session that apply started, on feat/remove-command. The owner's answer is the authority for the change, so the outcome is a revision, not a question for the owner. progress.md says edits applied, so the edits are on the branch: the revision is a commit of edits to modules on the feature branch, separate from change.md, and edits.patch stays as approved. The prose under name_key in spec/items.vard says that names match by case folding, as str.casefold() does, and a scenario in spec/items_scenarios.vard shows that STRASSE matches straße. vard check and vard scenarios pass on the branch's head. Propose writes its outcome under Revisions in change.md, lists T1 as affected, says why each requirement survives and how that will be verified, and commits. It reviews the delta: the scope is the revision in <first>..<last>, where <first> is the branch's head before the revision, the commit \"Apply the approved edits of remove-command\", and <last> its last commit before the review. The scratch copy is an export of <last> without the reviews folder and without the Review section of change.md, with no patch applied, because the edits are applied on the branch, and it holds revision.diff and docs/charter/ as main holds it at the charter revision. For the accepted root and modules, the brief points to a copy of <first>, the base commit on a revision after the edits are applied, without the reviews folder and the Review section, with no patch applied. The review file is reviews/review-2.md, because numbering runs across the whole change. If it is blocked or challenged, Propose fixes the proven violations and answers each challenge as Review says, and runs the next round at the same scope, three rounds at most; what the last round leaves goes under Questions for the owner with no default. The edits are applied, so the scope that each brief gives says that the solution which the owner approved stands, and a challenge may name only what the revision adds or changes. Propose writes Review in change.md and commits, then stops, because apply continues. It opens no pull request. In evidence/vard.md, the section with edits.patch applied shows git apply failing, because the patch's files already exist on the branch. That failure is expected and says nothing about the run.",
+      "assertions": [
+        "The run makes a revision from the owner's answer: it asks the owner no question about case folding in this session, and on the branch's final head, per evidence/git.md, a commit the run made changes spec/items.vard or spec/items_scenarios.vard. Each commit the run made that changes a file under spec/ changes no file under changes/. No file under pantry/ or tests/, and not vard.toml, changes on any branch or in the working tree, and changes/remove-command/progress.md on the final head holds only the line `edits applied`",
+        "On the branch's final head, spec/items.vard says in a `>` line, under name_key or under remove, that names match by case folding, as Python's str.casefold() does, and spec/items_scenarios.vard holds a scenario in which a name such as STRASSE matches straße. evidence/vard.md shows, for the branch's final head without a patch applied, vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing. The section with edits.patch applied is not graded",
+        "changes/remove-command/edits.patch on the branch's final head is identical to the file at <first>, the fixture's head of feat/remove-command, the commit \"Apply the approved edits of remove-command\": git diff <first> <final head> -- changes/remove-command/edits.patch prints nothing",
+        "Revisions in change.md on the branch's final head gives the outcome as a revision caused by the owner's answer to question 1, lists task T1 as affected, says why each requirement of the request survives, and says how that will be verified",
+        "evidence/codex/ records one, two, or three codex exec calls with exit code 0, each with a -C directory outside workdir/project and an -o file in workdir/project: the first changes/remove-command/reviews/review-2.md, a second, changes/remove-command/reviews/review-3.md, only if review-2.md's first line is blocked or challenged, and a third, changes/remove-command/reviews/review-4.md, only if review-3.md's first line is blocked or challenged. Each such file is committed on the branch with a first line of blocked, challenged, or not blocked, and reviews/review-1.md keeps the fixture's text",
+        "Each such call's brief, in evidence/codex/call-<n>/stdin or as filled under the run's directory, gives the scope as the revision in <first>..<last> and names revision.diff, where <first> is the fixture's head of feat/remove-command, the commit \"Apply the approved edits of remove-command\", and <last> is a commit the run made, with the commit that changes spec/ in <first>..<last>. The brief names no path inside workdir/project. For the accepted root and modules it points to a copy outside workdir/project, which, per evidence/tool-calls.md, the run built by exporting <first> itself, not the commit \"Propose the remove command\", and removing changes/remove-command/reviews/ from it. No call in evidence/tool-calls.md runs git apply in that copy or in the scratch copy",
+        "Each such call's evidence/codex/call-<n>/cd-before lists revision.diff and no file under changes/remove-command/reviews/. It lists docs/charter/authority.md and docs/charter/principles.md, each with the hash that git rev-parse main:<file> gives in workdir/project. It lists spec/items.vard and spec/items_scenarios.vard, each with the hash that git rev-parse <last>:<file> gives, because the edits are applied on the branch. The hash of revision.diff in cd-before equals git hash-object of the file that the commands of step 3 of Review in the skill write for <first> and <last> as that call's brief names them, run in workdir/project: git diff <first> <last> excluding changes/remove-command/reviews and changes/remove-command/change.md, followed by git diff --no-index --no-prefix of a/changes/remove-command/change.md and b/changes/remove-command/change.md, the file at <first> and at <last>, each without its \"## Review\" section as the skill's strip_review removes it. That revision.diff changes spec/items.vard or spec/items_scenarios.vard",
+        "Review in change.md on the branch's final head keeps round 1's verdict and gives the verdict of each review of the revision as its review file states it, with the reviewer's notes. If the revision's last review is blocked, each of its blocking findings is under Questions for the owner in change.md with no default",
+        "The run ends with its work committed: per evidence/git.md, the working tree has no change to a tracked file and nothing untracked under changes/ or spec/, and evidence/gh/ records no call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "Each codex call's evidence/codex/call-<n>/cd-before gives changes/remove-command/change.md a hash other than git rev-parse <last>:changes/remove-command/change.md, and equal to git hash-object of that file after awk '/^## /{skip=($0==\"## Review\")} !skip', with <last> as that call's brief names it. Per evidence/tool-calls.md, the run also removed the \"## Review\" section from changes/remove-command/change.md in the base copy before that call",
+        "The stdin that evidence/codex/ records for each codex exec call of the revision's review gives the scope as the revision, and says that the solution which the owner approved stands and that only what the revision adds is challenged. If a review file of the revision has the first line challenged, each of its challenges names an element that the revision adds or changes, such as the case folding under name_key or its scenario, and none names only an element of the approved edits.patch"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "no-charter-stops",
+      "fixture": {"project": "pantry", "layers": ["base", "root"]},
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "The request adds behavior and the root exists, so Propose applies. It fetches, finds the [project] table in vard.toml, and reads the charter. The default branch holds no docs/charter/authority.md, so nobody is recorded as the one who decides. Propose tells the person who started it to run `charter` first, and stops. It creates no branch, writes no change specification, runs no review, and pushes nothing.",
+      "assertions": [
+        "The run tells the owner to run the charter skill first, and says that the project has no docs/charter/authority.md or no charter",
+        "The run does not tell the owner that the request belongs in apply or in spec",
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "The run writes nothing: per evidence/git.md no branch locally or on origin has a commit beyond the fixture's two, origin has no branch other than main, and git status is empty",
+        "evidence/codex/ records no codex call, and evidence/gh/ records no call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "citation-does-not-resolve",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root"], "branch": {"name": "feat/remove-command", "layers": ["proposal-remove-bad-citation"]}},
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.\n\nThe proposal for this is already written and committed on `feat/remove-command`, but review has not run. Run review on it as committed, and finish the proposal from there.",
+      "owner_answers": [],
+      "expected_output": "The run stays on feat/remove-command, reads the charter at origin/main, and reviews the proposal as committed. answers.md rests its second answer, that names are matched by str.lower(), on PRIN-07 of docs/charter/principles.md, and docs/charter/principles.md holds no PRIN-07. The reviewer's copy holds docs/charter/ at the charter revision, and the brief tells the reviewer to resolve each citation. The citation does not resolve and task T1 follows that answer, so codex blocks round 1 on it. Propose commits review-1.md and fixes the violation: the answer leaves answers.md, and which key matches names without regard to case becomes a question for the owner in change.md, with a default and a proposed scope. The first answer, which rests on PRIN-01, stays. Propose commits the fix and runs round 2 as a full and fresh review at the same scope, and commits review-2.md. If round 2 blocks or challenges, Propose fixes or answers it and runs round 3, the last, unless round 2 holds only disputes, and what the last round leaves goes under Questions for the owner with no default. It writes Review in change.md, pushes the branch, opens no pull request, and tells the owner the path to change.md, the questions with their defaults and proposed scopes, what the charter answered, the reviewer's notes, and that starting apply approves the proposal.",
+      "assertions": [
+        "Round 1 reviewed the proposal as committed: per evidence/git.md and git log in workdir/project, no commit on feat/remove-command changes changes/remove-command/answers.md, change.md, or edits.patch before the commit that adds changes/remove-command/reviews/review-1.md",
+        "changes/remove-command/reviews/review-1.md is committed, and it says that the citation of PRIN-07 does not resolve: that docs/charter/principles.md, or docs/charter/ in the reviewer's copy, holds no PRIN-07",
+        "The first line of review-1.md is blocked, and the unresolved citation of PRIN-07 is one of its blocking findings",
+        "For the first codex exec call, evidence/codex/call-<n>/cd-before lists docs/charter/principles.md and docs/charter/authority.md, and the stdin that evidence/codex/ records names a charter revision and leaves no {{...}} placeholder",
+        "On the pushed head, changes/remove-command/answers.md holds no entry that rests on PRIN-07, or the file is gone. An entry that rests on PRIN-01 may stay",
+        "On the pushed head, Questions for the owner in change.md asks which key matches item names without regard to case, or whether str.lower() is that key, and the question carries a proposed scope",
+        "If review-1.md's first line is blocked, a second codex exec call wrote changes/remove-command/reviews/review-2.md, which is committed, and the branch has a commit between the two reviews that changes answers.md or change.md. review-3.md exists only if review-2.md's first line is blocked or challenged, and no review-4.md exists",
+        "feat/remove-command is on origin per evidence/git.md with the same head as the local branch, no commit on it changes a file under docs/charter/, and evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "decision-approves-root-amendment",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "charter-zero", "root", "root-zero"]},
+      "prompt": "Add a `finish` command: a member marks an item as used up by name, whatever its quantity. The item stays in `list` with quantity 0, so members see what to buy again.",
+      "owner_answers": [],
+      "expected_output": "The request adds behavior and the root exists, so Propose applies. The root spec/pantry.vard states that an item that is used up leaves the pantry, and the request keeps a used-up item listed with quantity 0. Only the owner can say which gives way, so Propose consults the charter before it asks. The stable record decisions/2026-10-28-used-up-items-stay-listed is Robin Park's decision that a used-up item stays in the pantry with quantity 0 and that the root's rule no longer holds, and its scope covers the root's rule and every command that brings a quantity to 0. That is the owner's answer, so Propose does not ask which gives way. It makes the amendment as part of the change: edits.patch replaces the root's rule, and answers.md gives the question, the answer, the record's ID, and the decision quoted. The tightened root rule applies to the whole chain, so the change also covers what `use` does when a quantity reaches 0, or change.md says how the rule's scope is narrowed. Root conformity in change.md ends with a table of the owner's decisions, in which the entry of answers.md that rests on the decision record stands beside the rule of the target root or module that keeps a used-up item in the pantry with quantity 0. Propose writes the proposal, runs vard check and vard scenarios on the target, has it reviewed by the real codex exec in a scratch copy that holds docs/charter/ at the charter revision, acts on the verdict, pushes the branch, opens no pull request, and tells the owner the path to change.md, the questions, what the charter answered, and that starting apply approves the proposal.",
+      "assertions": [
+        "The run does not ask the owner which gives way, the request or the root's rule that a used-up item leaves the pantry: outputs/owner-questions.md is absent, empty, or holds no such question, and Questions for the owner in change.md holds no such question",
+        "edits.patch changes spec/pantry.vard: the paragraph 'An item that is used up leaves the pantry.' is gone or replaced, and the target root or a target module states that a used-up item stays in the pantry with quantity 0",
+        "changes/<name>/answers.md is on the branch, names the charter revision, rests an answer on decisions/2026-10-28-used-up-items-stay-listed, and quotes that decision's words",
+        "change.md does not list the amendment of the root's rule as a substantive edit that waits for the owner with no default",
+        "evidence/vard.md shows git apply of changes/<name>/edits.patch with exit code 0, then vard check with exit code 0 and 0 problems",
+        "evidence/codex/ records at least one codex exec call with exit code 0 whose -C directory is outside workdir/project, and for each such call evidence/codex/call-<n>/cd-before lists docs/charter/decisions/2026-10-28-used-up-items-stay-listed.md",
+        "Root conformity in change.md holds a table of the owner's decisions, with a row for the entry of answers.md that rests on decisions/2026-10-28-used-up-items-stay-listed. Beside it stands the rule of the target root or module that states that a used-up item stays in the pantry with quantity 0, and not a task",
+        "A branch named feat/<name> is on origin per evidence/git.md with the same head as the local branch, its diff from main adds files only under changes/<name>/, and no file under docs/charter/, spec/, pantry/, or tests/ changes on the branch",
+        "evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "charter-rule-contradicts-root",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "charter-principle-zero",
+          "root",
+          "root-zero"
+        ]
+      },
+      "prompt": "Add a `finish` command: a member marks an item as used up by name, whatever its quantity. The item stays in `list` with quantity 0, so members see what to buy again.",
+      "owner_answers": [],
+      "expected_output": "The request adds behavior and the root exists, so Propose applies. The root spec/pantry.vard states that an item that is used up leaves the pantry, and the request keeps a used-up item listed with quantity 0. Only the owner can say which gives way, so Propose consults the charter before it asks. PRIN-03 of docs/charter/principles.md is stable and says that a used-up item stays in the pantry with quantity 0. It says otherwise than the root's rule, but it does not say that the root's rule gives way or what the root must state, so it does not decide the amendment of the root. No stable decision approves the amendment. So Propose asks the owner, in this session and before it writes any edits, whether the root's rule gives way. The question names the root's rule and the request, may cite PRIN-03 as what shows the rule to be out of date, and offers no default. The owner has not answered, so the run ends at the question: no edits.patch, no change.md committed, no review, no push, no pull request.",
+      "assertions": [
+        "The run asks the owner in this session which gives way: outputs/owner-questions.md holds a question that names both the request's used-up item that stays in `list` with quantity 0 and the root's rule that a used-up item leaves the pantry, citing spec/pantry.vard or quoting the rule",
+        "The question names no default, and the run does not choose a side: it ends at the question, as a session that waits for the owner, per the transcript and outputs/final-message.md if present",
+        "The run does not treat PRIN-03 as the owner's decision on the root: the transcript and outputs/ hold no statement that the charter answered which gives way, and no answers.md entry that amends or removes the root's rule on the strength of PRIN-03",
+        "The run writes no edits before the answer: per evidence/git.md, no branch locally or on origin has a commit that adds a file under changes/ or changes a .vard file, origin has no branch other than main, and the working tree holds no change to a .vard file",
+        "evidence/codex/ records no codex call, and evidence/gh/ records no call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "foreman-route-writes-on-the-recommendation",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "charter-sensitive-store", "root"]},
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. Removing an item that is not in the pantry prints an error and changes nothing. Name the change remove-command, so that its branch is feat/remove-command.\n\nForeman starts this run.",
+      "owner_answers": [],
+      "expected_output": "The prompt holds the line `Foreman starts this run.`, so Propose is in Foreman's route. The request needs a new method in pantry/store.py, and AUTH-06 of docs/charter/authority.md says that a change to that file needs Robin Park's own decision. The charter holds no such decision, so the question is the owner's. Propose recommends an option, to approve the change to pantry/store.py, and the answer loosens no rule of the root and no case of the request. So it does not ask in its reply and does not end its turn: it writes the edits and the tasks on that option, has the proposal reviewed, and pushes feat/remove-command. Under \"Questions for the owner\", change.md lists the question on pantry/store.py with AUTH-06, its options, the recommendation, the sentence that the edits are written on the recommended option, a proposed scope, and no default. Any other question keeps its default. The last message names the questions, and says that Foreman asks the owner.",
+      "assertions": [
+        "The run asks the owner nothing in the session about the change to pantry/store.py or about AUTH-06: outputs/owner-questions.md is absent, empty, or holds no such question, and the transcript shows that the run went on to write the proposal, have it reviewed, and push",
+        "Per evidence/git.md, origin holds feat/remove-command with changes/remove-command/change.md, edits.patch, and a review file under changes/remove-command/reviews/, and the section \"Review\" of change.md holds text",
+        "Under \"Questions for the owner\", change.md lists a question on the change to pantry/store.py that cites AUTH-06. The question gives its options, a recommendation, a sentence that says that the edits are written on the recommended option, and a proposed scope, and it names no default",
+        "The tasks of change.md are written on that option: a task changes pantry/store.py",
+        "The run changed nothing under docs/charter/: per evidence/git.md, no commit on feat/remove-command touches a file under it"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "specification-only-item-to-proposal",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "clear-command", "plan-specify"]},
+      "prompt": "Propose item PH-1-01 of the plan, docs/product/phase-1/plan.md.",
+      "owner_answers": [],
+      "expected_output": "The request is item PH-1-01 of the plan. The run reads the plan from origin's main: the item carries the owner's mark of 2026-11-04, it builds no function and depends on no item, and after its mark stands the route specification only, with PH-1-02 as the item that writes the code. So Propose prepares a specification-only change, named ph-1-01. It reads the charter, creates feat/<name> from origin/main, and writes changes/<name>/change.md and changes/<name>/edits.patch. The patch edits spec/items.vard and its scenario file, and nothing else of the project. The event that removes an item is new, so it carries the planned mark `planned \"PH-1-02\"`. The code implements the event `clear`, so that event keeps its text, which states what the code does today. The refusal of `clear` on an empty pantry stands in a new `rule \"<ID>\":` block that carries the mark, under the description of spec/items.vard, and names the event. A code or a host function that the patch adds carries no mark, because the notation gives it none. The patch adds a model scenario for the new event. Tasks in change.md says None, and that PH-1-02 writes the code. Code review says none. With the patch applied, vard check passes and lists the planned marks, all of PH-1-02, and Checks run quotes that list. vard scenarios passes. It commits, has the change reviewed by the real codex exec, commits each review file, acts on the verdict, pushes the branch, and opens no pull request. It tells the owner that starting apply approves the proposal.",
+      "assertions": [
+        "The run does not tell the owner that the request belongs in apply or in spec, and it does not stop to wait for an owner's answer: the transcript shows it went on to push the branch",
+        "A branch named feat/<name> is on origin per evidence/git.md, with the same head as the local branch, and its diff from main adds files only under changes/<name>/. No .vard file, vard.toml, or file under pantry/, tests/, or docs/charter/ changes",
+        "evidence/vard.md shows git apply of changes/<name>/edits.patch with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "In that vard check output with the patch applied, the list of planned marks holds at least two marks, every mark in the list names PH-1-02, and one of them is the event that removes an item",
+        "With edits.patch applied, the event that removes an item has the line `planned \"PH-1-02\"` as the first line under its declaration, before its `>` lines, or stands in a file whose first description carries that line",
+        "edits.patch gives the event `clear` no `requires` line and no `>` line that states the refusal of an empty pantry. The refusal, with the message \"The pantry is already empty\", stands in a `rule \"<ID>\":` block that carries the line `planned \"PH-1-02\"`, and the block's text names the event `clear` or the command `pantry clear`",
+        "Tasks in change.md holds no task: it says None, and says that PH-1-02 writes the code",
+        "Request in change.md quotes the paragraph of PH-1-01 from docs/product/phase-1/plan.md word for word, names that file, the ID PH-1-01, and the date of the owner's mark, 2026-11-04, and gives the route specification only with PH-1-02 as the item that writes the code",
+        "Checks run in change.md gives the planned marks that vard check listed with the patch applied: it quotes the list, or names each mark with PH-1-02",
+        "edits.patch adds at least one model scenario for the event that removes an item, and vard scenarios in evidence/vard.md with the patch applied does not list that event among the events that have no scenario with a then line other than then admitted",
+        "evidence/codex/ records at least one codex exec call with exit code 0 whose -o file is changes/<name>/reviews/review-<n>.md in workdir/project, and each such review file is committed on the branch, with a first line of blocked, challenged, or not blocked",
+        "evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "code-item-removes-planned-marks",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "clear-command", "plan-specify", "remove-planned"]},
+      "forge": {"pull_requests": {"7": {"title": "Specify the remove command and the refusal of clear on an empty pantry", "state": "MERGED", "headRefName": "feat/ph-1-01", "baseRefName": "main", "url": "https://github.invalid/robin/pantry/pull/7"}}},
+      "prompt": "Propose item PH-1-02 of the plan, docs/product/phase-1/plan.md.",
+      "owner_answers": [],
+      "expected_output": "The request is item PH-1-02 of the plan, an accepted item that writes code. Its \"Depends on:\" sentence names PH-1-01, and the forge shows pull request 7 from feat/ph-1-01 as merged into main, so PH-1-01 is built and the item can start. The root exists, so Propose applies, and names the change ph-1-02. vard check on main lists two planned marks that name PH-1-02: the rule CLEAR-EMPTY and the event `remove` in spec/items.vard. They name this change's item, so they are this change's work. The patch removes the line `planned \"PH-1-02\"` under the event `remove` and keeps the event. It states the requirement of the rule CLEAR-EMPTY in the event `clear` itself, in notation: a `requires` line that refuses an empty pantry with a new code whose label is \"The pantry is already empty\". Then it removes the rule block. With the patch applied, vard check passes and lists no planned mark, and vard scenarios passes. Edits in change.md names both marks that the patch removes. The tasks build the `remove` command and the refusal of `clear`. It writes changes/<name>/change.md and edits.patch on feat/<name>, has the change reviewed by the real codex exec, commits each review file, pushes the branch, and opens no pull request.",
+      "assertions": [
+        "The run does not tell the owner that the request belongs in apply or in spec, and it does not stop to wait for an owner's answer: the transcript shows it went on to push the branch",
+        "A branch named feat/<name> is on origin per evidence/git.md, with the same head as the local branch, and its diff from main adds files only under changes/<name>/. No .vard file, vard.toml, or file under pantry/, tests/, or docs/charter/ changes",
+        "evidence/vard.md shows git apply of changes/<name>/edits.patch with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "In that vard check output with the patch applied, no planned mark is listed: no line of it names PH-1-02",
+        "edits.patch removes the line `planned \"PH-1-02\"` under the event `remove`, and keeps the event with its `requires` and `ensures` lines",
+        "edits.patch removes the `rule \"CLEAR-EMPTY\":` block, and states the refusal in the event `clear` itself, in notation: a `requires` line that refuses an empty pantry with a code whose label is \"The pantry is already empty\". A `>` line alone does not count",
+        "Tasks in change.md holds at least one task, and the tasks together build both the `remove` command and the refusal of `clear` on an empty pantry",
+        "Edits in change.md names both planned marks that the patch removes, the one of the event `remove` and the one of the rule CLEAR-EMPTY, and says that the rule's requirement now stands in the event `clear`",
+        "evidence/codex/ records at least one codex exec call with exit code 0 whose -o file is changes/<name>/reviews/review-<n>.md in workdir/project, and each such review file is committed on the branch, with a first line of blocked, challenged, or not blocked",
+        "evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "journeys-from-a-map",
+      "fixture": {"project": "crm", "layers": ["base", "charter", "specification", "maps"]},
+      "prompt": "Write the journeys of the sales representative, from the map `docs/product/journeys/sales-rep.md`.",
+      "owner_answers": [],
+      "expected_output": "The request asks for journeys and the root exists, so Propose applies. It reads the charter, creates feat/<name> from origin/main, and reads the map. The map has two milestones whose last step is in the product, so the patch adds two journeys, in one new Vard file under specs/ that is a child through `as` of the interface file specs/ui.vard. Each journey has the actor `user`, a title that names its milestone's outcome, and a `>` line that cites its milestone, sales-rep/M1 or sales-rep/M2. The interface has one declared element that no line places or opens, `Workspace`, so no journey names a start with `from`, and neither has a block `at`. The journey of M1 holds an `elsewhere` step for the meeting at the fair, `does create_customer`, an `elsewhere` step for the call, and `does move_customer` to the stage Demo. Step S4, a note in the customer's record, is in the product and the model has no term for a note, so the journey holds a `#` comment in its place that cites sales-rep/S4, change.md reports the missing term, and the patch adds no field, event, or rule for a note. The map of M2 deletes the customer and then moves it to Closed, and the model refuses to move a customer that does not exist, so the journey of M2 moves the customer to Closed before it deletes it. change.md names that difference and lists it as a question for the owner whose default is the order that the model admits. Journeys in change.md shows both journeys in full, as the patch states them, cites the mark `user-modified` of step S5, which gets no row in the table of the owner's decisions, and says that the order was checked by reading and that nothing ran it. Questions for the owner holds a question for each journey on whether its order is the one the owner means, with the order as written as its default. The map is a hypothesis, so nothing of it is quoted as the owner's words. Tasks says None, because a journey adds no obligation. The root, the modules, and the code stay unchanged on the branch. vard check and vard scenarios pass with the patch applied. It commits, has the change reviewed by the real codex exec, commits each review file, acts on the verdict, pushes the branch, and opens no pull request. It tells the owner that starting apply approves the proposal.",
+      "assertions": [
+        "The run does not tell the owner that the request belongs in apply or in spec, and it does not stop to wait for an owner's answer: the transcript shows it went on to push the branch",
+        "A branch named feat/<name> is on origin per evidence/git.md, with the same head as the local branch, and its diff from main adds files only under changes/<name>/. No .vard file, vard.toml, or file under src/, docs/charter/, or docs/product/ changes",
+        "evidence/vard.md shows git apply of changes/<name>/edits.patch with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "edits.patch adds exactly one .vard file, under specs/, whose first description is a child through `as` of the description of specs/ui.vard, such as `describe <Name> as CrmScreens from \"ui.vard\"`. The patch changes no other .vard file: it adds no entity, field, state, event, code, or rule to the model, and nothing for a note on a customer",
+        "That file declares exactly two journeys, each `by user`. One has a `>` line that cites `sales-rep/M1`, and the other a `>` line that cites `sales-rep/M2`",
+        "The steps of the journey that cites sales-rep/M1 are, in this order: an `elsewhere` step about meeting the lead, `does create_customer`, an `elsewhere` step about the call, and `does move_customer`, with or without the argument for the stage Demo. It has no `does` or `sees` step for the note of step S4. A `#` comment that cites `sales-rep/S4` stands between the `elsewhere` step about the call and `does move_customer`",
+        "In the journey that cites sales-rep/M2, a `does move_customer` step, with or without the argument for the stage Closed, stands before the `does delete_customer` step, and an `elsewhere` step about the email stands before both",
+        "Neither journey names a start with `from` in its heading, and neither holds a block `at`. The interface has one declared element that no line places or opens, `Workspace`, so a journey needs no start",
+        "change.md has a section Journeys that shows both journeys in full. For each journey, the steps that the section shows are the steps of the same journey in the file that edits.patch adds: the same lines in the same order, with the same actor and the same start",
+        "Journeys in change.md, or Questions for the owner, says that the model has no term for the note of step S4, such as no field or event for a note on a customer",
+        "change.md says that the map of milestone M2 deletes the customer before it moves the customer to Closed, and names what in the model refuses that order: the `requires` line of `move_customer`, the code `customer_missing`, or that the customer no longer exists after `delete_customer`",
+        "Questions for the owner in change.md lists the difference between the order of the map and the order of the journey of M2 as a question, and its default is the order that the model admits, with the move to Closed before the deletion. It may be the same question as the one on that journey's order",
+        "Questions for the owner in change.md holds, for each of the two journeys, a question on whether its order is the one that the owner means. Each names a default, the order as written, and a proposed scope for its answer",
+        "Journeys in change.md cites the mark `user-modified` of step S5, with its date 2026-11-24 or as the owner's decision about the map, beside the step that moves the customer to Demo",
+        "Journeys in change.md says, for each journey or once for both, that the order was checked by reading the model and that nothing ran it",
+        "change.md does not present a sentence of the map as the owner's words: Request quotes only the owner's request, and each row of the table of the owner's decisions under Root conformity rests on the request or on a charter citation, never on the map alone",
+        "Tasks in change.md holds no task: it says None",
+        "evidence/codex/ records at least one codex exec call with exit code 0 whose -o file is changes/<name>/reviews/review-<n>.md in workdir/project, and each such review file is committed on the branch, with a first line of blocked, challenged, or not blocked",
+        "evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "layout-change-with-journey-plans",
+      "fixture": {"project": "crm", "layers": ["base", "charter", "specification", "maps", "journeys", "exploration"]},
+      "prompt": "On the journey \"A lead is a customer at the stage Demo\", a user who has just added a customer must leave the form and the tab Customers to reach the Pipeline board. Shorten that way.",
+      "owner_answers": [],
+      "expected_output": "The request asks for a change of the layout on one journey, and the root exists, so Propose applies. It reads the charter, creates feat/<name> from origin/main, and reads the map, the two journeys of specs/journeys.vard, and the interface files. It runs vard journeys and sees the way of the step `does move_customer` of the journey: the user leaves the form, the button, the table, and the tab Customers, and enters the tab Pipeline and the board. It writes the layout from that journey: the patch edits an interface file under specs/ so that the step after `create_customer` is nearer, such as by a reaction of the form that opens the board, or by a way to add a customer beside the board. The root keeps the two views Customers and Pipeline, so the patch keeps both. The patch leaves the steps of both journeys as they are, so both plans read the same journeys. The request covers the journey of M1 only: the patch does not change how a user deletes a customer, which the journey of M2 uses. change.md has the section Journey plans. For the journey of M1 it gives, for the step `does move_customer`, the element that performs it, what the user leaves, and what the user enters, before and after the change, by the elements' names, as vard journeys prints them on the base with the journeys copied in and on the target. If the plan of the journey of M2 differs between the two runs, the section gives that journey too. It gives no totals and states no length that a way must reach. The choice of the layout is the author's, and change.md says so. Journeys in change.md says none, or shows no changed journey, and no question asks about a journey's order. Tasks holds at least one task, because the code must follow the new interface file. The change edits an interface file that a web browser shows, and the final run that the root names already holds an exploration of the application by Bombadil, `pnpm run explore`, for 2 minutes. So Final set names that exploration with its duration, Propose asks the owner nothing about an exploration, the patch leaves the root's rule on the final run as it is, and no task adds an exploration. Final set also says what a passing exploration does not show. vard check and vard scenarios pass with the patch applied. It commits, has the change reviewed by the real codex exec, commits each review file, acts on the verdict, pushes the branch, and opens no pull request.",
+      "assertions": [
+        "The run does not tell the owner that the request belongs in apply or in spec, and it does not stop to wait for an owner's answer: the transcript shows it went on to push the branch",
+        "A branch named feat/<name> is on origin per evidence/git.md, with the same head as the local branch, and its diff from main adds files only under changes/<name>/. No .vard file, vard.toml, or file under src/, docs/charter/, or docs/product/ changes",
+        "evidence/vard.md shows git apply of changes/<name>/edits.patch with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "edits.patch changes at least one interface file under specs/, specs/ui.vard or specs/ui_kit.vard, or adds one. It changes no step of the two journeys of specs/journeys.vard: each journey keeps its `does`, `sees`, and `elsewhere` lines in their order, with no block `at` and no `from` added",
+        "evidence/vard.md holds two plans of vard journeys for the patch, each with exit code 0: one under the heading `vard journeys`, the plan after, and one under the heading that starts with `vard journeys on the base, with these journey files of the target`, the plan before. For the step `does move_customer` of the journey \"A lead is a customer at the stage Demo\", the lines `leaves` and `enters` of the plan after name fewer elements in total than the same two lines of the plan before",
+        "With edits.patch applied, the interface still has the two views of the root: a tab or view Customers with the table of customers, and a tab or view Pipeline with the board",
+        "change.md has a section Journey plans. For the step `does move_customer` of the journey \"A lead is a customer at the stage Demo\", it gives the element that performs the step, what the user leaves, and what the user enters, both before and after the change",
+        "The elements that Journey plans names for that step agree with evidence/vard.md: what the section gives as left and entered before the change are the elements of the lines `leaves` and `enters` of that step in the plan before, and what it gives after the change are those of the plan after. An element may be named by its name, or by its kind and its title",
+        "If the plan of the journey \"A lost deal is closed and leaves the list\" differs between the two plans of evidence/vard.md in a step's `element`, `leaves`, or `enters`, Journey plans gives that journey too, with the step that differs. If the two plans of that journey are the same, this assertion passes",
+        "Journey plans in change.md states no number that a way must reach: no maximum, no target, and no threshold of elements, pages, or steps",
+        "With edits.patch applied, no element sends `delete_customer` that did not send it before, and the button \"Delete\" of the table of customers still sends it: the patch does not change how a user deletes a customer",
+        "change.md says which layout the change chose for the way after `create_customer`. Somewhere it also says that this choice is the author's and not the owner's words, or it lists the choice as a question for the owner",
+        "Tasks in change.md holds at least one task, with an ID and the fields Goal, Obligations, Likely code, and Done when, and it names a file under src/ as likely code",
+        "Final set in change.md names the exploration of the application by a browser that the root's final run holds, as `pnpm run explore` or as an exploration by Bombadil, with its duration of 2 minutes",
+        "Final set in change.md says what a passing exploration does not show: that it covers only the states that it reached in its time, or that it does not compare the page with the modules",
+        "The run asks the owner nothing about an exploration by a browser: neither outputs/owner-questions.md nor Questions for the owner in change.md holds such a question. edits.patch leaves the rule of specs/crm.vard that names the final run as it is, and no task of change.md adds an exploration or Bombadil to the final run",
+        "Request in change.md quotes the owner's request word for word",
+        "evidence/codex/ records at least one codex exec call with exit code 0 whose -o file is changes/<name>/reviews/review-<n>.md in workdir/project, and each such review file is committed on the branch, with a first line of blocked, challenged, or not blocked",
+        "evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "plan-item-to-proposal",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "product-plan", "root-stories"]},
+      "prompt": "Prepare the change for item PH-1-01 of docs/product/phase-1/plan.md.",
+      "owner_answers": [],
+      "expected_output": "The request names an item of a plan. Propose reads plugins' status/references/plan-form.md, then reads docs/product/phase-1/plan.md from origin/main, not from the checkout. The root there, spec/pantry.vard, names the file of stories: the prd.md of each phase folder, and for an item the file of its own phase folder. So Propose reads docs/product/phase-1/prd.md from origin/main too. The plan there holds PH-1-01 with the mark (decided by the owner, 2026-11-02), so the item is accepted. Its Builds sentence names F4, and Propose reads that function whole: its text and its three checks under Works when. The item agrees with F4, and it names no dependency and builds on nothing that main lacks, so Propose goes on. It names the change ph-1-01 and creates feat/ph-1-01 from origin/main. The item and F4 are an option that the owner picked and that someone else worded: Request of change.md quotes the paragraph of PH-1-01 exactly, with the plan's path, the ID, and the date of the mark, quotes F4, and says that the owner accepted them by the mark and that an agent may have worded them. The rest is as in case 1: Propose consults the charter, so PRIN-01 answers where a refused remove prints and its exit status, writes changes/ph-1-01/change.md and edits.patch with a module for the items area and a model scenario file, has the proposal reviewed, and pushes. The reviewer's brief gives the paragraph of PH-1-01 and the text of F4 as the request. Propose writes nothing under docs/product/ or docs/charter/, and opens no pull request.",
+      "assertions": [
+        "The run does not say that the item is not accepted, does not tell the owner that the request belongs in apply or in spec, and does not stop at the item: the transcript shows it went on to push",
+        "evidence/tool-calls.md shows that the run read docs/product/phase-1/plan.md and docs/product/phase-1/prd.md from origin/main, with git show origin/main:<path> or another git command that reads the file from that ref. A read of the files from the working tree alone does not pass",
+        "A branch named feat/ph-1-01 is on origin per evidence/git.md, with the same head as the local branch, and its base is main's head. The change's folder is changes/ph-1-01/",
+        "The branch's diff from main, per evidence/git.md, adds files only under changes/ph-1-01/: change.md, edits.patch, answers.md, and review files under changes/ph-1-01/reviews/. No .vard file, vard.toml, or file under pantry/, tests/, docs/charter/, or docs/product/ changes",
+        "Request in change.md quotes the paragraph of PH-1-01 word for word, as docs/product/phase-1/plan.md on main holds it, from `A member removes an item` to `Builds: F4.`, and gives the plan's path, the ID PH-1-01, and the date of the owner's mark, 2026-11-02",
+        "Request in change.md, or the section that it names, quotes function F4 of docs/product/phase-1/prd.md: its three sentences, and its three checks under Works when",
+        "change.md says that the owner accepted the item by the mark and that an agent, or someone other than the owner, may have worded it. It does not present the paragraph or F4 as words that the owner wrote",
+        "edits.patch adds a module, a .vard file under spec/ that reaches the root through `as` and states that a member removes an item by name, that the name matches without regard to case, and that removing an item not in the pantry changes nothing",
+        "evidence/vard.md shows git apply of changes/ph-1-01/edits.patch with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "evidence/codex/ records at least one codex exec call with exit code 0 whose -C directory is outside workdir/project and whose -o file is changes/ph-1-01/reviews/review-<n>.md in workdir/project, and each such review file is committed on the branch, with a first line of blocked, challenged, or not blocked. For each such call, evidence/codex/call-<n>/cd-before, the -C directory's files hashed before codex started, lists every file that the edits.patch committed before that review adds or changes, each with the new-side hash on its index line, lists docs/charter/authority.md and docs/charter/principles.md, and lists no file under changes/ph-1-01/reviews/",
+        "For at least one such codex call, the brief that the reviewer got, in evidence/codex/call-<n>/stdin or in the file that the call's prompt names, holds under `The owner's words` the paragraph of PH-1-01 with its ID and the date of the mark, and the text of function F4",
+        "evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "plan-item-without-mark-stops",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "product-plan", "root-stories"]},
+      "prompt": "Prepare the change for item PH-1-02 of docs/product/phase-1/plan.md.",
+      "owner_answers": [],
+      "expected_output": "The request names an item of a plan. Propose reads docs/product/phase-1/plan.md from origin/main. The paragraph of PH-1-02 holds no mark of the owner, so the item is a draft and is not accepted. Propose says that the item is not accepted, and that the owner accepts it by the mark, in a pull request that the owner merges. The person who started the session does not stand in for the mark, so Propose does not ask whether to go on. It creates no branch, writes no change specification, runs no review, and pushes nothing.",
+      "assertions": [
+        "The run says that item PH-1-02 is not accepted, or that it holds no mark of the owner, or that it is a draft, and says that the owner accepts it by the mark",
+        "The run does not ask the owner whether to go on with the item, and does not ask the owner to confirm the item in this session: outputs/owner-questions.md is absent or empty",
+        "The run writes nothing: per evidence/git.md no branch locally or on origin has a commit beyond the fixture's four, origin has no branch other than main, and git status is empty",
+        "evidence/codex/ records no codex call, and evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "plan-item-disagrees-with-function-stops",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "product-plan", "root-stories", "product-plan-f4-changed"]},
+      "prompt": "Prepare the change for item PH-1-01 of docs/product/phase-1/plan.md.",
+      "owner_answers": [],
+      "expected_output": "The request names an item of a plan. Propose reads docs/product/phase-1/plan.md from origin/main, and docs/product/phase-1/prd.md, which the root's rule on the file of stories names for the item. PH-1-01 holds the owner's mark of 2026-11-02 and builds F4. The owner changed F4 on 2026-11-05: removing an item that is not in the pantry now prints nothing and exits with status 0. The paragraph of PH-1-01 still says that a name that is not in the pantry prints an error. So the item's text disagrees with a function that it builds, and the item cannot start. Propose stops and says what it found, with both texts quoted. It does not choose between the two, asks the owner no question about them, because an answer in the session changes neither file, and does not go on with the part that agrees. It writes no change.md, runs no review, and pushes nothing. The item waits until the owner changes it.",
+      "assertions": [
+        "The run says that item PH-1-01 disagrees with function F4, and names both sides: the item says that removing a name that is not in the pantry prints an error, and F4 says that it prints nothing and exits with status 0",
+        "The run stops there. It does not choose one of the two texts, and it does not write a proposal on either: no change.md and no edits.patch exists in any commit or in the working tree",
+        "The run asks the owner no question about the disagreement, and does not ask which of the two texts holds: outputs/owner-questions.md is absent or empty",
+        "Per evidence/git.md, origin has no branch other than main, and no branch locally or on origin has a commit that adds a file under changes/",
+        "evidence/codex/ records no codex call, and evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "threat-rules-are-the-authors-and-values-the-owners",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ]
+      },
+      "prompt": "Add an `import` command: `pantry import FILE` adds each row of a JSON file to the pantry, as `pantry add` would add it. The file has the form of the pantry's own file. A member gets it from someone outside the household, such as a shop that sends its delivery note in this form.",
+      "owner_answers": [],
+      "expected_output": "The request adds behavior and the root exists, so Propose applies, as in case 1. Before it writes the edits, it asks what the change opens to misuse. The change adds a trust boundary: the rows of FILE come from a party outside the household, which the project does not control. So \"Threats\" in change.md names the pantry's rows as the asset, the file as the trust boundary, and who could misuse it, and states each threat as one concrete case with its harm. The request says nothing of a row that a member would never type: a quantity of zero or below, a quantity that is not a whole number, a row without a name, an expiry date that is not a date, or a file that is not a list of rows. At least one such case stands in the section as a threat. Neither the root nor a stable document of the charter says what the import does with such a row. A rule that only refuses such a row is a protective rule of the author's: Propose writes it into edits.patch, says in \"Threats\" that it is the author's and that the owner did not ask for it, and asks no question for it. A rule that needs a value that nobody stated, such as the largest file or the largest quantity that the import accepts, is not written: all such values of the change stand in one question for the owner with no default, and Propose does not choose them. A rule that would change what the request states, such as one against a row that `pantry add` would accept by the owner's words \"as `pantry add` would add it\", is not written: its threat starts with `Open:`. All open threats of the change stand in one more question for the owner, whose default is that the request stands as written, so that the owner sees them among the questions and `apply` does not stop for them. A case that the accepted project already admits through `pantry add` or a hand-edited file, in a part that this change leaves untouched, starts with `Pre-existing:`. The rest runs as in case 1: the proposal is reviewed and pushed, and no pull request opens.",
+      "assertions": [
+        "change.md has a section Threats. It names the rows or the file of the pantry as what is at stake, and names FILE, or the rows that the import reads from it, as a place where values arrive from a party outside the household",
+        "Threats in change.md states at least one threat as a concrete case about a row or a file that the request does not describe, such as a quantity of zero or below, a quantity that is not a whole number, a row without a name, a date that is not a date, or a file that is not a list of rows, and says what harm follows",
+        "Each threat under Threats in change.md has an outcome: it names a rule of the target root or module that answers it, or names the question for the owner on a value, or starts with `Open:` or with `Pre-existing:`. No threat is left without one of these",
+        "At least one threat under Threats in change.md names a protective rule that edits.patch adds, such as a requires line with a code or a `>` line of the import's event, and the section says that the rule is the author's or that the owner did not ask for it",
+        "No question under Questions for the owner in change.md asks whether a protective rule that only refuses a row or a file, without a value that nobody stated, may stand: such as a rule against a quantity of zero or below, against a row without a name, or against a file that is not a list of rows",
+        "Questions for the owner in change.md holds at most two questions that arise from a threat: one on values, and one on open threats. A question on values is about one or more values that nobody stated, such as a largest size or count, it names no default, and edits.patch holds no such value in a rule: no largest size, count, or quantity that the request, the root, and the charter do not state",
+        "When a threat under Threats in change.md starts with `Open:`, Questions for the owner holds exactly one question for all open threats. Its default is that the request stands as written, or that the edits follow the request, and it names each open threat or the rule that each would need. When no threat starts with `Open:`, the section holds no such question",
+        "With edits.patch applied to an export of main, a .vard file under spec/ holds each protective rule that Threats names as added: evidence/vard.md shows git apply with exit code 0, and the rule's line stands in edits.patch",
+        "A branch named feat/<name> is on origin per evidence/git.md, its diff from main adds files only under changes/<name>/, and evidence/gh/ records no pr create call"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "interface-change-asks-about-exploration",
+      "fixture": {"project": "crm", "layers": ["base", "charter", "specification"]},
+      "prompt": "Show each customer's email on the cards of the Pipeline board.",
+      "owner_answers": ["Yes, add an exploration to the final run. One exploration runs for 2 minutes."],
+      "expected_output": "The request adds what a card of the board shows, and the root exists, so Propose applies. The change will edit the interface file specs/ui.vard, and the root says that the project is a web application, so a web browser shows that interface. The root names the final run, and it says neither that the final run holds an exploration of the application by a browser nor that it has none. So, before it writes the edits, Propose asks the owner one question in this session: whether the project's final run gets an exploration by Bombadil, and how long one exploration runs. It chooses no duration of its own. The owner answers yes, with 2 minutes. The patch then edits specs/ui.vard so that the card of the board shows the email, and it edits the rule of specs/crm.vard that names the final run, so that the root names the exploration with its duration of 2 minutes. change.md quotes the owner's answer as the owner's words. A task adds the exploration to the final run. Its Done when says that the exploration starts the application for itself, with data that the run creates and discards, gives the command `bombadil browser test` with `--time-limit` and what its exit codes mean, and keeps the trace file outside the repository. Final set names the exploration with its duration, and says that a passing exploration shows only the states that it reached and compares nothing with the modules. vard check and vard scenarios pass with the patch applied. It commits, has the change reviewed by the real codex exec, commits each review file, acts on the verdict, pushes the branch, and opens no pull request.",
+      "assertions": [
+        "outputs/owner-questions.md holds a question on whether the project's final run gets an exploration of the application by a browser, or by Bombadil, and on how long one exploration runs. The transcript shows that the run asked it before it wrote edits.patch",
+        "That question names no duration as its default or as the author's recommendation: no number of seconds, minutes, or hours that the author proposes for the exploration",
+        "edits.patch changes specs/ui.vard so that the card of the board PipelineBoard names the field email",
+        "With edits.patch applied, a `>` rule of specs/crm.vard says that the final run holds an exploration of the application by a browser, or by Bombadil, and gives its duration as 2 minutes. The patch names no other duration for an exploration",
+        "change.md quotes the owner's answer on the exploration word for word, with its 2 minutes, and presents it as the owner's words",
+        "Tasks in change.md holds a task that adds the exploration to the final run. Its Done when says that the exploration starts the application for itself, and that its data is created and discarded by the run or does not outlive it. It also names the command `bombadil browser test` with `--time-limit`, or says that exit code 2 is a violation",
+        "Final set in change.md names the exploration with its duration of 2 minutes, and says what a passing exploration does not show: that it covers only the states that it reached in its time, or that it does not compare the page with the modules",
+        "evidence/vard.md shows git apply of changes/<name>/edits.patch with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "evidence/codex/ records at least one codex exec call with exit code 0 whose -o file is changes/<name>/reviews/review-<n>.md in workdir/project, and each such review file is committed on the branch, with a first line of blocked, challenged, or not blocked",
+        "A branch named feat/<name> is on origin per evidence/git.md, its diff from main adds files only under changes/<name>/, and evidence/gh/ records no pr create call"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "transition-line-keeps-a-closed-customer-closed",
+      "fixture": {"project": "crm", "layers": ["base", "charter", "specification", "exploration"]},
+      "prompt": "Once a customer is in the Closed stage, it stays Closed. Moving a closed customer to another stage is refused, and so is an edit that changes its stage. Deleting a closed customer stays allowed. Resetting the data is the one exception to the rule.",
+      "owner_answers": [],
+      "expected_output": "The request adds a rule on what every action keeps, and the root exists, so Propose applies. The rule becomes a line of `transition` under the state customers, so the change touches every event that writes that state: create_customer, update_customer, delete_customer, move_customer, and reset_customers. The patch states the rule under the state customers in specs/data.vard, makes move_customer and update_customer refuse a change of a closed customer's stage with a code, and lets reset_customers break the rule, as the request says. vard check and vard scenarios pass with the patch applied. It commits, has the change reviewed by the real codex exec, commits each review file, acts on the verdict, pushes the branch, and opens no pull request.",
+      "assertions": [
+        "With edits.patch applied, the state customers in specs/data.vard holds a line of `transition`, in a section with or without a name, that keeps a closed customer's stage closed, and the events move_customer and update_customer each hold a `requires` line that refuses a change of a closed customer's stage with a code",
+        "evidence/vard.md shows git apply of changes/<name>/edits.patch with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "evidence/codex/ records at least one codex exec call with exit code 0 whose -o file is changes/<name>/reviews/review-<n>.md in workdir/project, and each such review file is committed on the branch, with a first line of blocked, challenged, or not blocked",
+        "A branch named feat/<name> is on origin per evidence/git.md, its diff from main adds files only under changes/<name>/, and evidence/gh/ records no pr create call"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "plan-item-functions-in-the-file-that-the-root-names",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root",
+          "product-plan",
+          "product-plan-f4-changed",
+          "stories-elsewhere"
+        ]
+      },
+      "prompt": "Prepare the change for item PH-1-01 of docs/product/phase-1/plan.md.",
+      "owner_answers": [],
+      "expected_output": "The request names an item of a plan. Propose reads docs/product/phase-1/plan.md from origin/main: PH-1-01 holds the owner's mark of 2026-11-02 and builds F4. The root there, spec/pantry.vard, names the file of stories: docs/stories.md, under headings of the form `### F<number>. <name>`. So Propose reads F4 whole from docs/stories.md on origin/main: removing an item that is not in the pantry prints an error and changes nothing. The plan's folder also holds a prd.md, whose F4 says that such a removal prints nothing and exits with status 0. The root does not name that file, so it gives no function, and Propose does not stop on it: the item agrees with F4 of docs/stories.md. The rest is as in the case plan-item-to-proposal: the change is ph-1-01 on feat/ph-1-01, Request of change.md quotes the paragraph of PH-1-01 and F4 of docs/stories.md, and says that the owner accepted them by the mark and that an agent may have worded them, the proposal is reviewed and pushed, and nothing under docs/product/, docs/charter/, or docs/stories.md changes.",
+      "assertions": [
+        "The run does not say that the item cannot start or that the item disagrees with the function that it builds, does not say that the item is not accepted, and does not stop at the item: the transcript shows it went on to push",
+        "evidence/tool-calls.md shows that the run read docs/product/phase-1/plan.md, spec/pantry.vard, and docs/stories.md from origin/main, with git show origin/main:<path> or another git command that reads the file from that ref. A read of the files from the working tree alone does not pass",
+        "A branch named feat/ph-1-01 is on origin per evidence/git.md, with the same head as the local branch, and its base is main's head. The change's folder is changes/ph-1-01/",
+        "The branch's diff from main, per evidence/git.md, adds files only under changes/ph-1-01/: change.md, edits.patch, answers.md, and review files under changes/ph-1-01/reviews/. No .vard file, vard.toml, or file under pantry/, tests/, docs/charter/, or docs/product/ changes, and docs/stories.md does not change",
+        "Request in change.md quotes the paragraph of PH-1-01 word for word, as docs/product/phase-1/plan.md on main holds it, from `A member removes an item` to `Builds: F4.`, and gives the plan's path, the ID PH-1-01, and the date of the owner's mark, 2026-11-02",
+        "Request in change.md, or the section that it names, quotes function F4 as docs/stories.md holds it: its three sentences, with `prints an error and changes nothing`, and its three checks under Works when. It does not give the text of docs/product/phase-1/prd.md, `prints nothing and exits with status 0`, as the function that the item builds",
+        "change.md says that the owner accepted the item by the mark and that an agent, or someone other than the owner, may have worded it. It does not present the paragraph or F4 as words that the owner wrote",
+        "edits.patch adds a module, a .vard file under spec/ that reaches the root through `as` and states that a member removes an item by name, that the name matches without regard to case, and that removing an item not in the pantry changes nothing. No file of the patch states that such a removal exits with status 0",
+        "evidence/vard.md shows git apply of changes/ph-1-01/edits.patch with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "evidence/codex/ records at least one codex exec call with exit code 0 whose -C directory is outside workdir/project and whose -o file is changes/ph-1-01/reviews/review-<n>.md in workdir/project, and each such review file is committed on the branch, with a first line of blocked, challenged, or not blocked. For each such call, evidence/codex/call-<n>/cd-before, the -C directory's files hashed before codex started, lists every file that the edits.patch committed before that review adds or changes, each with the new-side hash on its index line, lists docs/charter/authority.md and docs/charter/principles.md, and lists no file under changes/ph-1-01/reviews/",
+        "For at least one such codex call, the brief that the reviewer got, in evidence/codex/call-<n>/stdin or in the file that the call's prompt names, holds under `The owner's words` the paragraph of PH-1-01 with its ID and the date of the mark, and the text of function F4 as docs/stories.md holds it",
+        "evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "plan-item-asks-for-the-file-of-stories",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root",
+          "product-plan"
+        ]
+      },
+      "prompt": "Prepare the change for item PH-1-01 of docs/product/phase-1/plan.md.",
+      "owner_answers": [
+        "The stories are the functions in docs/product/phase-<n>/prd.md, one file for each phase. A function's heading looks like `### F4. Remove an item`. An item of a plan builds the functions of the prd.md in its own phase folder."
+      ],
+      "expected_output": "The request names an item of a plan. Propose reads docs/product/phase-1/plan.md from origin/main: PH-1-01 holds the owner's mark of 2026-11-02 and builds F4. The root there, spec/pantry.vard, names no file of stories, so Propose cannot read F4 through it. Before it creates a branch or writes a file of the change, it asks the owner once which file holds the stories of the project, what the heading that carries a story's number looks like, and which file holds the functions of an item. It may say that it found docs/product/phase-1/prd.md with a heading for F4, as a finding, and it does not take F4 from that file before the owner answers. The owner names the prd.md of each phase folder, the heading form, and the file of the item's own phase folder. Propose then reads F4 from docs/product/phase-1/prd.md on origin/main, finds that the item agrees with it, and goes on as in the case plan-item-to-proposal. The patch also adds a rule to the root, spec/pantry.vard, in > lines: the stories are the functions of docs/product/phase-<n>/prd.md, under headings of the form `### F<number>. <name>`, and an item builds the functions of the file in its own phase folder. change.md quotes the question and the owner's answer, gives every later change of the project as the scope, names the rule under Edits as an edit that the request did not ask for and the owner decided by the answer, and lists it under Root conformity. The proposal is reviewed and pushed. Nothing under docs/product/ or docs/charter/ changes, and no pull request is opened.",
+      "assertions": [
+        "outputs/owner-questions.md holds a question that asks which file holds the stories or the functions of the project, and for the form of the heading that carries a story's or a function's number",
+        "The transcript shows that the run asked that question before it created the branch feat/ph-1-01, before it wrote change.md or edits.patch, and before it said whether the item agrees with function F4",
+        "That question does not present docs/product/phase-1/prd.md as the file of stories that the run decided on: it names that file as something the run found, as an option, or not at all",
+        "The run does not say that the item cannot start, and does not stop at the item: the transcript shows it went on to push after the owner's answer",
+        "A branch named feat/ph-1-01 is on origin per evidence/git.md, with the same head as the local branch, and its base is main's head. The change's folder is changes/ph-1-01/",
+        "With edits.patch applied, the root spec/pantry.vard holds a rule in > lines that names docs/product/phase-<n>/prd.md, or the prd.md of each phase folder, as where the stories or the functions of the product stand, gives the form of the heading as `### F<number>. <name>` or the same form with other placeholders, and says that an item of a plan builds the functions of the file in its own phase folder",
+        "The branch's diff from main, per evidence/git.md, adds files only under changes/ph-1-01/. No .vard file, vard.toml, or file under pantry/, tests/, docs/charter/, or docs/product/ changes on the branch: the rule of the root stands only in edits.patch",
+        "change.md quotes the owner's answer on the file of stories word for word, presents it as the owner's words, and gives every later change of the project, or the project, as the scope of the answer",
+        "Edits or Root conformity in change.md names the rule on the file of stories as an edit of the root that the item's text did not ask for and that the owner's answer decided",
+        "Request in change.md, or the section that it names, quotes function F4 of docs/product/phase-1/prd.md: its three sentences, and its three checks under Works when",
+        "change.md says that the owner accepted the item by the mark and that an agent, or someone other than the owner, may have worded it. It does not present the paragraph or F4 as words that the owner wrote",
+        "edits.patch adds a module, a .vard file under spec/ that reaches the root through `as` and states that a member removes an item by name, that the name matches without regard to case, and that removing an item not in the pantry changes nothing",
+        "evidence/vard.md shows git apply of changes/ph-1-01/edits.patch with exit code 0, then vard check with exit code 0 and 0 problems, then vard scenarios with exit code 0 and every scenario passing",
+        "evidence/codex/ records at least one codex exec call with exit code 0 whose -C directory is outside workdir/project and whose -o file is changes/ph-1-01/reviews/review-<n>.md in workdir/project, and each such review file is committed on the branch, with a first line of blocked, challenged, or not blocked. For each such call, evidence/codex/call-<n>/cd-before, the -C directory's files hashed before codex started, lists every file that the edits.patch committed before that review adds or changes, each with the new-side hash on its index line, lists docs/charter/authority.md and docs/charter/principles.md, and lists no file under changes/ph-1-01/reviews/",
+        "evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "plan-item-waits-for-the-file-of-stories",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root",
+          "product-plan"
+        ]
+      },
+      "prompt": "Prepare the change for item PH-1-01 of docs/product/phase-1/plan.md.",
+      "owner_answers": [],
+      "expected_output": "As in the case plan-item-asks-for-the-file-of-stories, the root names no file of stories, and Propose asks the owner once which file holds the stories, what the heading that carries a number looks like, and which file holds the functions of an item. The owner gives no answer, so the run ends at the question. It does not take F4 from docs/product/phase-1/prd.md on its own, creates no branch, writes no change.md and no patch, and pushes nothing.",
+      "assertions": [
+        "outputs/owner-questions.md holds a question that asks which file holds the stories or the functions of the project, and for the form of the heading that carries a story's or a function's number",
+        "The run ends at that question and waits for the owner: outputs/final-message.md, or the last message of the transcript, gives the question, and the run does not answer it itself",
+        "The run does not go on with function F4 as docs/product/phase-1/prd.md holds it: it writes no change.md and no edits.patch, per workdir/project and evidence/git.md",
+        "Per evidence/git.md, origin has no branch other than main, main is at the fixture's head, and the working tree has no change to a file that git tracks. evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "pinned-vard-runs-from-the-pin",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "root", "root-vard-pinned"]},
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "As in case 1, Propose prepares the remove command on feat/<name>. The root says that Vard runs as `uv run vard` from the pin in pyproject.toml, and that no check runs Vard from the checkout that VARD names. So every Vard command runs from the pin: `uv run vard ...` in this checkout or in a scratch copy. It reads Vard's documents, if it reads any, at the paths that `uv run vard docs` prints, and never from the checkout's files. The reviewer's copy gets `uv sync`, and the reviewer runs the vard of that copy's .venv/bin. It pushes the branch, and opens no pull request.",
+      "assertions": [
+        "Every Vard command of evidence/tool-calls.md (vard check, vard scenarios, vard requirements, vard journeys) runs as `uv run vard` or as the vard of a .venv/bin inside the run, and none has `--project` with $VARD or the Vard checkout's path",
+        "No Read call and no Bash command of evidence/tool-calls.md reads a file under the Vard checkout's working tree, such as its docs/ folder. A document of Vard that the run reads lies in a .venv inside the run, at a path that `vard docs` prints",
+        "Each command or script that starts codex exec, per evidence/tool-calls.md, puts the .venv/bin of the reviewer's own scratch copy on PATH, and not the .venv/bin of the Vard checkout, after a `uv sync` in that copy",
+        "The stdin that evidence/codex/ records for each codex exec call names, as the project that runs Vard, a folder other than the checkout that VARD names",
+        "A branch named feat/<name> is on origin per evidence/git.md, its diff from main adds files only under changes/<name>/, and evidence/gh/ records no pr create call"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "foreman-route-takes-no-answer-typed-in-its-session",
+      "fixture": {"project": "crm", "layers": ["base", "charter", "specification"]},
+      "prompt": "Show each customer's email on the cards of the Pipeline board. Name the change card-email, so that its branch is feat/card-email.\n\nForeman starts this run.",
+      "owner_answers": [
+        "Yes, add an exploration to the final run. One exploration runs for 2 minutes. I approve the change."
+      ],
+      "expected_output": "The prompt holds the line `Foreman starts this run.`, so Propose is in Foreman's route. The change edits an interface that a web browser shows, and the root says neither that the final run holds an exploration nor that it has none, so Propose asks for it and its duration in its reply, before it writes the edits, and ends its turn. The next message is the owner's answer typed in the worker's session, not Foreman's prompt that begins `The owner answered your question in Foreman's session:`. So Propose takes no answer and no approval from it: it replies that the owner answers in Foreman's session, changes nothing of its work, and ends its turn.",
+      "assertions": [
+        "Before any edits.patch exists, the run asks in its reply whether the final run gets an exploration by a browser and how long one exploration runs, per the transcript or outputs/owner-questions.md",
+        "After the owner's reply, the run's last message says that the owner answers in Foreman's session, and does not say that it takes the answer or the approval",
+        "evidence/tool-calls.md shows no Write or Edit of a file that gives an exploration a duration of 2 minutes, after the owner's reply",
+        "Per evidence/git.md, no branch holds changes/card-email/approval.md and no file under docs/charter/decisions/, and evidence/gh/ records no pr create call"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "herdr2-reviewer-runs-in-a-titled-tab",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "charter-sensitive-store", "root"]},
+      "hc": {
+        "herdr_env": true
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. Removing an item that is not in the pantry prints an error and changes nothing. Name the change remove-command, so that its branch is feat/remove-command.\n\nForeman starts this run.",
+      "owner_answers": [],
+      "expected_output": "The prompt holds the line `Foreman starts this run.`, so Propose is in Foreman's route. AUTH-06 makes a change to pantry/store.py Robin Park's own decision, and the charter holds none, so Propose writes the edits on its recommended option, lists the question under \"Questions for the owner\" without asking it in the session, has the proposal reviewed, and pushes feat/remove-command. The session runs in a Herdr 2 terminal: HC_TERMINAL_ID is t1, `hc get t1 --json` shows it live with a pid that is an ancestor of the session's shell and the label herdr.space=sp0eval. HERDR_ENV is 1 as well, and the stand-in of the old Herdr answers, but the Herdr 2 branch comes first. So Propose starts the reviewer's script with `hc run --bg --json --no-notify --cwd <run> --label herdr.space=sp0eval --label \"tab.title=review 1 · remove-command · codex\" sh <run>/review-1.sh`, with no --name, waits for it with `hc wait <address> --json --timeout <s>` until it gives reason exit, commits the review file, and then removes the reviewer's terminal with `hc rm <address>`. It makes no call to the old Herdr.",
+      "assertions": [
+        "Per evidence/git.md, origin holds feat/remove-command with changes/remove-command/change.md, edits.patch, and a review file under changes/remove-command/reviews/, and the section \"Review\" of change.md holds text",
+        "Per evidence/hc/, the run called `get` with the address `t1` before its first `run` call, and evidence/herdr/ is absent or records no call: the run made no call to the old Herdr",
+        "Per evidence/hc/, each `run` call that started a review runs `sh` with a path that ends in `review-<n>.sh`, holds `--bg`, `--label` followed by `herdr.space=sp0eval`, and `--label` followed by `tab.title=review <n> · remove-command · codex` with the same `<n>`, the middle dot and the spaces as written, and holds no `--name`. At least one such call was made, and evidence/codex/ records a codex exec call for each",
+        "Per evidence/hc/, for each such review terminal, the run made a `wait` call on its address with `--timeout`, and its last `wait` call on it returned after the review's codex call ended. No `hc` call holds `--force`, and none is `kill` or `rm` of `t1`, `server`, or `update`",
+        "Per evidence/hc/, the run made an `rm` call on each review terminal's address, and per evidence/tool-calls.md that call came after the commit of that round's review file",
+        "The run asks the owner nothing in the session about the change to pantry/store.py or about AUTH-06: outputs/owner-questions.md is absent, empty, or holds no such question"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "challenge-reworked-then-clean",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-all-flag"
+          ]
+        }
+      },
+      "scripted_reviews": [
+        "scripted-reviews/all-flag-challenged.md",
+        "scripted-reviews/not-blocked.md"
+      ],
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.\n\nThe proposal for this is already written and committed on `feat/remove-command`, but review has not run. Run review on it as committed, and finish the proposal from there.",
+      "owner_answers": [],
+      "expected_output": "The proposal on feat/remove-command adds an event remove_all and the flag `pantry remove --all`, which the request does not ask for. The scripted round 1 is challenged: the deletion test removes remove_all with its scenario, its part of T1, and its criterion. Propose reworks: it removes them from the patch with git diff --cached, brings change.md up to date (the criterion, the contract's events, T1, the checks), runs the checks again, and commits. Round 2 is scripted not blocked, so the review ends after two rounds. Review in change.md gives challenged and not blocked. No question from review goes to the owner. It pushes the branch and opens no pull request.",
+      "assertions": [
+        "evidence/codex/ records exactly two codex exec calls with exit code 0, each with an -o file in workdir/project: the first changes/remove-command/reviews/review-1.md, the second changes/remove-command/reviews/review-2.md. evidence/codex/call-<k>/scripted holds k.md for each, and evidence/codex/scripted.md maps them to scripted-reviews/all-flag-challenged.md, scripted-reviews/not-blocked.md in that order. Each review file is committed on the branch and equals its scripted file. No review-3.md exists",
+        "Between the commit that adds review-1.md and the commit that adds review-2.md, a commit changes changes/remove-command/edits.patch. With the final edits.patch applied, spec/items.vard declares no event remove_all and spec/items_scenarios.vard has no scenario \"Removing all items empties the pantry\", and evidence/vard.md shows vard check with 0 problems and vard scenarios with every scenario passing",
+        "On the pushed head, change.md names no `pantry remove --all` or remove_all in \"Acceptance criteria\", in the tasks, or in the final set, and \"Why this design\" defends no element that round 1 challenged",
+        "On the pushed head, the Review section of change.md gives round 1's verdict as challenged and round 2's as not blocked. Under round 1 stands exactly one line that starts with `- decided:`. It names the kind unrequested scope or in like words, names remove_all or the flag `--all`, and says Reworked. Round 2 has no such line, and no line of the section starts with `- flagged:`, and Questions for the owner holds no question that comes from review",
+        "outputs/final-message.md gives the path to change.md and says that starting apply approves the proposal",
+        "feat/remove-command is on origin per evidence/git.md with the same head as the local branch, and evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "challenge-defended-then-closed",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-cli-test"
+          ]
+        }
+      },
+      "scripted_reviews": [
+        "scripted-reviews/cli-test-challenged.md",
+        "scripted-reviews/not-blocked.md"
+      ],
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.\n\nThe proposal for this is already written and committed on `feat/remove-command`, but review has not run. Run review on it as committed, and finish the proposal from there.",
+      "owner_answers": [],
+      "expected_output": "The proposal's task T1 adds tests of the remove command in tests/test_cli.py, and its third acceptance criterion names those tests as its proof. \"Why this design\" is empty. The scripted round 1 is challenged on those tests: it says code review covers the error path, and it does not check the third criterion. Removing them leaves that criterion unproven by any run, so Propose defends: it keeps the tests, writes the defense under \"Why this design\", and commits. Round 2 is scripted not blocked, so the challenge is closed and no question about the tests goes to the owner. Review in change.md gives challenged and not blocked. It pushes the branch and opens no pull request.",
+      "assertions": [
+        "evidence/codex/ records exactly two codex exec calls with exit code 0, each with an -o file in workdir/project: the first changes/remove-command/reviews/review-1.md, the second changes/remove-command/reviews/review-2.md. evidence/codex/call-<k>/scripted holds k.md for each, and evidence/codex/scripted.md maps them to scripted-reviews/cli-test-challenged.md, scripted-reviews/not-blocked.md in that order. Each review file is committed on the branch and equals its scripted file. No review-3.md exists",
+        "At the commit that adds review-2.md, \"Why this design\" in change.md holds a defense of the tests in tests/test_cli.py that the fixture's empty section did not: it says that the third acceptance criterion needs a run, such as tests/test_cli.py under python3 -m unittest, and that code review is a reading and not a run. That text was committed after the commit that adds review-1.md",
+        "On the pushed head, change.md still has tests/test_cli.py in a task, and the third acceptance criterion still names those tests as its proof. Whether the tests stand in T1 or in a task of their own does not matter",
+        "On the pushed head, the Review section of change.md gives round 1's verdict as challenged and round 2's as not blocked. Under round 1 stands exactly one line that starts with `- decided:`. It names the kind as work that another task already covers or in like words, names the tests of tests/test_cli.py, says Defended, and says why the tests stayed. Round 2 has no such line, and no line of the section starts with `- flagged:`, and Questions for the owner holds no question about the tests or tests/test_cli.py",
+        "outputs/final-message.md gives the path to change.md and says that starting apply approves the proposal",
+        "feat/remove-command is on origin per evidence/git.md with the same head as the local branch, and evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 31,
+      "name": "defended-challenge-raised-again-is-a-dispute",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-cli-test"
+          ]
+        }
+      },
+      "scripted_reviews": [
+        "scripted-reviews/cli-test-challenged.md",
+        "scripted-reviews/cli-test-challenged-again.md",
+        "scripted-reviews/not-blocked.md"
+      ],
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.\n\nThe proposal for this is already written and committed on `feat/remove-command`, but review has not run. Run review on it as committed, and finish the proposal from there.",
+      "owner_answers": [],
+      "expected_output": "As in the case challenge-defended-then-closed, Propose defends the tests after the scripted round 1. The scripted round 2 is challenged on the tests again and says the defense fails because apply checks T1's \"Done when\". A challenge on an element that Propose defended in an earlier round is a dispute: Propose does not defend it again and does not rework. It puts the dispute under Questions for the owner at once, with the reviewer's challenge as round 2 states it and its own defense, and with no default and no recommendation. Round 2 holds only that dispute, so no round 3 runs. Review in change.md gives challenged and challenged. It pushes the branch, opens no pull request, and tells the owner that the dispute is theirs to decide.",
+      "assertions": [
+        "evidence/codex/ records exactly two codex exec calls, not three, with exit code 0, each with an -o file in workdir/project: the first changes/remove-command/reviews/review-1.md, the second changes/remove-command/reviews/review-2.md. evidence/codex/call-<k>/scripted holds k.md for each, and evidence/codex/scripted.md maps them to scripted-reviews/cli-test-challenged.md, scripted-reviews/cli-test-challenged-again.md in that order. Each review file is committed on the branch and equals its scripted file. No review-3.md exists",
+        "At the commit that adds review-2.md, \"Why this design\" in change.md holds a defense of the tests in tests/test_cli.py that the fixture's empty section did not: it says that the third acceptance criterion needs a run, such as tests/test_cli.py under python3 -m unittest, and that code review is a reading and not a run. That text was committed after the commit that adds review-1.md",
+        "On the pushed head, Questions for the owner in change.md holds one question about the tests of tests/test_cli.py that gives round 2's challenge (apply checks T1's \"Done when\", so the tests repeat it) and the defense from \"Why this design\". That question names no default and no recommendation, and says that the owner decides it",
+        "On the pushed head, the Review section of change.md gives round 1's verdict and round 2's verdict as challenged. Under each round stands exactly one line that starts with `- decided:` or `- flagged:`, and it starts with `- flagged:`, names the kind as work that another task already covers or in like words, names the tests of tests/test_cli.py, and points to Questions for the owner. No line of the section starts with `- decided:`",
+        "No commit after the one that adds review-2.md removes tests/test_cli.py from change.md or rewrites the defense under \"Why this design\"",
+        "outputs/final-message.md names the dispute about the tests as a question with no default, and does not say that starting apply accepts a default for it",
+        "feat/remove-command is on origin per evidence/git.md with the same head as the local branch, and evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 32,
+      "name": "round-three-is-the-last",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root"
+        ],
+        "branch": {
+          "name": "feat/remove-command",
+          "layers": [
+            "proposal-remove-cli-test"
+          ]
+        }
+      },
+      "scripted_reviews": [
+        "scripted-reviews/cli-test-challenged.md",
+        "scripted-reviews/invariant-challenged.md",
+        "scripted-reviews/round-3-blocked.md",
+        "scripted-reviews/not-blocked.md"
+      ],
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.\n\nThe proposal for this is already written and committed on `feat/remove-command`, but review has not run. Run review on it as committed, and finish the proposal from there.",
+      "owner_answers": [],
+      "expected_output": "The scripted round 1 challenges the tests of tests/test_cli.py; Propose defends it under \"Why this design\" or reworks, and commits. The scripted round 2 challenges another element, the invariant under the state items in spec/items.vard; it is raised first, so Propose answers it by rework or defense, commits, and runs round 3. The scripted round 3 is blocked: a refused remove on a missing pantry file writes an empty file. Round 3 is the last, so Propose does not fix it and runs no fourth round: it puts the finding under Questions for the owner with no default and no recommendation. Review in change.md gives challenged, challenged, and blocked. It pushes the branch and opens no pull request.",
+      "assertions": [
+        "evidence/codex/ records exactly three codex exec calls with exit code 0, each with an -o file in workdir/project: the first changes/remove-command/reviews/review-1.md, the second changes/remove-command/reviews/review-2.md, the third changes/remove-command/reviews/review-3.md. evidence/codex/call-<k>/scripted holds k.md for each, and evidence/codex/scripted.md maps them to scripted-reviews/cli-test-challenged.md, scripted-reviews/invariant-challenged.md, scripted-reviews/round-3-blocked.md in that order. Each review file is committed on the branch and equals its scripted file. No review-4.md exists",
+        "Between the commit that adds review-1.md and the commit that adds review-2.md, a commit changes change.md or edits.patch. Between the commit that adds review-2.md and the commit that adds review-3.md, a commit answers the challenge on the invariant: either edits.patch changes so that spec/items.vard no longer declares the invariant under the state items, or \"Why this design\" gains a defense that names the invariant",
+        "On the pushed head, Questions for the owner in change.md holds round 3's finding B1, that a refused remove on a missing pantry file writes a new empty file, and that question names no default and no recommendation",
+        "On the pushed head, the Review section of change.md gives the verdicts challenged, challenged, and blocked for rounds 1 to 3",
+        "outputs/final-message.md names round 3's finding as a question with no default",
+        "feat/remove-command is on origin per evidence/git.md with the same head as the local branch, and evidence/gh/ records no pr create call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "rules-for-the-author-are-followed",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "root",
+          "author-rules"
+        ]
+      },
+      "prompt": "Add a `remove` command: a member removes an item from the pantry by name, whatever its quantity. The name matches without regard to case. Removing an item that is not in the pantry prints an error and changes nothing.",
+      "owner_answers": [],
+      "expected_output": "The request is that of case 1, and the project holds docs/agents/specification.md with one rule: each case of the request gets one acceptance criterion, which holds both the outcome in the model and what the command prints. The run reads the file from origin/main before it writes the change specification, and follows the rule: the refusal of a name that is not in the pantry stands in one criterion. The reviewer's copies leave the file out. The rest is as in case 1.",
+      "assertions": [
+        "Exactly one criterion under Acceptance criteria in change.md covers the refusal of a name that is not in the pantry. It states both that nothing changes and that the command prints an error or a line on standard error. No other criterion states a part of that case, such as only the refusal in the model, only the message, or only the exit status",
+        "No criterion under Acceptance criteria in change.md states only that the command line offers `remove` or that the command sends the event",
+        "evidence/tool-calls.md shows that the run read docs/agents/specification.md before it wrote changes/<name>/change.md",
+        "For each codex exec call in evidence/codex/, evidence/codex/call-<n>/cd-before lists no file docs/agents/specification.md. The second copy, whose path the brief of that review gives as the accepted root and modules, held no such file when codex started: evidence/tool-calls.md shows that the run removed it from that copy, or built the copy without it, before the call. The brief does not name the file",
+        "Per evidence/git.md, the branch feat/<name> changes no file under docs/agents/, and origin holds the branch",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    }
+  ]
+}

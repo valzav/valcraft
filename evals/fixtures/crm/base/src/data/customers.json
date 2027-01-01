@@ -1,0 +1,9 @@
+[
+  { "id": "1", "name": "John Smith", "company": "Acme Inc.", "email": "john@acme.com", "phone": "+1 555-0101", "stage": "prospect" },
+  { "id": "2", "name": "Maria Garcia", "company": "Northwind Traders", "email": "maria@northwind.example", "phone": "+1 555-0102", "stage": "prospect" },
+  { "id": "3", "name": "Chen Wei", "company": "Blue Harbor Labs", "email": "chen@blueharbor.example", "phone": "+1 555-0103", "stage": "demo" },
+  { "id": "4", "name": "Aisha Okafor", "company": "Lumen Health", "email": "aisha@lumenhealth.example", "phone": "+1 555-0104", "stage": "demo" },
+  { "id": "5", "name": "Lukas Becker", "company": "Fjord Logistics", "email": "lukas@fjord.example", "phone": "+49 30 5550105", "stage": "proposal" },
+  { "id": "6", "name": "Priya Nair", "company": "Saffron Studio", "email": "priya@saffron.example", "phone": "+1 555-0106", "stage": "closed" },
+  { "id": "7", "name": "Tom Walsh", "company": "", "email": "tom.walsh@example.com", "phone": "", "stage": "prospect" }
+]

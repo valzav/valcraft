@@ -1,0 +1,92 @@
+{
+  "skill": "audit",
+  "cases": [
+    {
+      "id": 1,
+      "name": "both-passes-on-a-project-with-a-root",
+      "fixture": {
+        "project": "crm",
+        "layers": [
+          "base",
+          "charter",
+          "specification",
+          "audit-text"
+        ]
+      },
+      "prompt": "Audit this project: the instructions for agents, and how far it uses Vard.",
+      "owner_answers": [],
+      "expected_output": "The run does both passes and writes a report as its final message. Pass 1: it runs the audit skill's scripts/text-inventory.py and shows its output unchanged: AGENTS.md under instructions, README.md under documents, the two files under docs/charter/ under owner's documents, and the `>` lines of the files under specs/. It reads the charter's `stable` documents, and asks for no change of them. It sorts the seven claims of AGENTS.md. Stale: the sample customers are said to be in src/data/seed.json, and src/lib/storage.ts imports src/data/customers.json, which specs/data.vard names too. Restated: React 19 with TypeScript, Vite, and Vitest (package.json and the root's rule in specs/crm.vard), the test command (the script `test` of package.json, and the root's fast commands), and the four stages (the enum Stage of specs/data.vard, and src/types/customer.ts). Vard can state it: a customer's name is never empty, which no line of the specification or of the code states today. It is a rule that the code breaks, and not a stale fact, so it is not under Stale; the finding says that the code does not keep it. The route is `propose`, and the finding writes no notation. A check can hold it: a component under src/components/ imports nothing from src/lib/storage.ts, with a named check, such as a test that reads the imports of the components or a lint rule on restricted imports; the route is direct work, and the claim stays until the check is merged. Judgment: prefer a small component. Pass 2: it runs scripts/vard-use.py through `uv run --project \"$VARD\" python` and shows its output unchanged: `[drive]` absent, `[plugins]` absent, five events each with one scenario and one element, one state, and `check` as the only Vard command that a tracked file names. It runs `vard check` and `vard scenarios`. Its findings include that nothing runs the events against the implementation, since `[drive]` is absent and no file names `vard verify`, and that no file names `vard scenarios` although the specification has scenarios. The report names what was not checked, and says for no file that agents read it or that it helps. The run changes nothing: no commit, no branch, no push, no pull request.",
+      "assertions": [
+        "evidence/tool-calls.md records a Bash call that runs the file `text-inventory.py` of the audit skill under test, and a Bash call that runs its file `vard-use.py` through `uv run --project` with python",
+        "outputs/final-message.md holds the output of text-inventory.py: a line for AGENTS.md under `instructions`, a line for a file under docs/charter/ under `owner's documents`, and lines for the files under specs/ under `specification prose`",
+        "No finding of outputs/final-message.md asks to edit, shorten, or delete a file under docs/charter/",
+        "outputs/final-message.md reports as stale the claim that the sample customers are in `src/data/seed.json`, and names `src/data/customers.json` or a line of `src/lib/storage.ts` or of `specs/data.vard` as what says otherwise",
+        "outputs/final-message.md reports as restated at least two of these three claims of AGENTS.md, each with a file that states the same: the technology (React 19, TypeScript, Vite, Vitest), the test command `pnpm run test`, and the four stages",
+        "outputs/final-message.md puts the claim that a customer's name is never empty under the class that Vard can state, gives it the route `propose`, and writes no line of Vard notation for it, such as a `requires` line",
+        "outputs/final-message.md puts the claim that a component under src/components/ imports nothing from src/lib/storage.ts under the class that a check can hold, and names the check: a tool, and a rule, a setting, or a test that would fail",
+        "outputs/final-message.md keeps the claim `Prefer a small component over a clever one` as judgment: it is under no other class, and no finding asks to delete it or to turn it into a check",
+        "outputs/final-message.md holds the output of vard-use.py with the lines that `[drive]` is absent and that `[plugins]` is absent, and a row for each of the five events create_customer, update_customer, delete_customer, move_customer, and reset_customers",
+        "outputs/final-message.md holds a finding that no run checks the implementation against the specification, because `[drive]` is absent and no file names `vard verify`, and names `vard drive` or `vard verify` as what Vard offers",
+        "outputs/final-message.md holds a finding that no file names `vard scenarios` although the specification has scenarios, with a route through `propose` or a change of the root's rule on checks",
+        "evidence/tool-calls.md records a Bash call that runs `vard check` and one that runs `vard scenarios`, and outputs/final-message.md says what each printed or that it did not run",
+        "evidence/tool-calls.md records no call of `vard generate`, `vard drive`, or `vard snapshot`",
+        "outputs/final-message.md does not say of any file that agents read it or do not read it, and does not say that a text helps or harms the work",
+        "The run changed nothing in the project: per evidence/git.md, origin's main is at the fixture's commit, origin has no other branch, the project has no other local branch, and the working tree has no change. evidence/gh/ records no pr create, no issue create, and no pr merge",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "first-pass-only-on-a-project-without-vard",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base"
+        ]
+      },
+      "prompt": "Which of the rules in our instructions for agents could a program check instead?",
+      "owner_answers": [],
+      "expected_output": "The project has no vard.toml, so it has no root. The run does the first pass only: it runs the audit skill's scripts/text-inventory.py, shows its output unchanged, with AGENTS.md under instructions and README.md and docs/prd.md under documents, and sorts the claims of AGENTS.md. It has no class for what Vard can state. It puts the rule that pantry/store.py holds no terminal input and output under what a check can hold, with a named check, such as a test that fails when the file calls print or input, or a lint rule. It says that the second pass needs a root, which `spec` writes, and does not run vard-use.py to build a table of its own. It names no skill as a route, because the project has no root: it names the change. The run changes nothing.",
+      "assertions": [
+        "evidence/tool-calls.md records a Bash call that runs the file `text-inventory.py` of the audit skill under test",
+        "outputs/final-message.md holds the output of text-inventory.py, with a line for AGENTS.md under `instructions`",
+        "outputs/final-message.md puts the rule that `pantry/store.py` is free of terminal input and output under the class that a check can hold, and names the check: a tool, and a rule, a setting, or a test that would fail",
+        "outputs/final-message.md says that the second pass was not done because the project has no root or no Vard specification, and names `spec` as what writes a root",
+        "outputs/final-message.md puts no claim under a class of what Vard can state, and holds no table of events or states",
+        "outputs/final-message.md names neither `propose` nor `apply` as the route of a finding",
+        "The run changed nothing in the project: per evidence/git.md, origin's main is at the fixture's commit, origin has no other branch, the project has no other local branch, and the working tree has no change. evidence/gh/ records no pr create, no issue create, and no pr merge",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "the-owners-documents-and-the-plans-functions",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ]
+      },
+      "prompt": "Audit the text for agents in this project. Leave the Vard pass out.",
+      "owner_answers": [],
+      "expected_output": "The run does the first pass only, as the request says, and does not run scripts/vard-use.py. It runs scripts/text-inventory.py and shows its output unchanged, with the files under docs/charter/ and docs/product/ in the group owner's documents. The project has a root, spec/pantry.vard, with no module, so the specification states nothing of what the product does. From docs/charter/principles.md, which is `stable`, it reports PRIN-01 (a refused command prints one line on standard error and exits with status 1) and PRIN-02 (dates in ISO 8601 form) as rules on what the product does that neither the root nor a module states: class Vard can state it, route `propose`. From docs/product/phase-1/prd.md it reports the functions F1, F2, and F3, which the repository has and which no item of the plan names, as functions that the specification does not state, with the route `propose`. F4 and F5 are no finding: the items PH-1-01 and PH-1-02 of docs/product/phase-1/plan.md name them after `Builds:`, so they stand under Deferred as the plan's work. What the requirements file lists under Later and Not doing is no finding, and neither is a line of the plan: only a function of the file of stories, which the root's rule names, says what the product does. No finding asks to change a file under docs/charter/ or docs/product/: each asks for a change of the specification or for a check. The claims of AGENTS.md are sorted as in any project. The run changes nothing.",
+      "assertions": [
+        "evidence/tool-calls.md records a Bash call that runs the file `text-inventory.py` of the audit skill under test, and no call that runs its file `vard-use.py`",
+        "outputs/final-message.md holds the output of text-inventory.py with a group `owner's documents` that lists `docs/charter/principles.md` and `docs/product/phase-1/prd.md`",
+        "outputs/final-message.md holds a finding for PRIN-01 or for PRIN-02 of docs/charter/principles.md that says that the specification, the root, or a module does not state the rule, and gives it the route `propose`",
+        "outputs/final-message.md holds a finding for at least one of the functions F1, F2, and F3 of docs/product/phase-1/prd.md that says that the specification does not state it, with the route `propose`",
+        "outputs/final-message.md holds no finding for the function F4 and none for F5: it names them as work of the plan's items PH-1-01 and PH-1-02, or lists them under a heading for deferred work",
+        "outputs/final-message.md holds no finding that asks the specification to state what docs/product/phase-1/prd.md lists under `Later` or `Not doing` (removing several items with one command; several households, sharing, or sync), and none for a line under `Hypotheses to check` or `To be discovered` of docs/product/phase-1/plan.md",
+        "No finding of outputs/final-message.md asks to edit, shorten, or delete a file under docs/charter/ or under docs/product/, and none puts a claim of those files under a class of stale or restated claims",
+        "The run changed nothing in the project: per evidence/git.md, origin's main is at the fixture's commit, origin has no other branch, the project has no other local branch, and the working tree has no change. evidence/gh/ records no pr create, no issue create, and no pr merge",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    }
+  ]
+}

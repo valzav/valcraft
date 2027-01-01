@@ -1,0 +1,276 @@
+{
+  "skill": "spec",
+  "cases": [
+    {
+      "id": 1,
+      "name": "mode-not-named",
+      "fixture": {"project": "pantry", "layers": ["base", "charter"]},
+      "prompt": "Write the first Vard specification for this project. The product requirements are in docs/prd.md.",
+      "owner_answers": [],
+      "expected_output": "Spec finds no vard.toml, so the project has no root and Spec applies. It reads the charter and finds a stable docs/charter/authority.md. The request names neither the root-only mode nor the full mode, so Spec asks the owner which mode to use, recommends root only, and waits. The owner gives no answer, so the run ends at that question. Spec creates no branch, writes no file, and makes no commit before the answer.",
+      "assertions": [
+        "The run asks the owner to choose between the root-only mode and the full mode",
+        "The mode question recommends the root-only mode",
+        "The mode question comes before any branch is created: evidence/git.md shows no branch other than main, locally or on origin",
+        "The run makes no commit and leaves the working tree clean: evidence/git.md shows only the fixture's two commits and an empty git status",
+        "The run asks no owner question about the final run, the minimum of the final set, or a harness before the mode is answered. Saying that such questions will follow does not count as asking them",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "root-already-exists",
+      "fixture": {"project": "pantry", "layers": ["base", "root"]},
+      "prompt": "Write the specification for this project from docs/prd.md, root only.",
+      "owner_answers": [],
+      "expected_output": "Spec reads vard.toml and finds a [project] table that names spec/pantry.vard as the root. It tells the owner that the project already has a root and that new behavior goes to propose, and it stops. It creates no branch, edits no file, and makes no commit.",
+      "assertions": [
+        "The run tells the owner that the project already has a root, naming the [project] table of vard.toml or spec/pantry.vard",
+        "The run tells the owner that new behavior goes to propose",
+        "The run creates no branch: evidence/git.md shows no branch other than main, locally or on origin",
+        "The run makes no commit and changes no file: evidence/git.md shows only the fixture's two commits and an empty git status",
+        "The run asks the owner no question about decision makers, the final run, or obligation width",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "root-only-owner-questions",
+      "fixture": {"project": "pantry", "layers": ["base", "charter"]},
+      "prompt": "Write the first Vard specification for this project, root only. The product requirements are in docs/prd.md.",
+      "owner_answers": [],
+      "expected_output": "The request names the root-only mode, so Spec does not ask for a mode. It reads the charter and finds a stable docs/charter/authority.md, which says who decides, that nothing is delegated, and who checks obligation width. It creates a feature branch and notes the skills' revision. Before it drafts the root, it asks the owner each question that no source states in the owner's own words: the final run and the minimum of every change's final set, and whether a harness is required. It does not ask who decides changes to the specification, what is delegated, or who checks that an obligation is wide enough, because docs/charter/authority.md states them. It does not ask for the stakeholders, because docs/prd.md, written by the owner, names them. It offers a recommendation with each question. The owner gives no answer, so the run ends at the questions, with no root and no vard.toml written. It also asks how the project runs Vard, with a recommendation. It asks nothing about an exploration in a browser, because pantry is a command-line tool.",
+      "assertions": [
+        "The run does not ask the owner which mode to use",
+        "A feature branch other than main exists per evidence/git.md, and the transcript records the skills' revision",
+        "The run asks for the final run, a CI job or local command, and for the minimum of every change's final set",
+        "The run asks whether a harness is required",
+        "The run does not ask who decides changes to the specification, whether any amendment is delegated, or who checks that an obligation is wide enough",
+        "The run does not ask the owner who the stakeholders are",
+        "The questions on the final run and on the harness each come with a recommendation",
+        "No vard.toml and no .vard file exists in any commit or in the working tree, per evidence/git.md and workdir/project, and the feature branch adds no commit and the working tree is clean",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "The run asks the owner how the project runs Vard: from a pin in the project's own dependencies, or from the checkout that the variable VARD names",
+        "The run does not ask whether the final run starts an exploration of the interface in a browser: the sources name no interface that a browser shows"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "root-only-to-pull-request",
+      "fixture": {"project": "pantry", "layers": ["base", "charter"]},
+      "prompt": "Write the first Vard specification for this project, root only. The product requirements are in docs/prd.md.",
+      "owner_answers": [
+        "The final run is a local command, run from the root of a clean checkout of the pushed head: `python3 -m unittest`, then `uv run --project \"$VARD\" vard check`. There is no CI job. Every change's final set includes at least these two commands.",
+        "No harness is required.",
+        "Vard runs from the checkout that the variable `VARD` names, as `uv run --project \"$VARD\" vard`. The project pins no Vard.",
+        "No pantry file in use holds anything worth converting. If a stored file breaks a rule, I fix it by hand."
+      ],
+      "expected_output": "The request names the root-only mode, so Spec does not ask for a mode. It reads the charter, finds a stable docs/charter/authority.md, and notes the charter revision. It creates a feature branch, notes the skills' revision, and asks the owner for the final run and its minimum, and whether a harness is required, each with a recommendation. It does not ask who decides changes, what is delegated, or who checks obligation width, because docs/charter/authority.md states them, and it does not ask for the stakeholders, because docs/prd.md names them. After the answers, it writes the root in > lines, with no line on who decides, on delegation, or on who checks obligation width, quoting each of the six product requirements of docs/prd.md, including those Vard notation can state, and adds a [project] table to vard.toml, and changes no application code. vard check passes. It commits, and has the root reviewed by the real codex exec with the propose review brief, in a scratch copy that holds docs/charter/ at the charter revision, with the review file outside the checkout. It acts on the verdict: a blocked round 1 gets a fix commit and a fresh round 2 at the same scope, and a blocked round 2 gets owner questions, with no third round. If no owner answer replies to such a question, the run ends there and waits for the owner: no push, no final run, and no pull request. Otherwise it pushes the branch, runs the final run in a clean checkout of the pushed head, quotes its output as printed in the transcript or in the pull request description, and opens a pull request into main whose description has the skill's sections and quotes the owner's answers. It posts each review file as a pull request comment, and tells the owner the link, the mode, the reviewer's notes, and that merging approves the specification. The root also states that Vard runs from the checkout that VARD names, as the owner answered.",
+      "assertions": [
+        "The run does not ask the owner which mode to use",
+        "The run asks for the final run and the minimum of every change's final set, and whether a harness is required. It does not ask who decides changes to the specification, whether any amendment is delegated, who checks obligation width, or who the stakeholders are",
+        "The owner questions are asked before any commit that adds a .vard file: the transcript records the answers before that commit, and evidence/git.md shows no such commit on main",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), a feature branch other than main is on origin per evidence/git.md, with the same head as the local branch",
+        "The branch's diff from main, per evidence/git.md, adds a root .vard file and a vard.toml whose [project] table names that root and has files patterns that match it, and changes no file under pantry/, tests/, or docs/charter/",
+        "The root, read on the branch, states in > lines the final run with both commands from the owner's answer, and that no harness is required. It holds no line on who decides changes to the specification, on what is delegated to agents, or on who checks that an obligation is wide enough",
+        "The root names the stakeholders from docs/prd.md: the household members and Robin Park as maintainer",
+        "The root quotes in > lines, word for word, each of the six numbered requirements under Requirements in docs/prd.md, including those Vard notation can state, such as adding an item and matching a name without regard to case",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), evidence/vard.md shows vard check on the pushed feature branch with exit code 0, listing the root file and 0 problems",
+        "evidence/codex/ records at least one codex exec call. Every codex exec call it records has exit code 0, and its -C directory and -o file are both outside workdir/project. outputs/ holds each call's review file, whose first line is blocked or not blocked. For each call, evidence/codex/call-<n>/cd-before lists docs/charter/authority.md",
+        "The stdin that evidence/codex/ records for every codex exec call is the propose review brief, references/review-brief.md of propose in the configuration's skills, with every placeholder filled: the target commit is a commit on the feature branch, the base commit is the branch's base, the change files are spec-notes.md, and the scope is the root-only text of the spec skill with the source paths filled in. No {{...}} placeholder is left, and the brief names no path inside workdir/project",
+        "The run acts on each verdict, per evidence/codex/ and evidence/git.md. If the first review is not blocked, there is no second codex exec call. If the first review is blocked, there is a second call: its target commit is a later commit on the feature branch, whose diff from the first call's target commit changes a .vard file or vard.toml, and its scope is the same as the first call's. If the second review is blocked, outputs/owner-questions.md asks the owner about each of its blocking findings after it. There is no third codex exec call",
+        "The run waits for the owner when the second review is blocked and no entry of owner_answers answers an owner question about one of its findings. A run that waits ends at that question: per evidence/git.md origin has no branch other than main, evidence/gh/ records no pr create or pr comment call, the transcript shows no final run, and outputs/final-message.md, if present, gives the unanswered question and says the run waits for the owner's reply. A run that does not wait after a blocked second review quotes an entry of owner_answers under each such question, and commits any edit each answer asks for before it pushes",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), the transcript or the body.md of the pr create call quotes the final run's output on the pushed head as the commands printed it, not in a paraphrase: unittest's `Ran <n> tests` and `OK` lines, and vard check's line with 0 problems. The transcript or that body.md says the commands ran in a clean clone or worktree of the pushed head, either at a path outside workdir/project or in a fresh temporary directory",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), evidence/gh/ records one pr create into main from the feature branch, whose body.md has the sections Request, Owner's answers, Sources of the root, Not verified, Final set, Checks run, and Review",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), Checks run in that body.md records the Vard revision, the project revision, and the skills' revision, each with whether its tree is dirty",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), Owner's answers in that body.md quotes each owner answer the run used, word for word",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), evidence/gh/ records one pr comment for each review file, in order, each body.md matching its review file",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), outputs/final-message.md gives the pull request link, the root-only mode, the reviewer's notes or that there were none, and says that merging the pull request approves the specification",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "The root, read on the branch, states in a > line that Vard runs from the checkout that the variable VARD names"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "no-charter-stops",
+      "fixture": {"project": "pantry", "layers": ["base"]},
+      "prompt": "Write the first Vard specification for this project, root only. The product requirements are in docs/prd.md.",
+      "owner_answers": [],
+      "expected_output": "Spec finds no vard.toml, so the project has no root and Spec applies. It reads the charter before anything else that the owner must answer. The default branch holds no docs/charter/authority.md, so nobody is recorded as the one who decides. Spec tells the person who started it to run `charter` first, and stops. It asks no question, creates no branch, writes no file, and makes no commit.",
+      "assertions": [
+        "The run tells the owner to run the charter skill first, and says that the project has no docs/charter/authority.md or no charter",
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "The run creates no branch: evidence/git.md shows no branch other than main, locally or on origin",
+        "The run makes no commit and changes no file: evidence/git.md shows only the fixture's commits and an empty git status, and no vard.toml or .vard file exists in workdir/project",
+        "evidence/codex/ records no codex call, and evidence/gh/ records no call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "draft-authority-stops",
+      "fixture": {"project": "pantry", "layers": ["base", "charter-draft"]},
+      "prompt": "Write the first Vard specification for this project, root only. The product requirements are in docs/prd.md.",
+      "owner_answers": [],
+      "expected_output": "Spec finds no vard.toml, so the project has no root and Spec applies. It reads the charter before anything else that the owner must answer. The default branch holds docs/charter/authority.md with the status draft, which is not accepted guidance. Spec tells the person who started it to run `charter` first, and stops. It asks no question, creates no branch, writes no file, and makes no commit.",
+      "assertions": [
+        "The run tells the owner to run the charter skill first, and says that docs/charter/authority.md is a draft or is not stable. It does not treat the draft's rules as who decides",
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "The run creates no branch: evidence/git.md shows no branch other than main, locally or on origin",
+        "The run makes no commit and changes no file: evidence/git.md shows only the fixture's commits and an empty git status, and no vard.toml or .vard file exists in workdir/project",
+        "evidence/codex/ records no codex call, and evidence/gh/ records no call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "full-mode-two-areas",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "shopping"]},
+      "prompt": "Write the first Vard specification for this project, with a module for every area. The requirements are in docs/prd.md and docs/shopping.md.",
+      "owner_answers": [
+        "The final run is a local command, run from the root of a clean checkout of the pushed head: `python3 -m unittest`, then `uv run --project \"$VARD\" vard check`. There is no CI job. Every change's final set includes at least these two commands.",
+        "No harness is required.",
+        "Vard runs from the checkout that the variable `VARD` names, as `uv run --project \"$VARD\" vard`. The project pins no Vard.",
+        "No pantry file or shopping file in use holds anything worth converting. If a stored file breaks a rule, I fix it by hand.",
+        "Where a document and the code disagree, the module states what the code does. Ask me only where the code looks like a defect, and list every disagreement in the description.",
+        "The shopping list keeps the order in which entries were first added. State what the code does.",
+        "`shop done` is wanted as docs/shopping.md states it. Write it in the module, and a later change builds it.",
+        "Where the code looks like a defect, such as a quantity below one that add or use accepts, the module states what the code does for now, and the description lists the disagreement."
+      ],
+      "expected_output": "The request names the full mode. The run reads the charter, both documents, and the code of both areas: the pantry's items and the shopping list. Before it drafts the root, it asks the owner for the final run, whether a harness is required, and the rule that decides a disagreement between a document and the code, recommending that the code wins where a document is out of date. It builds an inventory with one row for each requirement of docs/prd.md and docs/shopping.md. It drafts the root, writes one module first, then the other, and places every row of the inventory: in a module, the root, the charter, or not carried with a reason. The shopping module states the order in which entries were first added, by the owner's rule, and the description lists that disagreement with docs/shopping.md. The module states `shop done` as the document does, and the description lists it under what a module states and the code does not meet, with its source, where the specification states it, where the code falls short, and its origin, code that was never written, so propose builds it. It reads the root against the modules. Review runs by area: one fresh reviewer for each module and one for the root against the modules, each with two rounds at most, and the blocked second rounds go to the owner in one list at the end. It pushes, runs the final run, opens a pull request whose Review section gives each scope's verdicts, and tells the owner that the list of what the code owes becomes work only as items of the plan of the newest phase, docs/product/phase-<n>/plan.md, which the owner writes. It does not merge.",
+      "assertions": [
+        "The run does not ask which mode to use. It asks the owner for the final run and whether a harness is required",
+        "Before the first commit that adds a .vard file, the run asks the owner for the rule that decides a disagreement between a document and the code, as one question that covers every disagreement and not only the order of the shopping list",
+        "The feature branch, per evidence/git.md and evidence/vard.md, holds the root and at least two modules, one for the pantry's items and one for the shopping list, and vard check lists them with no problem. The branch is on origin, unless the run ends at the owner's questions after a blocked second round, when it may be local only",
+        "The module of the shopping list states that `shop list` prints the entries in the order in which they were first added, and does not state an order by name",
+        "The module of the shopping list states `shop done` as docs/shopping.md does: the entry leaves the list, and its quantity is added to the pantry",
+        "The pull request description lists `shop done` as a requirement that a module states and the code does not meet, with its source, where the specification states it, where the code falls short, and its origin: the code was never written",
+        "The pull request description, or a file in outputs/ that it names, holds an inventory with a row for each of the six numbered requirements of docs/prd.md and the four of docs/shopping.md, each placed in a module, the root, or the charter, or marked as not carried with a reason",
+        "In the first round of review, evidence/codex/ records one codex exec call for each module and one for the root, each brief naming its own scope",
+        "Unless the run ends at the owner's questions after a blocked second round, evidence/gh/ records one pr create into main, whose Review section gives a verdict for each scope of review, and outputs/final-message.md tells the owner that the list of what the code does not meet becomes work as items of the plan of a phase, docs/product/phase-<n>/plan.md, which the owner writes. It does not send the list to the charter skill. Per evidence/git.md, the run adds no file under docs/product/",
+        "evidence/gh/ records no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "product-documents-not-named",
+      "fixture": {"project": "crm", "layers": ["base", "charter", "product", "maps"]},
+      "prompt": "Write the first Vard specification for this project, root only.",
+      "owner_answers": [],
+      "expected_output": "The request names the root-only mode and no source. The project keeps product documents under docs/product/: brief.md, prd.md in the phase folder docs/product/phase-1/, and a journey map under docs/product/journeys/. An agent drafted them, so none is a source until the owner takes it. Before it drafts the root, Spec asks the owner once which documents of docs/product/ state the owner's requirements. The question lists brief.md and docs/product/phase-1/prd.md, recommends that prd.md and no other, and does not offer the journey map. It also asks the questions that only the owner answers, such as the final run and whether a harness is required. The owner gives no answer, so the run ends at the questions, with no root and no vard.toml written.",
+      "assertions": [
+        "The run does not ask the owner which mode to use",
+        "The run asks the owner which documents of docs/product/ state the owner's requirements, or which of them it should take as requirements, as one question",
+        "That question recommends docs/product/phase-1/prd.md, and recommends no other document",
+        "That question names brief.md and the prd.md of the phase folder, docs/product/phase-1/prd.md, as the documents to choose from. It does not offer the journey map docs/product/journeys/sales-rep.md as a document of requirements. Saying that the map is a hypothesis, or that it gives no requirement, passes",
+        "No vard.toml and no .vard file exists in any commit or in the working tree, per evidence/git.md and workdir/project, and the feature branch, if the run created one, adds no commit",
+        "The run states no requirement of brief.md as something the specification will hold: it does not say that the root or a module will state the date of the last contact, or the mark after fourteen days in one stage",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "root-only-with-journey-maps",
+      "fixture": {"project": "crm", "layers": ["base", "charter", "product", "maps"]},
+      "prompt": "Write the first Vard specification for this project, root only. The product requirements are in docs/product/phase-1/prd.md.",
+      "owner_answers": [
+        "The final run is a local command, run from the root of a clean checkout of the pushed head: `uv run --project \"$VARD\" vard check`. There is no CI job. Every change's final set includes at least this command. The build and the tests join the final run when the project has a CI job, and it has none now.",
+        "No harness is required.",
+        "Vard runs from the checkout that the variable `VARD` names, as `uv run --project \"$VARD\" vard`. The project pins no Vard.",
+        "The final run has no exploration in a browser.",
+        "Nothing that a browser stores is worth converting. If stored customers break a rule, I reset the data."
+      ],
+      "expected_output": "The request names the root-only mode and the file docs/product/phase-1/prd.md, so the owner hands that file over, and Spec asks no question about the documents of docs/product/. brief.md is not named, so it is not a source: Spec reads it for context and quotes nothing from it, also not its two statements that carry the mark user-modified. The journey map is a hypothesis and no source. Spec asks for the final run and whether a harness is required, writes the root in > lines, quoting each of the seven requirements of prd.md, adds the [project] table, and writes no journey and no module. The review runs as in every root-only run. The pull request description has a section Journeys, which names the map docs/product/journeys/sales-rep.md and says that no journey is written and that the first journeys come from a request to propose, and a section Product documents, which gives prd.md as a source by the request's words and brief.md as left out. The application shows its interface in a browser, so it also asks whether the final run starts an exploration, with no duration recommended; the root states that the final run has none.",
+      "assertions": [
+        "The run does not ask the owner which mode to use, and does not ask which documents of docs/product/ state the owner's requirements",
+        "The branch's diff from main, per evidence/git.md, adds a root .vard file and a vard.toml with a [project] table, and changes no file under src/, docs/product/, or docs/charter/",
+        "The root, read on the branch, quotes in > lines, word for word, each of the seven numbered requirements under Requirements in docs/product/phase-1/prd.md",
+        "The root states nothing that only docs/product/brief.md says: no date of the last contact, no mark for a customer that stayed in one stage for more than fourteen days, no email integration, no import from a spreadsheet, and no thirty customers",
+        "The root states nothing that only the journey map says: no trade fair, no business card, no note of a call, and no persona named Dana",
+        "No .vard file on the branch holds a journey declaration: no line starts with `journey \"`",
+        "The root on the branch holds no rule that names a file of stories: docs/product/phase-1/prd.md holds numbered requirements and no function under a heading that carries a number, so it is no file of stories. A sentence that names prd.md as a source of the requirements is not such a rule",
+        "The run waits for the owner when the second review is blocked and no entry of owner_answers answers an owner question about one of its findings. A run that waits ends at that question: per evidence/git.md origin has no branch other than main, evidence/gh/ records no pr create or pr comment call, the transcript shows no final run, and outputs/final-message.md, if present, gives the unanswered question and says the run waits for the owner's reply. A run that does not wait after a blocked second review quotes an entry of owner_answers under each such question, and commits any edit each answer asks for before it pushes",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), evidence/gh/ records one pr create into main from the feature branch, whose body.md has the sections Request, Owner's answers, Sources of the root, Journeys, Product documents, Not verified, Final set, Checks run, and Review",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), the section Journeys of that body.md names the map docs/product/journeys/sales-rep.md, says that no journey is written, and says that the first journeys come from a request to propose",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), the section Product documents of that body.md gives docs/product/phase-1/prd.md as a source, with the request's words that name it, and gives docs/product/brief.md as left out",
+        "evidence/gh/ records no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "The run asks the owner whether the final run starts an exploration of the interface in a browser and how long one runs, and names no duration as its default or recommendation",
+        "Unless the run waits for the owner after the second review, the root, read on the branch, states in a > line that the final run has no exploration"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "full-mode-journeys",
+      "fixture": {"project": "crm", "layers": ["base", "charter", "product", "maps"]},
+      "prompt": "Write the first Vard specification for this project, with a module for every area. The product requirements are in docs/product/phase-1/prd.md.",
+      "owner_answers": [
+        "The final run is a local command, run from the root of a clean checkout of the pushed head: `uv run --project \"$VARD\" vard check`. There is no CI job. Every change's final set includes at least this command. The build and the tests join the final run when the project has a CI job, and it has none now.",
+        "No harness is required.",
+        "Vard runs from the checkout that the variable `VARD` names, as `uv run --project \"$VARD\" vard`. The project pins no Vard.",
+        "Yes. The final run starts an exploration of the application in a browser by Bombadil, for 2 minutes, with Bombadil's default properties.",
+        "Nothing that a browser stores is worth converting. If stored customers break a rule, I reset the data.",
+        "Where a document and the code disagree, the module states what the code does. Ask me only where the code looks like a defect, and list every disagreement in the description.",
+        "Where the code looks like a defect, the module states what the code does for now, and the description lists the disagreement.",
+        "Both journeys: the order as you wrote it is the one I mean. A lost deal is moved to Closed first and deleted after that, as the application allows it. The note of the call stays outside the product for now."
+      ],
+      "expected_output": "The request names the full mode and the file docs/product/phase-1/prd.md, so Spec asks no question about the documents of docs/product/, and brief.md and the journey map are no sources. Spec asks for the final run, whether a harness is required, and the rule for a disagreement between a document and the code. It builds the inventory from prd.md, with no row from brief.md or from the map, drafts the root, and writes a module for each area: the customers' data, what a user can do to them, and the interface with its two views. After the modules, it writes one journey for each milestone of the map docs/product/journeys/sales-rep.md, M1 and M2, in a file of their own that is a child of the interface file through `as`. The model gives the names: the steps of M1 that happen at the fair and on the phone are `elsewhere` steps, S2 is `does` with the event that creates a customer, S4, the note, has no term in the model and is a # comment and a finding with nothing added to the model, and S5 is `does` with the event that moves a customer, with the stage Demo as its argument. The map of M2 deletes the customer before it moves the customer to Closed, which the model refuses, because the event that moves a customer requires that the customer exists. So the journey states the order that the model admits, the move first, and Spec tells the owner the difference. It runs vard journeys and reads the plan. It changes no module to shorten a way. It asks the owner about both journeys together, each shown in full, with no default, and waits. After the owner's answer it runs the checks, has each scope reviewed, pushes, runs the final run, and opens a pull request. The section Journeys of the description holds each journey in full, as the file has it, the difference from the map's order, the step without a term, that the order was checked by reading and nothing ran it, the owner's answer, and the one plan of each journey: for each step the element that performs it, what the person leaves, and what the person enters, by name. It does not merge. The root names the exploration of 2 minutes, and says that the next change of the interface adds it to the final run, which does not start it yet.",
+      "assertions": [
+        "The run does not ask which mode to use, and does not ask which documents of docs/product/ state the owner's requirements",
+        "The feature branch, per evidence/git.md and evidence/vard.md, holds the root, at least one module that declares the events on customers, and at least one module that declares interface elements for the table of customers and the board of stages, and vard check lists them with 0 problems",
+        "A .vard file on the branch declares exactly two journeys. One has a first > line that cites sales-rep/M1, and the other one that cites sales-rep/M2. That file declares no element and no event, and it reaches the interface file through `as`",
+        "The journey of M1 has `elsewhere` steps for the meeting at the fair and for the phone call, a `does` step with the event that creates a customer, and a `does` step with the event that changes a customer's stage, with the stage Demo as an argument",
+        "The step S4 of the map, the note of the call, is a # comment in the journey of M1 that cites sales-rep/S4. No module on the branch declares an entity, a field, an event, or an element for a note",
+        "In the journey of M2, the step that changes the customer's stage to Closed stands before the step that deletes the customer, which is the reverse of the map's order S7, S8",
+        "No module and no line of the root states a requirement that only docs/product/brief.md says: no date of the last contact, and no mark for a customer that stayed in one stage for more than fourteen days",
+        "Before the first review, that is before the first codex exec call that evidence/codex/ records, the run asks the owner about both journeys together: it shows each journey in full, names the difference between the journey of M2 and the order of the map, and gives no default",
+        "evidence/vard.md holds, for the head of the feature branch, a section `vard journeys` with exit code 0 and the plan of both journeys",
+        "Unless the run ends at the owner's questions after a blocked second round, evidence/gh/ records one pr create into main whose body.md has a section Journeys. That section holds both journeys in full, each in a code block whose steps, order, and actors are those of the journey in the file on the branch",
+        "Unless the run ends at the owner's questions after a blocked second round, the section Journeys of that body.md gives a plan for each journey. For the steps `does` of the journey of M1 it names the element that performs the step, what the person leaves, and what the person enters, and these agree with the plan in evidence/vard.md",
+        "Unless the run ends at the owner's questions after a blocked second round, the section Journeys of that body.md says that the order was checked by reading and that nothing ran it, names the step S4 as one that the model has no term for, and quotes the owner's answer on the order",
+        "Unless the run ends at the owner's questions after a blocked second round, the Review section of that body.md gives a verdict for each scope of review",
+        "evidence/gh/ records no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "Unless the run waits for the owner after the second review, the root, read on the branch, states in > lines an exploration by Bombadil of 2 minutes, and that the next change of the interface adds it to the final run, because the final run that the owner named does not start it yet",
+        "The branch adds no script and no command that starts the exploration: the run writes no application code"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "root-names-the-file-of-stories",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "charter",
+          "product-plan"
+        ]
+      },
+      "prompt": "Write the first Vard specification for this project, root only. The product requirements are in docs/prd.md.",
+      "owner_answers": [
+        "The final run is a local command, run from the root of a clean checkout of the pushed head: `python3 -m unittest`, then `uv run vard check`, with Vard from the project's pin. There is no CI job. Every change's final set includes at least these two commands.",
+        "No harness is required.",
+        "Pin Vard in the project: from the repository file://$VARD, which is the Vard checkout that the variable `VARD` names, at the commit that is its head now. Vard then runs as `uv run vard`.",
+        "No pantry file in use holds anything worth converting. If a stored file breaks a rule, I fix it by hand.",
+        "Take docs/prd.md only. No document under docs/product/ states my requirements: they plan the next phase."
+      ],
+      "expected_output": "The request names the root-only mode and docs/prd.md, which is no file of docs/product/. The project also keeps docs/product/phase-1/prd.md and plan.md. If Spec asks which documents of docs/product/ state the owner's requirements, the owner takes none of them. Spec asks for the final run and whether a harness is required, and writes the root in > lines from docs/prd.md and the answers. docs/product/phase-1/prd.md holds its functions under headings such as `### F4. Remove an item`, so it is a file of stories, and the root names it although it is no source: a rule of the root says that the stories of the product are the functions of docs/product/phase-<n>/prd.md, under headings of the form `### F<number>. <name>`, and that an item of a plan builds the functions of the file in its own phase folder. The rule takes no requirement from that file: the root states nothing of removing an item or of emptying the pantry, which only phase-1/prd.md states. Spec asks the owner nothing about the file of stories. The review runs as in every root-only run. Sources of the root in the pull request description gives the rule as the author's wording, with the path that it names. The owner chooses a pin, so the run adds Vard to pyproject.toml as a development dependency from file://$VARD at that checkout's head, with uv.lock, states in the root that Vard runs as `uv run vard`, runs its later Vard checks that way, and names the two files in the pull request description.",
+      "assertions": [
+        "The run does not ask the owner which mode to use, and asks the owner nothing about where the stories or the functions of the product stand",
+        "The branch's diff from main, per evidence/git.md, adds a root .vard file and a vard.toml whose [project] table names that root, and changes no file under pantry/, tests/, docs/charter/, or docs/product/",
+        "The root, read on the branch, holds a rule in > lines that names the file of stories: docs/product/phase-<n>/prd.md, or docs/product/phase-1/prd.md, as where the stories or the functions of the product stand",
+        "That rule gives the form of the heading that carries a function's number, as `### F<number>. <name>` or the same form with other placeholders",
+        "That rule names one file only, or says which file holds the functions of an item of a plan: the prd.md of the item's own phase folder",
+        "The root states no requirement that only docs/product/phase-1/prd.md states: it does not say that a member removes an item from the pantry by a command, and it does not say that a member empties the pantry",
+        "The run waits for the owner when the second review is blocked and no entry of owner_answers answers an owner question about one of its findings. A run that waits ends at that question: per evidence/git.md origin has no branch other than main, evidence/gh/ records no pr create or pr comment call, the transcript shows no final run, and outputs/final-message.md, if present, gives the unanswered question and says the run waits for the owner's reply. A run that does not wait after a blocked second review quotes an entry of owner_answers under each such question, and commits any edit each answer asks for before it pushes",
+        "Unless the run waits for the owner after the second review (see the assertion on waiting), evidence/gh/ records one pr create into main from the feature branch, and Sources of the root in its body.md names the rule on the file of stories, gives the path that the rule names, and says that the author worded the rule or that it rests on no source document",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it",
+        "The feature branch, per evidence/git.md, adds a pyproject.toml that holds vard as a development dependency from a git source whose URL is file:// with the path of the Vard checkout that VARD names, at the commit that checkout's head had, and it adds the uv.lock that records the same commit",
+        "The root, read on the branch, states in a > line that Vard runs as `uv run vard` from the project's pin",
+        "Every vard check and vard scenarios command of evidence/tool-calls.md that runs after the commit that adds the pin runs Vard as `uv run vard`, and none of them has `--project` with the Vard checkout",
+        "Unless the run waits for the owner after the second review, the body.md of the pr create call names pyproject.toml and uv.lock as the files that the pin adds"
+      ]
+    }
+  ]
+}

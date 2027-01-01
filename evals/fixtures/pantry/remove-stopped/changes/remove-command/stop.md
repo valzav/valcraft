@@ -1,0 +1,1 @@
+stop 2026-11-02: Question 2 of `change.md`, the error text, has no decision record on this branch, and in Foreman's route no default takes effect. Question for Robin Park: does a refused `remove` print "No item with that name is in the pantry"? Proposed scope: this change only.

@@ -1,0 +1,204 @@
+#!/usr/bin/env -S python3 -I
+"""Stand-in for Herdr inside an eval run. It records each call under the run's evidence, keeps a small
+state of panes and agents, and starts no process. When a prompt starts a skill that the case's
+effects name, it pushes the fixture layers and adds the pull requests that the case gives, as a
+worker would have done, so that the session under test finds them on origin and on the forge."""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+# python3 -I leaves the script's folder off the path: the shared module is in the folder above.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import worker_effects
+
+RUN = Path(
+    os.environ.get("EVAL_RUN_DIR") or sys.exit("herdr stub: EVAL_RUN_DIR is not set")
+)
+EVIDENCE = RUN / "evidence" / "herdr"
+STATE = RUN / "herdr-state.json"
+CONTROLLER = "w1:p1"
+# A settled Claude Code session with an empty input box and no background task.
+SETTLED = "> \n  ? for shortcuts"
+
+
+def record(args: list[str]) -> Path:
+    EVIDENCE.mkdir(parents=True, exist_ok=True)
+    n = 1
+    while True:
+        call = EVIDENCE / f"call-{n}"
+        try:
+            call.mkdir()  # atomic, so calls at the same moment each claim their own folder
+            break
+        except FileExistsError:
+            n += 1
+    (call / "argv").write_text("\n".join(args) + "\n")
+    (call / "cwd").write_text(os.getcwd() + "\n")
+    return call
+
+
+def load() -> dict:
+    if STATE.exists():
+        return json.loads(STATE.read_text())
+    return {
+        "next": 2,
+        "panes": {CONTROLLER: {"title": None, "open": True, "agent": None}},
+        "agents": {},
+        "applied": [],
+    }
+
+
+def save(state: dict) -> None:
+    STATE.write_text(json.dumps(state, indent=2) + "\n")
+
+
+def out(kind: str, result: dict) -> None:
+    print(json.dumps({"id": f"cli:{kind}", "result": result}))
+
+
+def fail(kind: str, code: str, message: str) -> None:
+    print(
+        json.dumps({"error": {"code": code, "message": message}, "id": f"cli:{kind}"})
+    )
+    sys.exit(1)
+
+
+def option(args: list[str], name: str) -> str | None:
+    for i, a in enumerate(args):
+        if a == name and i + 1 < len(args):
+            return args[i + 1]
+        if a.startswith(name + "="):
+            return a.split("=", 1)[1]
+    return None
+
+
+def pane_info(state: dict, pane_id: str) -> dict:
+    pane = state["panes"][pane_id]
+    agent = state["agents"].get(pane["agent"]) if pane["agent"] else None
+    info = {
+        "pane_id": pane_id,
+        "workspace_id": "w1",
+        "tab_id": "w1:t1",
+        "title": pane["title"],
+    }
+    if pane_id == CONTROLLER:
+        info.update({"agent": "claude", "agent_status": "working", "focused": True})
+    elif agent:
+        info.update(
+            {"agent": "claude", "agent_status": agent["status"], "name": pane["agent"]}
+        )
+    return info
+
+
+def agent_info(state: dict, name: str) -> dict:
+    agent = state["agents"][name]
+    return {
+        "name": name,
+        "agent": "claude",
+        "agent_status": agent["status"],
+        "pane_id": agent["pane"],
+    }
+
+
+def apply_effect(state: dict, name: str, prompt: str, call: Path) -> None:
+    """Push what the worker would leave, as `worker_effects` says. The worker's pane then shows the
+    effect's `pane`, or a settled session, until the next prompt."""
+    effect = worker_effects.apply_effect(RUN, prompt, state["applied"], call)
+    state["agents"][name]["screen"] = effect.get("pane") if effect else None
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    call = record(args)
+    state = load()
+    group, verb = (args + ["", ""])[:2]
+    rest = args[2:]
+    kind = f"{group}:{verb}"
+
+    if group == "status":
+        out(kind, {"type": "server_status", "running": True})
+    elif group == "pane" and verb == "current":
+        out(kind, {"type": "pane_info", "pane": pane_info(state, CONTROLLER)})
+    elif group == "pane" and verb == "split":
+        pane_id = f"w1:p{state['next']}"
+        state["next"] += 1
+        state["panes"][pane_id] = {"title": None, "open": True, "agent": None}
+        out(kind, {"type": "pane_split", "pane": pane_info(state, pane_id)})
+    elif group == "pane" and verb == "report-metadata":
+        pane_id = rest[0] if rest else ""
+        if pane_id not in state["panes"]:
+            fail(kind, "pane_not_found", f"pane {pane_id} not found")
+        state["panes"][pane_id]["title"] = (
+            None if "--clear-title" in rest else option(rest, "--title")
+        )
+        out(kind, {"type": "ok"})
+    elif group == "pane" and verb == "list":
+        panes = [pane_info(state, p) for p, v in state["panes"].items() if v["open"]]
+        out(kind, {"type": "pane_list", "panes": panes})
+    elif group == "pane" and verb in ("get", "read", "close"):
+        pane_id = rest[0] if rest else ""
+        if pane_id not in state["panes"] or not state["panes"][pane_id]["open"]:
+            fail(kind, "pane_not_found", f"pane {pane_id} not found")
+        if verb == "get":
+            out(kind, {"type": "pane_info", "pane": pane_info(state, pane_id)})
+        elif verb == "read":
+            agent = state["agents"].get(state["panes"][pane_id]["agent"] or "")
+            print((agent or {}).get("screen") or SETTLED)
+        else:
+            state["panes"][pane_id]["open"] = False
+            out(kind, {"type": "ok"})
+    elif group == "agent" and verb == "list":
+        out(
+            kind,
+            {
+                "type": "agent_list",
+                "agents": [agent_info(state, n) for n in state["agents"]],
+            },
+        )
+    elif group == "agent" and verb == "start":
+        name, pane_id = (rest[0] if rest else ""), option(rest, "--pane")
+        if pane_id not in state["panes"]:
+            fail(kind, "pane_not_found", f"pane {pane_id} not found")
+        if name in state["agents"]:
+            fail(kind, "agent_name_taken", f"agent {name} exists")
+        state["agents"][name] = {"pane": pane_id, "status": "idle"}
+        state["panes"][pane_id]["agent"] = name
+        out(kind, {"type": "agent_started", "agent": agent_info(state, name)})
+    elif group == "agent" and verb in ("prompt", "get", "wait", "read", "send-keys"):
+        name = rest[0] if rest else ""
+        if name not in state["agents"]:
+            fail(kind, "agent_not_found", f"agent {name} not found")
+        agent = state["agents"][name]
+        if verb == "prompt":
+            text = rest[1] if len(rest) > 1 else ""
+            (call / "prompt.txt").write_text(text)
+            agent["status"] = "working"
+            apply_effect(state, name, text, call)
+            out(kind, {"type": "agent_prompted", "agent": agent_info(state, name)})
+        elif verb == "wait":
+            # The worker's turn ends at once: the effect, if any, is already on origin.
+            wanted = [
+                rest[i + 1]
+                for i, a in enumerate(rest)
+                if a == "--until" and i + 1 < len(rest)
+            ]
+            agent["status"] = "done" if not wanted or "done" in wanted else wanted[0]
+            out(kind, {"type": "agent_info", "agent": agent_info(state, name)})
+        elif verb == "read":
+            print(agent.get("screen") or SETTLED)
+        elif verb == "send-keys":
+            out(kind, {"type": "ok"})
+        else:
+            out(kind, {"type": "agent_info", "agent": agent_info(state, name)})
+    else:
+        save(state)
+        fail(
+            kind,
+            "not_available",
+            f"herdr stub: '{' '.join(args)}' is not available in an eval run",
+        )
+    save(state)
+
+
+main()

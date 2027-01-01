@@ -1,0 +1,53 @@
+diff --git a/spec/items.vard b/spec/items.vard
+new file mode 100644
+index 0000000..f89b0be
+--- /dev/null
++++ b/spec/items.vard
+@@ -0,0 +1,29 @@
++# The pantry's items, and the events that change them.
++
++describe Items as Pantry from "pantry.vard"
++    > The items a household keeps in its pantry, and the commands that change them.
++
++codes:
++    not_a_member  blocked, label "Only a member of the household can change the pantry"
++    item_missing  blocked, label "No item with that name is in the pantry"
++
++entity Item:
++    name: text identity
++    quantity: int
++
++state items: set[Item]
++    > The rows of the pantry's JSON file.
++
++contract pantry
++    > Whoever runs a command is a member.
++    actors: member
++    default deny: not_a_member
++    events: remove
++
++event remove(name: text) by member:
++    > The CLI command `pantry remove NAME` sends this event. When the event is refused, the command
++    > prints the code's message as one line on standard error and exits with status 1.
++    requires:
++        some(i in before.items where i.name == name)  else item_missing
++    ensures:
++        after.items == {i in before.items where i.name != name}
+diff --git a/spec/items_scenarios.vard b/spec/items_scenarios.vard
+new file mode 100644
+index 0000000..78d64e3
+--- /dev/null
++++ b/spec/items_scenarios.vard
+@@ -0,0 +1,12 @@
++# Scenarios for the events in items.vard.
++
++describe ItemScenarios as Items from "items.vard"
++    > Scenarios for the events in items.vard.
++
++let rice = Item(name: "Rice", quantity: 3)
++let beans = Item(name: "beans", quantity: 1)
++
++scenario "Removing an item by its name removes it whatever its quantity":
++    given items == {rice, beans}
++    when remove(name: "Rice") by member
++    then after.items == {beans}

@@ -1,0 +1,21 @@
+{
+  "name": "valcraft",
+  "interface": {
+    "displayName": "Valcraft"
+  },
+  "plugins": [
+    {
+      "name": "valcraft",
+      "description": "Valcraft keeps a project's Vard specification in the repository and changes it alongside the code. Skills: charter (who decides and what was decided), spec (a project's first specification), propose (a reviewed change specification), and apply (implementation of an approved change, up to a final PR that the owner merges).",
+      "source": {
+        "source": "local",
+        "path": "./plugins/valcraft"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Coding"
+    }
+  ]
+}

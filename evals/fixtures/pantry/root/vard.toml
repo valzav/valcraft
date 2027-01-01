@@ -1,0 +1,4 @@
+[project]
+notation = 1
+roots = ["spec/pantry.vard"]
+files = ["spec/**/*.vard"]

@@ -1,0 +1,58 @@
+# crm: the root of the project specification.
+#
+# Each block of `>` lines is one rule. It binds the whole chain unless it narrows its own scope.
+
+describe Crm
+    > A very simple customer relationship management (CRM) single-page web application. It stays small
+    > and functional, with clean code and minimal dependencies.
+
+    # Product behavior
+
+    > A user can see all customers, and can create, edit, and delete a customer.
+
+    > Each customer is in one of four stages, in this order: Prospect, Demo, Proposal, Closed. A user can
+    > drag a customer between stages, and the stage changes immediately after the drop.
+
+    > The application has two views: Customers and Pipeline. Switching between them does not reload the
+    > page.
+
+    > Both views share one application state, so a change in one view appears immediately in the other.
+
+    > Changes survive a page refresh.
+
+    > The first load takes its customers from a JSON file in the application. A user can reset the data
+    > to that file.
+
+    # Technical limits
+
+    > Use React 19 with TypeScript, Vite, and Vitest with React Testing Library. Use plain HTML elements,
+    > one stylesheet, and the browser's own drag and drop. Use no component library, no CSS framework,
+    > and no other runtime dependency.
+
+    > The application runs entirely in the browser. It has no backend, database, API, external API, or
+    > authentication.
+
+    > Use standard React hooks for state management, and no state management library. Use no routing
+    > library.
+
+    # Checks
+
+    > Tests cover loading the initial customers, creating a customer, editing a customer, deleting a
+    > customer, changing a customer's stage, synchronization between the table and the board, and
+    > persistence through localStorage.
+
+    > The fast commands are `pnpm run test` and `vard check`. The final run is the local command
+    > `pnpm install && pnpm run build && pnpm run test && vard check && pnpm run explore` in a clean
+    > checkout of the pushed head, and every change's final set includes all of it.
+
+    > `pnpm run explore` serves the built application on this machine and explores it in a browser
+    > with Bombadil for 2 minutes, with Bombadil's default properties.
+
+    > No harness is required.
+
+    # Modules
+
+    > Each area has one module under `specs/`, and every module reaches this root through `as`. An
+    > area's model scenarios sit in their own file beside it, a child of that area's file.
+
+    > A file path in this specification is a starting point, and an agent may adjust it if necessary.

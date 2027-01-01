@@ -1,0 +1,31 @@
+
+describe CrmData as Crm from "crm.vard"
+    > The customer records and how the browser keeps them.
+
+    > Keep the customers in React state, and persist every change to browser localStorage. Start from
+    > `src/lib/storage.ts`.
+
+    > On first load, initialize the customers from `seed_customers`. On later loads, restore them from
+    > localStorage.
+
+enum Stage:
+    prospect, label "Prospect"
+    demo,     label "Demo"
+    proposal, label "Proposal"
+    closed,   label "Closed"
+
+entity Customer:
+    > Start from `src/types/customer.ts`.
+    id: text identity
+    name: text, label "Name"
+    company: text, label "Company"
+    email: text, label "Email"
+    phone: text, label "Phone"
+    stage: Stage, label "Stage"
+
+state customers: set[Customer]
+
+describe Browser:
+    host seed_customers: set[Customer]
+        > The JSON file `src/data/customers.json`: an array of customer records, each with its stage in
+        > lowercase. It holds sample records until the actual list is supplied.

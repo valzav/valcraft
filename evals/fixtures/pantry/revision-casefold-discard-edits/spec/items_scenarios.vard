@@ -1,0 +1,37 @@
+# Scenarios for the events in items.vard.
+
+describe ItemScenarios as Items from "items.vard"
+    > Scenarios for the events in items.vard.
+
+let rice = Item(name: "Rice", quantity: 3)
+let beans = Item(name: "beans", quantity: 1)
+
+scenario "Removing an item by a name in another case removes it whatever its quantity":
+    given items == {rice, beans}
+    given name_key("Rice") == "rice"
+    given name_key("RICE") == "rice"
+    given name_key("beans") == "beans"
+    when remove(name: "RICE") by member
+    then after.items == {beans}
+
+scenario "Removing all items empties the pantry":
+    given items == {rice, beans}
+    given name_key("Rice") == "rice"
+    given name_key("beans") == "beans"
+    when remove_all() by member
+    then after.items == {}
+
+scenario "A name that differs by case folding removes the item":
+    given items == {Item(name: "straße", quantity: 2)}
+    given name_key("straße") == "strasse"
+    given name_key("STRASSE") == "strasse"
+    when remove(name: "STRASSE") by member
+    then after.items == {}
+
+scenario "Discarding an item removes it whatever its quantity":
+    given items == {rice, beans}
+    given name_key("Rice") == "rice"
+    given name_key("rice") == "rice"
+    given name_key("beans") == "beans"
+    when discard(name: "rice") by member
+    then after.items == {beans}

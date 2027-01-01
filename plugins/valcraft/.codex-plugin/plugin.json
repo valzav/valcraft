@@ -1,0 +1,34 @@
+{
+  "name": "valcraft",
+  "version": "0.14.0",
+  "description": "Valcraft keeps a project's Vard specification in the repository and changes it alongside the code. Skills: charter (who decides and what was decided), spec (a project's first specification), propose (a reviewed change specification), apply (implementation of an approved change, up to a final PR that the owner merges), foreman (the plan of a phase, item by item, through propose and apply in Herdr panes), status (where each item of the plan stands), temper (the lessons of merged work, offered as rules of the project and as issues for the skills), audit (which text for agents a program could hold, and where the project does not use what Vard can verify or generate), msw (the MSW deletion test on a Markdown document), hone (a prompt or skill refined against the model prompting guides), and distill (a prompt or skill reduced to its essence).",
+  "author": {
+    "name": "valcraft contributors",
+    "url": "https://github.com/valzav/valcraft"
+  },
+  "homepage": "https://github.com/valzav/valcraft",
+  "repository": "https://github.com/valzav/valcraft",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "sdd",
+    "specification",
+    "vard"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Valcraft",
+    "shortDescription": "Skills for a project's charter, its Vard specification, and changes to both.",
+    "longDescription": "Valcraft provides Charter for project governance, Spec for a project's first Vard specification, Propose for reviewed change specifications, Apply for implementing an approved change up to a final PR, Foreman for working through the plan of a phase item by item, Status for a table of where each item of the plan stands, Temper for turning the lessons of merged work into rules of the project and issues for the skills, Audit for finding the text for agents that a program could hold and the places where a project does not use what Vard can verify or generate, MSW for the deletion test on a Markdown document, Hone for refining a prompt or skill against the model prompting guides, and Distill for reducing a prompt or skill to its essence.",
+    "developerName": "valcraft contributors",
+    "category": "Coding",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use $valcraft:charter to set up this project's charter."
+    ]
+  }
+}

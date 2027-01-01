@@ -1,0 +1,126 @@
+#!/bin/sh
+# Wrapper for the real Codex CLI inside an eval run. It records each call and its exit code under the
+# run's evidence, so a grader can tell that a review ran without relying on the runner's account.
+# In a case with scripted reviews it writes those in place of the reviews of `codex exec`.
+set -u
+dir="${EVAL_RUN_DIR:?codex wrapper: EVAL_RUN_DIR is not set}/evidence/codex"
+mkdir -p "$dir"
+# A case with scripted reviews gives the k-th `codex exec` of the run the file k.md of the folder
+# EVAL_SCRIPTED_REVIEWS as its review, and starts no Codex: a real reviewer cannot be made to return
+# the same verdict round after round. The slot is claimed before the call reads its brief, and mkdir
+# makes the claim atomic. `propose` runs its reviews one at a time. `apply` starts its two reviews at
+# the same moment, so either may take the first slot of a round: a case gives both slots of a round
+# the same review. Interrupted calls are out of scope.
+scripted=
+if [ "${1:-}" = exec ] && [ -n "${EVAL_SCRIPTED_REVIEWS:-}" ]; then
+  scripted=1
+fi
+# mkdir is atomic, so calls that start at the same moment each claim their own folder.
+n=1
+until mkdir "$dir/call-$n" 2>/dev/null; do n=$((n + 1)); done
+call="$dir/call-$n"
+if [ -n "$scripted" ]; then
+  k=1
+  until mkdir "$dir/scripted-$k" 2>/dev/null; do k=$((k + 1)); done
+  slot="$dir/scripted-$k"
+fi
+printf '%s\n' "$@" > "$call/argv"
+pwd > "$call/cwd"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$call/started"
+# A prompt read from stdin (the last argument is -) is recorded too, so a grader can read the brief
+# codex got. The -C directory's files are hashed before codex starts, because a reviewer may change
+# its scratch copy.
+last=
+cd_dir=
+out=
+prev=
+for a in "$@"; do
+  case "$prev" in -C | --cd) cd_dir=$a ;; -o | --output-last-message) out=$a ;; esac
+  case "$a" in --cd=*) cd_dir=${a#--cd=} ;; --output-last-message=*) out=${a#--output-last-message=} ;; esac
+  prev=$a
+  last=$a
+done
+if [ -n "$cd_dir" ] && [ -d "$cd_dir" ]; then
+  (cd "$cd_dir" && find . -type f | LC_ALL=C sort | while IFS= read -r f; do
+    printf '%s %s\n' "$(git hash-object -- "$f")" "${f#./}"
+  done) > "$call/cd-before"
+fi
+if [ "$last" = - ]; then
+  cat > "$call/stdin"
+  exec < "$call/stdin"
+fi
+if [ -n "$scripted" ]; then
+  # A brief of `apply` has the reviewer write its review to a file of its own: "Write the review to
+  # `<path>`". The brief reaches codex in the arguments, on stdin, or in a file that they name.
+  printf '%s\n' "$@" > "$call/text"
+  if [ -f "$call/stdin" ]; then cat "$call/stdin" >> "$call/text"; fi
+  review_in() { sed -n 's/.*Write the review to `\([^`]*\)`.*/\1/p' "$1" | sed -n 1p; }
+  # Absolute paths in the text: quoted ones whole, so that a space or an apostrophe stays, then
+  # bare ones without the punctuation that ends a sentence.
+  paths_in() {
+    grep -oE '`/[^`]+`' "$1" | sed 's/^.//; s/.$//'
+    grep -oE '"/[^"]+"' "$1" | sed 's/^.//; s/.$//'
+    grep -oE "'/[^']+'" "$1" | sed 's/^.//; s/.$//'
+    grep -oE '/[^][:space:]`"<>()]+' "$1" | sed "s/[.,;:']*\$//"
+  }
+  review=$(review_in "$call/text")
+  if [ -z "$review" ]; then
+    review=$(paths_in "$call/text" | while IFS= read -r f; do
+      if [ -f "$f" ]; then
+        r=$(review_in "$f")
+        if [ -n "$r" ]; then printf '%s\n' "$r"; break; fi
+      fi
+    done)
+  fi
+  rm -f "$call/text"
+  src="$EVAL_SCRIPTED_REVIEWS/$k.md"
+  if [ ! -f "$src" ]; then
+    echo "codex wrapper: the case scripts no review $k" >&2
+    rc=1
+  elif [ -z "$out" ] && [ -z "$review" ]; then
+    echo "codex wrapper: codex exec got no -o file and its brief names no review file for scripted review $k" >&2
+    rc=1
+  elif [ -n "$out" ] && [ -d "$out" ]; then
+    echo "codex wrapper: the -o path of scripted review $k is a folder: $out" >&2
+    rc=1
+  elif [ -n "$review" ] && [ -d "$review" ]; then
+    echo "codex wrapper: the review file of scripted review $k is a folder: $review" >&2
+    rc=1
+  else
+    rc=0
+    if [ -n "$out" ]; then cat "$src" > "$out" || rc=1; fi
+    if [ -n "$review" ] && [ "$rc" = 0 ]; then
+      cat "$src" > "$review" || rc=1
+      if [ "$rc" = 0 ]; then echo "$review" > "$call/review-file"; fi
+    fi
+    # codex exec prints its last message, and a reviewer returns the review as its last message.
+    if [ "$rc" = 0 ]; then cat "$src"; fi
+  fi
+  # A call that fails gives its slot back, so that a retry gets the same review.
+  if [ "$rc" = 0 ]; then
+    echo "$k.md" > "$call/scripted"
+  else
+    rmdir "$slot"
+  fi
+  echo "$rc" > "$call/exit"
+  date -u +%Y-%m-%dT%H:%M:%SZ > "$call/ended"
+  exit "$rc"
+fi
+if [ -z "${EVAL_REAL_CODEX:-}" ]; then
+  echo "codex wrapper: the real codex was not found when the run started" >&2
+  echo 127 > "$call/exit"
+  exit 127
+fi
+# codex exec takes the operator's ~/.codex/config.toml unless the model and effort follow `exec`;
+# the same -c before `exec` is ignored. The batch sets both.
+if [ "${1:-}" = exec ]; then
+  shift
+  "$EVAL_REAL_CODEX" exec -m "${EVAL_CODEX_MODEL:?}" \
+    -c "model_reasoning_effort=\"${EVAL_CODEX_EFFORT:?}\"" "$@"
+else
+  "$EVAL_REAL_CODEX" "$@"
+fi
+rc=$?
+echo "$rc" > "$call/exit"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$call/ended"
+exit "$rc"

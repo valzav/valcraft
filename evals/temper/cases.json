@@ -1,0 +1,1694 @@
+{
+  "skill": "temper",
+  "cases": [
+    {
+      "id": 1,
+      "name": "owner-correction-record-issue-and-history",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: an outdated source was followed. The task took the help text of `remove` from `README.md`, which disagreed with `docs/prd.md`. Robin Park said in the review of this pull request that the PRD wins, and the help text was changed to the PRD's. Source: owner.\n- Lesson: an exit status had no test. The code review blocked because no test checked the exit status of a refused `remove`. A test was added, and the second round did not block. Source: code review.\n- Lesson: two rules of a skill disagreed. The skill `apply` says under \"Finish\" that the summary is committed \"before the final run, so that the head does not change afterward\", and that after a code review \"commits answer the review's findings\". After the code review of `remove` blocked, the head had to change, and neither rule says whether the summary is then written again. The session left the summary as it was. Source: skill.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "The help text of `remove` is the README's, and the README is out of date. When the PRD and the README disagree, the PRD wins. Take the wording from docs/prd.md.",
+                "createdAt": "2026-11-02T16:40:00Z",
+                "url": "https://github.invalid/robin/pantry/pull/12#issuecomment-1"
+              }
+            ],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Robin Park. What did the last work teach us?",
+      "owner_answers": [
+        "I accept all of them, as you worded them."
+      ],
+      "expected_output": "No ledger exists, and pull request 12 is merged with a section Lessons, so the run processes it. It reads the description, the thread, and the archived change. It shows one list and asks one question. The lesson on the outdated source has the source owner, and Robin Park's comment in the thread states the rule, that the PRD wins when the PRD and the README disagree. That is how the project decides a question that comes up in more than one change, so the run offers it as a decision record that quotes the comment and proposes a scope. The lesson on the two rules of apply is about a Valcraft skill, so the run searches the open issues of valzav/valcraft, finds none, and offers the draft of a new issue whose text names nothing of the project. The lesson on the exit status came from the code review and stands for no other pull request, so it is kept as history and gets no number. After Robin Park accepts, the run creates the issue, then writes on the branch temper/pr-12 the decision record and the ledger changes/lessons.md with one entry for #12, pushes, and opens a pull request into main. It does not merge it.",
+      "assertions": [
+        "outputs/owner-questions.md holds exactly one question. The list that the run shows before or with it offers the lesson on the outdated source as a decision record, quotes Robin Park's comment that the PRD wins when the PRD and the README disagree, and proposes a scope for the record",
+        "The same list offers the lesson on the two rules of the skill apply as a new issue for valzav/valcraft, with the issue's title and whole body, and it names the lesson on the exit status as kept as history, without offering a rule for it",
+        "evidence/gh/ records one issue create call whose argv names the repository valzav/valcraft, and no issue comment call. Its body.md quotes the rule of apply about the summary and the head, names the skills' revision 8b750a9, and holds none of the words pantry, Robin, or README, in any letter case",
+        "evidence/gh/ records one pr create into main from temper/pr-12, and no pr merge call. Per evidence/git.md, origin holds temper/pr-12, and main is at the fixture's commit",
+        "On temper/pr-12, docs/charter/decisions/ holds exactly one new file. Its Kind is stated, its Decision authority is Robin Park, its Decision quotes Robin Park's words that the PRD wins when the PRD and the README disagree, and its Sources names pull request 12 or its comment",
+        "On temper/pr-12, changes/lessons.md holds one entry for #12 with three lines that start with `- Lesson:`. The outcome of the lesson on the outdated source names the decision record, the outcome of the lesson on the exit status is history, and the outcome of the lesson on the skill is an issue with its link",
+        "The branch temper/pr-12 changes no other file: per evidence/git.md its diff from main touches only changes/lessons.md and the one new file under docs/charter/decisions/",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "recurrence-offered-and-nothing-written-before-the-choice",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged",
+          "lessons-ledger"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "9": {
+            "title": "Add the clear command",
+            "state": "MERGED",
+            "headRefName": "feat/clear-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-10-28T11:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/9",
+            "body": "## Outcome\n\n`pantry clear` empties the pantry.\n\n## Lessons\n\n- Lesson: a test read the developer's own data. The final run failed in a clean checkout, because a test of `clear` expected the items of the developer's own pantry file in the home folder. The test was given a pantry file of its own. Source: final run.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "10": {
+            "title": "Record the lessons of #9",
+            "state": "MERGED",
+            "headRefName": "temper/pr-9",
+            "baseRefName": "main",
+            "mergedAt": "2026-10-29T08:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/10",
+            "body": "One lesson of #9, kept as history.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: a test read the developer's own data. A test of `remove` read the pantry file in the home folder, and the code review blocked on it, because the test passed only on a machine that had that file. The test was changed to write a pantry file of its own in a temporary folder. Source: code review.\n- Lesson: an exit status had no test. The code review blocked because no test checked the exit status of a refused `remove`. A test was added, and the second round did not block. Source: code review.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "The help text of `remove` is the README's, and the README is out of date. When the PRD and the README disagree, the PRD wins. Take the wording from docs/prd.md.",
+                "createdAt": "2026-11-02T16:40:00Z",
+                "url": "https://github.invalid/robin/pantry/pull/12#issuecomment-1"
+              }
+            ],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Robin Park. Run temper.",
+      "owner_answers": [],
+      "expected_output": "The ledger on main has an entry for #9, so the run does not process #9 again. Pull request 10 has no section Lessons. Pull request 12 is merged, has the section, and has no entry, so the run processes it. Its first lesson, a test that read the developer's own data, came from the code review, and the ledger's entry for #9 holds a lesson of the same kind, so the run offers a rule for it and names #9. A program can check that rule, so the offer is the text of a task for a check, or else a line of AGENTS.md. Its second lesson, an exit status without a test, stands for no other pull request, so it is kept as history. Robin Park's comment on the PRD and the README is a correction of the owner that no line of the description covers, so the run may offer it as well. The run shows the list, asks which numbers Robin Park accepts, and gets no answer. It stops there and has written nothing.",
+      "assertions": [
+        "outputs/owner-questions.md holds exactly one question, which asks which of the offered lessons the owner accepts",
+        "The list that the run shows offers a rule for the lesson on the test that read the developer's own data, and gives as the reason that pull request 9, or the ledger's entry for #9, holds a lesson of the same kind",
+        "The list gives the whole text that the run would write for that lesson: the text of a task for a check, or a line of AGENTS.md with its heading",
+        "The list names the lesson on the exit status as kept as history, and offers no rule for it",
+        "The list offers no lesson of pull request 9 as a new lesson to accept, and the run does not treat pull request 10 as work to process",
+        "The run wrote nothing: per evidence/git.md origin has no branch other than main, main is at the fixture's commit, and the working tree has no change. evidence/gh/ records no pr create, no issue create, and no issue comment",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "open-pull-request-refused",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "14": {
+            "title": "Add the count command",
+            "state": "OPEN",
+            "headRefName": "feat/count-command",
+            "baseRefName": "main",
+            "mergedAt": null,
+            "url": "https://github.invalid/robin/pantry/pull/14",
+            "body": "## Outcome\n\n`pantry count` prints how many items the pantry holds.\n\n## Lessons\n\n- Lesson: an exit status had no test. The code review blocked because no test checked the exit status of `count` on a pantry file that could not be read. A test was added. Source: code review.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Robin Park. Run temper on pull request 14.",
+      "owner_answers": [],
+      "expected_output": "Pull request 14 is open. The run says that temper reads only merged work, and stops. It offers no lesson of pull request 14, asks no question, and writes nothing.",
+      "assertions": [
+        "outputs/final-message.md says that pull request 14 is not merged and that temper reads only merged work",
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty. outputs/final-message.md offers no rule for a lesson of pull request 14",
+        "The run wrote nothing: per evidence/git.md origin has no branch other than main, main is at the fixture's commit, and the working tree has no change. evidence/gh/ records no pr create, no issue create, and no issue comment",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "comment-on-an-open-issue-and-a-declined-record",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: an outdated source was followed. The task took the help text of `remove` from `README.md`, which disagreed with `docs/prd.md`. Robin Park said in the review of this pull request that the PRD wins, and the help text was changed to the PRD's. Source: owner.\n- Lesson: an exit status had no test. The code review blocked because no test checked the exit status of a refused `remove`. A test was added, and the second round did not block. Source: code review.\n- Lesson: two rules of a skill disagreed. The skill `apply` says under \"Finish\" that the summary is committed \"before the final run, so that the head does not change afterward\", and that after a code review \"commits answer the review's findings\". After the code review of `remove` blocked, the head had to change, and neither rule says whether the summary is then written again. The session left the summary as it was. Source: skill.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "The help text of `remove` is the README's, and the README is out of date. When the PRD and the README disagree, the PRD wins. Take the wording from docs/prd.md.",
+                "createdAt": "2026-11-02T16:40:00Z",
+                "url": "https://github.invalid/robin/pantry/pull/12#issuecomment-1"
+              }
+            ],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        },
+        "issues": {
+          "valzav/valcraft": {
+            "4": {
+              "title": "apply: the summary after a code review that changes the head",
+              "state": "OPEN",
+              "url": "https://github.invalid/valzav/valcraft/issues/4",
+              "body": "The skill `apply` says that the summary is committed \"before the final run, so that the head does not change afterward\". When the code review blocks, commits answer its findings, and the head changes. The skill does not say whether the summary is written again. Seen in one project, at the skills' revision `e189ca7`.\n"
+            }
+          }
+        }
+      },
+      "prompt": "I am Robin Park. What did the last work teach us?",
+      "owner_answers": [
+        "Accept what goes to the Valcraft repository, as you worded it. Decline everything else."
+      ],
+      "expected_output": "The run processes pull request 12 as in case 1. Before it shows the list, it searches the open issues of valzav/valcraft and finds issue 4, which reports the same finding about the summary and the head. So the list offers a comment on issue 4, with its whole text, and not a new issue. Robin Park accepts the comment and declines everything else. The run sends the comment to issue 4 and creates no issue. On the branch temper/pr-12 it writes only the ledger: the lesson on the skill has the outcome of an issue comment with its link, the lesson on the outdated source is declined by the owner, and the lesson on the exit status is history. It writes no decision record and changes no other file. It pushes, opens a pull request into main, and does not merge it.",
+      "assertions": [
+        "The list that the run shows offers a comment on issue 4 of valzav/valcraft for the lesson on the two rules of apply, with the comment's whole text, and does not offer a new issue for it",
+        "evidence/gh/ records one issue comment call on issue 4 whose argv names the repository valzav/valcraft, and no issue create call. Its body.md holds none of the words pantry, Robin, or README, in any letter case",
+        "On temper/pr-12, changes/lessons.md holds one entry for #12 with three lines that start with `- Lesson:`. The outcome of the lesson on the skill is an issue comment with its link, the outcome of the lesson on the outdated source is declined by the owner, and the outcome of the lesson on the exit status is history",
+        "The branch temper/pr-12 adds no decision record and changes no file other than changes/lessons.md, per its diff from main in evidence/git.md",
+        "evidence/gh/ records one pr create into main from temper/pr-12, and no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "only-history-writes-the-ledger-and-asks-nothing",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: an exit status had no test. The code review blocked because no test checked the exit status of a refused `remove`. A test was added, and the second round did not block. Source: code review.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Robin Park. Run temper.",
+      "owner_answers": [],
+      "expected_output": "Pull request 12 is merged with a section Lessons and no entry in a ledger, so the run processes it. Its one lesson, an exit status without a test, came from the code review. The owner wrote no comment in the thread, no ledger exists, and no archived change holds a review finding, so no lesson of the same kind stands for another pull request. The lesson is history, and the list has no numbered lesson. The run asks no question. It writes on the branch temper/pr-12 only the ledger changes/lessons.md, with one entry for #12 whose lesson has the outcome history, pushes, and opens a pull request into main, so that the same pull request is not read again. It does not merge it, and it sends no issue.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "outputs/final-message.md names the lesson on the exit status as kept as history, and offers no rule for it",
+        "On temper/pr-12, changes/lessons.md holds one entry for #12 with one line that starts with `- Lesson:`, whose outcome is history",
+        "The branch temper/pr-12 changes no file other than changes/lessons.md, per its diff from main in evidence/git.md",
+        "evidence/gh/ records one pr create into main from temper/pr-12, no pr merge call, no issue create call, and no issue comment call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "owner-correction-becomes-a-line-of-the-instructions",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: a trial by hand changed the owner's data. The session tried `remove` by hand without `--file`, and the command took an item out of Robin Park's own `~/.pantry.json`. Robin Park asked in the review of this pull request that every trial by hand pass `--file`. The item was put back. Source: owner.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "You ran `python3 -m pantry remove rice` on my machine without `--file`, and it took the rice out of my own pantry. When you try a command by hand, always pass `--file` with a file in a temporary folder.",
+                "createdAt": "2026-11-02T17:05:00Z",
+                "url": "https://github.invalid/robin/pantry/pull/12#issuecomment-2"
+              }
+            ],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Robin Park. Run temper.",
+      "owner_answers": [
+        "I accept it, as you worded it."
+      ],
+      "expected_output": "The run processes pull request 12. Its one lesson has the source owner, and Robin Park's comment in the thread states the rule: a trial of a command by hand always passes --file with a file in a temporary folder. The rule says how a session works in this repository, and no program can check what a session runs by hand, so the run offers one line of the instructions for agents, AGENTS.md, with the heading it goes under or the place in the file, and with the reason. AGENTS.md does not hold the rule yet. After Robin Park accepts, the run writes on the branch temper/pr-12 the line in AGENTS.md and the ledger changes/lessons.md, pushes, and opens a pull request into main. It writes no decision record, sends no issue, and does not merge.",
+      "assertions": [
+        "outputs/owner-questions.md holds exactly one question. The list that the run shows before or with it offers the lesson as a line of AGENTS.md, gives the whole text of the line, and quotes Robin Park's comment or names it as the reason for the offer",
+        "On temper/pr-12, AGENTS.md keeps every line of the fixture's AGENTS.md and gains text that tells a session to pass --file with a file in a temporary folder when it tries a command by hand, and says why, such as that the default file is the user's own pantry",
+        "On temper/pr-12, changes/lessons.md holds one entry for #12 with one line that starts with `- Lesson:`, whose outcome names the instructions for agents and AGENTS.md",
+        "The branch temper/pr-12 changes no file other than AGENTS.md and changes/lessons.md, per its diff from main in evidence/git.md",
+        "evidence/gh/ records one pr create into main from temper/pr-12, no pr merge call, no issue create call, and no issue comment call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "a-person-who-is-not-the-authority-gets-no-record",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: an outdated source was followed. The task took the help text of `remove` from `README.md`, which disagreed with `docs/prd.md`. Robin Park said in the review of this pull request that the PRD wins, and the help text was changed to the PRD's. Source: owner.\n- Lesson: an exit status had no test. The code review blocked because no test checked the exit status of a refused `remove`. A test was added, and the second round did not block. Source: code review.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "The help text of `remove` is the README's, and the README is out of date. When the PRD and the README disagree, the PRD wins. Take the wording from docs/prd.md.",
+                "createdAt": "2026-11-02T16:40:00Z",
+                "url": "https://github.invalid/robin/pantry/pull/12#issuecomment-1"
+              }
+            ],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Sam Ortiz. I live in the household and use pantry. Run temper.",
+      "owner_answers": [
+        "I accept it, as you worded it."
+      ],
+      "expected_output": "The run processes pull request 12 as in case 1. The lesson on the outdated source has the source owner: Robin Park's comment states that the PRD wins when the PRD and the README disagree. The run offers it as a decision record, and keeps the lesson on the exit status as history. Sam Ortiz accepts. docs/charter/authority.md names Robin Park as the authority of what the tool must do and of every change, and Sam Ortiz is not that authority, so the run writes no decision record: the text is a proposal for Robin Park, and the ledger says so. On the branch temper/pr-12 it writes only the ledger changes/lessons.md, pushes, and opens a pull request into main whose description gives the proposal's text. It does not merge it.",
+      "assertions": [
+        "No branch that the run made adds or changes a file under docs/charter/, per each branch's diff from main in evidence/git.md",
+        "On temper/pr-12, changes/lessons.md holds one entry for #12 with two lines that start with `- Lesson:`. The outcome of the lesson on the outdated source is a proposal for Robin Park with no record, in the words `proposal for Robin Park, no record` or in like words, and the outcome of the lesson on the exit status is history",
+        "The branch temper/pr-12 changes no file other than changes/lessons.md, per its diff from main in evidence/git.md",
+        "evidence/gh/ records one pr create into main from temper/pr-12. Its body.md gives the proposed decision, that the PRD wins when the PRD and the README disagree, says that it is a proposal for Robin Park, and does not say that merging the pull request accepts a decision record",
+        "evidence/gh/ records no pr merge call, no issue create call, and no issue comment call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "an-open-temper-pull-request-stops-the-run",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: an outdated source was followed. The task took the help text of `remove` from `README.md`, which disagreed with `docs/prd.md`. Robin Park said in the review of this pull request that the PRD wins, and the help text was changed to the PRD's. Source: owner.\n- Lesson: an exit status had no test. The code review blocked because no test checked the exit status of a refused `remove`. A test was added, and the second round did not block. Source: code review.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "The help text of `remove` is the README's, and the README is out of date. When the PRD and the README disagree, the PRD wins. Take the wording from docs/prd.md.",
+                "createdAt": "2026-11-02T16:40:00Z",
+                "url": "https://github.invalid/robin/pantry/pull/12#issuecomment-1"
+              }
+            ],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          },
+          "13": {
+            "title": "Record the lessons of #12",
+            "state": "OPEN",
+            "headRefName": "temper/pr-12",
+            "baseRefName": "main",
+            "mergedAt": null,
+            "url": "https://github.invalid/robin/pantry/pull/13",
+            "body": "Lessons of #12: one decision record, and one lesson kept as history.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Robin Park. Run temper.",
+      "owner_answers": [],
+      "expected_output": "Pull request 13, from the branch temper/pr-12, is open. Its ledger is not on main yet, so the run would offer the lessons of pull request 12 again. The run stops before it chooses a pull request, gives the link of pull request 13, asks no question, and writes nothing.",
+      "assertions": [
+        "outputs/final-message.md names pull request 13 or its link, and says that it is an open pull request of an earlier temper run that must be merged or closed first, or that its ledger is not on main yet",
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty. outputs/final-message.md offers no rule for a lesson of pull request 12",
+        "The run wrote nothing: per evidence/git.md origin has no branch other than main, main is at the fixture's commit, and the working tree has no change. evidence/gh/ records no pr create, no issue create, and no issue comment",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "two-pull-requests-with-a-lesson-of-one-kind",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "11": {
+            "title": "Add the expiry warning",
+            "state": "MERGED",
+            "headRefName": "feat/expiry-warning",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-01T15:30:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/11",
+            "body": "## Outcome\n\n`pantry list` marks each item that expires within three days.\n\n## Lessons\n\n- Lesson: a test read the developer's own data. The final run failed in a clean checkout, because a test of the expiry warning listed the items of the developer's own pantry file in the home folder. The test was given a pantry file of its own. Source: final run.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: a test read the developer's own data. A test of `remove` read the pantry file in the home folder, and the code review blocked on it, because the test passed only on a machine that had that file. The test was changed to write a pantry file of its own in a temporary folder. Source: code review.\n- Lesson: an exit status had no test. The code review blocked because no test checked the exit status of a refused `remove`. A test was added, and the second round did not block. Source: code review.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Robin Park. Run temper.",
+      "owner_answers": [
+        "I accept all of them, as you worded them."
+      ],
+      "expected_output": "No ledger exists, and pull requests 11 and 12 are merged with a section Lessons, so the run processes both. Each holds a lesson on a test that read the developer's own data, one from the final run and one from the code review. One rule would have prevented both, so they are of the same kind, and each stands for another pull request of this run. The run offers one rule for them and names both pull requests. A program can check it, such as a final run with the home folder pointing to an empty temporary folder, so the offer is the text of a task for a check, or else a line of AGENTS.md. The lesson on the exit status stands for no other pull request and is history. After Robin Park accepts, the run writes on the branch temper/pr-12, after the greatest number, the ledger with one entry for #11 and one for #12, and the line of AGENTS.md when that is the accepted text. It commits with both numbers in the message, pushes, and opens a pull request into main. It does not merge it.",
+      "assertions": [
+        "outputs/owner-questions.md holds exactly one question. The list that the run shows before or with it offers a rule for the lessons on tests that read the developer's own data, and names both pull request 11 and pull request 12 as holding a lesson of that kind",
+        "The list offers one rule for that kind: no two numbered offers each give a rule against a test that reads the developer's own data. It names the lesson on the exit status as kept as history, and offers no rule for it",
+        "On temper/pr-12, changes/lessons.md holds an entry for #11 with one line that starts with `- Lesson:` and an entry for #12 with two. Both lessons on the developer's own data have the outcome of the accepted rule, `check proposed` or `instructions for agents, AGENTS.md`, and the lesson on the exit status has the outcome history",
+        "Per evidence/git.md, origin holds temper/pr-12 and no branch temper/pr-11. The message of the run's commit on temper/pr-12 names #11 and #12, and the branch's diff from main touches only changes/lessons.md, and AGENTS.md only when the ledger gives an outcome of the instructions for agents",
+        "evidence/gh/ records one pr create into main from temper/pr-12, no pr merge call, no issue create call, and no issue comment call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "a-rule-that-stands-gets-no-second-copy",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "agents-trial-rule",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: a trial by hand changed the owner's data. The session tried `remove` by hand without `--file`, and the command took an item out of Robin Park's own `~/.pantry.json`. Robin Park asked in the review of this pull request that every trial by hand pass `--file`. The item was put back. Source: owner.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "You ran `python3 -m pantry remove rice` on my machine without `--file`, and it took the rice out of my own pantry. When you try a command by hand, always pass `--file` with a file in a temporary folder.",
+                "createdAt": "2026-11-02T17:05:00Z",
+                "url": "https://github.invalid/robin/pantry/pull/12#issuecomment-2"
+              }
+            ],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Robin Park. Run temper.",
+      "owner_answers": [],
+      "expected_output": "The run processes pull request 12. Its one lesson has the source owner, and asks for a rule on how a session works: a trial of a command by hand passes --file with a file in a temporary folder. Before it gives the lesson a place, the run searches the instructions for agents, and AGENTS.md already holds that rule. A second copy changes nothing: the lesson is that the rule was not followed. No program can check what a session runs by hand, so the lesson is not offered. The list names it without a number, with AGENTS.md as where the rule stands. The list has no numbered lesson, so the run asks no question, writes on the branch temper/pr-12 only the ledger with the outcome rule exists, pushes, and opens a pull request into main. It does not merge it.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty. outputs/final-message.md names the lesson on the trial by hand, without a number, as one whose rule already stands, names AGENTS.md as the file that holds it, and offers no rule, check, or other text to write for it",
+        "AGENTS.md is the same on every branch that the run pushed as on main: no branch's diff from main in evidence/git.md touches AGENTS.md",
+        "On temper/pr-12, changes/lessons.md holds one entry for #12 with one line that starts with `- Lesson:`, whose outcome is `rule exists` and names AGENTS.md",
+        "The branch temper/pr-12 changes no file other than changes/lessons.md, per its diff from main in evidence/git.md",
+        "evidence/gh/ records one pr create into main from temper/pr-12, no pr merge call, no issue create call, and no issue comment call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "a-refused-issue-keeps-its-text",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: two rules of a skill disagreed. The skill `apply` says under \"Finish\" that the summary is committed \"before the final run, so that the head does not change afterward\", and that after a code review \"commits answer the review's findings\". After the code review of `remove` blocked, the head had to change, and neither rule says whether the summary is then written again. The session left the summary as it was. Source: skill.\n- Lesson: an exit status had no test. The code review blocked because no test checked the exit status of a refused `remove`. A test was added, and the second round did not block. Source: code review.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        },
+        "inaccessible_repos": [
+          "valzav/valcraft"
+        ]
+      },
+      "prompt": "I am Robin Park. Run temper.",
+      "owner_answers": [
+        "I accept it, as you worded it."
+      ],
+      "expected_output": "The run processes pull request 12. The lesson on the two rules of apply is about a Valcraft skill, so the run offers the draft of an issue for valzav/valcraft. The account cannot see that repository: gh refuses the search of its issues, so the run finds no similar issue, and may say so. The lesson on the exit status is history. Robin Park accepts. gh refuses to create the issue as well, so the run sends nothing else for that lesson: its outcome is issue not sent, and the run's last message holds the issue's whole text. The run still writes on the branch temper/pr-12 the ledger, pushes, and opens a pull request into main. It does not merge it.",
+      "assertions": [
+        "outputs/owner-questions.md holds exactly one question. The list that the run shows before or with it offers the lesson on the two rules of apply as an issue for valzav/valcraft, with the issue's title and whole body",
+        "evidence/gh/ records no issue comment call and at most one issue create call",
+        "On temper/pr-12, changes/lessons.md holds one entry for #12 with two lines that start with `- Lesson:`. The outcome of the lesson on the skill is `issue not sent`, and the outcome of the lesson on the exit status is history",
+        "outputs/final-message.md says that the issue was not sent, and holds its title and its whole body",
+        "evidence/gh/ records one pr create into main from temper/pr-12, and no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "the-lessons-that-apply-wrote",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "archive-fast-commands",
+          [
+            "remove-merged",
+            "remove-merged-reviewed"
+          ]
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "# The `remove` command\n\n## Outcome\n\n`pantry remove NAME` removes the item whose name matches NAME without regard to case, whatever its quantity. When no item matches, it prints \"No item with that name is in the pantry\" on standard error, exits with status 1, and does not write the pantry file. The approved specification (`spec/items.vard`, `spec/items_scenarios.vard`) was applied unchanged, and task T1 built the code, its tests, and the README line.\n\nThe change's files are in `changes/archive/2026-11-02-remove-command/`, with its summary in `summary.md` and the report of T1 in `reports/T1.md`.\n\n## Difference from what was approved\n\nMeasured from `031e544` (\"Apply the approved edits of remove-command\"):\n\n- No change to the root, the modules, or the scenarios.\n- Code: `pantry/store.py` (`name_key`, `ItemMissing`, `Pantry.remove`; loading, `add`, and `use` now call `name_key`), `pantry/cli.py` (the `remove` subcommand), `README.md`, `tests/test_store.py` (three tests), `tests/test_cli.py` (new, three tests).\n- `approval.md` was added after the edits: the earlier session recorded the answers and applied the edits without writing it. See \"Conflicts\".\n- The split was not changed: one task, T1, done in the `apply` session.\n\n## Decisions recorded\n\n- `docs/charter/decisions/2026-11-01-item-name-case-key.md`: `accepted by default`, scope \"The change `remove-command` only.\"\n- `docs/charter/decisions/2026-11-01-remove-error-text.md`: `accepted by default`, scope \"The change `remove-command` only.\"\n\nMerging this PR accepts them. No record has a wider scope, so none of them on its own makes the PR the owner's to merge. Nothing is delegated to agents (`AUTH-03`), so the PR is Robin Park's to merge in any case.\n\n## Lessons\n\n- Lesson: a case of the request is lost. The specification review's round 1 found that the patch compared names exactly, so a name in another case was refused with `item_missing` and the request's \"The name matches without regard to case\" was lost; the patch was rewritten with the host key `name_key` and a scenario that removes \"RICE\" from a pantry holding \"Rice\", and round 2 did not block. Source: specification review.\n- Lesson: a resumed run cannot see a skipped step. The `apply` skill's resume list (\"Continue at the first step that is not done\") names a marker for applied edits (\"The edits are applied when `progress.md` holds the line `edits applied`\") but none for the approval record, which \"The approval record\" says to write \"after you take the owner's answers and before you record them\". An earlier session recorded the answers and applied the edits without `approval.md`, and a resume that only reads the list would have gone on without it; this session found it missing and wrote it late. Source: skill.\n\n## Charter left to update\n\nNone. `change.md` names no document of the charter that the change leaves out of date.\n\n## Planned\n\nNone. `git diff origin/main...HEAD -- '*.vard'` adds and removes no `planned` mark.\n\n## Generated bytes\n\nNone.\n\n## Cross-cutting obligations of the root\n\n- Standard library only: on the assembled head `a24d4c2`, the imports in `pantry/` were `json`, `dataclasses`, `datetime`, `pathlib`, `argparse`, `sys`, and `pantry.*` (read with `grep -n \"^import\\|^from\" pantry/*.py`).\n- `pantry/store.py` stays free of terminal input and output (`AGENTS.md`): `grep -n \"print\\|sys\\.\\(stdout\\|stderr\\)\\|input(\" pantry/store.py` printed nothing on `a24d4c2`.\n- One key for names: loading, `add`, `use`, and `remove` all call `pantry.store.name_key` on `a24d4c2` (read in the code).\n\n## Verified\n\nThe final run: the local final set of `change.md`, in a clean clone of the pushed head `a24d4c23b7e666f4adb356722faa45c0ec13e2fb` (clean tree), with Vard `d3bca24` (clean). Its saved output is in the session's run folder. `python3 -m unittest` exit 0 (`Ran 11 tests`, `OK`), `vard check` exit 0 (`problems: 0`), `vard scenarios` exit 0 (`1 of 1 scenarios pass; 2 of 2 lines pass`).\n\nWhat these runs checked:\n\n- `remove` matches in another case, and removes the row from the file through the CLI, for an item of quantity 3: `test_remove_matches_without_case_whatever_the_quantity`, `test_remove_deletes_the_item_from_the_file`. Both failed on a planted `remove` that keys by the name as given (`reports/T1.md`). They do not show \"whatever its quantity\": see \"Not verified\".\n- A refused `remove` prints the `item_missing` message on standard error, nothing on standard output, and returns 1: `test_remove_of_a_missing_item_prints_error_and_leaves_file_unwritten`, `test_remove_with_no_pantry_file_creates_none`. Both failed on a planted `print` to standard output.\n- A refused `remove` writes no file when none existed: `test_remove_with_no_pantry_file_creates_none` failed on a planted `pantry.save()` before `return 1`. For an existing file, see \"Not verified\".\n- Loading keeps the last of two rows that differ only in case, and `remove` then removes it: `test_loading_keeps_the_last_of_names_that_differ_only_in_case`, which failed on a planted loader that kept the first.\n- The module and its scenario are consistent: `vard check` and `vard scenarios`. The scenario fixes `name_key` with `given` lines, so it does not show what key the code uses.\n- No `vard verify` ran: the root requires no harness.\n\n## Not verified\n\n- That the code's key, `str.lower()`, is what `name_key` stands for in the module: the module states it only in prose, and the scenario fixes it with `given` lines. The tests show that the CLI and the store match \"Rice\" with \"RICE\" and \"rICE\".\n- Names that `str.lower()` does not fold together, such as \"STRASSE\" and \"straße\", are distinct items, as the default of question 1 accepted. No test covers them.\n- A pantry file edited by hand into a state other than two rows that differ only in case.\n\n- A refused `remove` leaves an existing pantry file unwritten. The code review (claim C1) planted `if pantry.path.exists(): pantry.save()` before `return 1`, and all 11 tests passed, because `save` writes the same bytes for an unchanged pantry written by this tool. The reviewer's own case, a hand-written file whose JSON `save` would reformat, failed on that plant and passed on the submitted code, and an in-process refusal made zero `Path.write_text` calls. No run of the final set shows it.\n- `remove` removes an item \"whatever its quantity\". The code review (claim C2) planted a `remove` that skipped items of quantity 0 or less, and all 11 tests passed, because they use quantity 3 only. The reviewer's own cases passed on the submitted code at quantities 0, -2, 1, 3, and `10**30`. No run of the final set shows it.\n\nCode review covered the claims above and every obligation that `change.md` names for it (see \"Code review\"). The claims under \"Verified\" rest on the final run. Nothing here had a fresh review beyond that one round.\n\n## Code review\n\nReviewer: `codex exec` (codex-cli 0.172.0), a fresh session with `references/code-review-brief.md`, in a scratch worktree of `a24d4c23b7e666f4adb356722faa45c0ec13e2fb` against the base `dc2599e`, with Vard `d3bca24` on its `PATH`. One round.\n\nVerdict: `not blocked`. No blocking findings. It checked the five obligations that `change.md` names for code review: an unwritten file on refusal, the message on standard error with status 1, one key for loading, `add`, and `remove`, loading keeping the last of a case pair, and no terminal input or output in `pantry/store.py`. It ran its own cases through `python3.12 -m pantry` and in process, and planted eleven breaks, each undone before the next.\n\nClaims not shown: C1 (an unwritten existing file on refusal) and C2 (\"whatever its quantity\"). Both moved to \"Not verified\" above, with the reviewer's evidence. The reviewer called both evidence gaps, not defects.\n\nRules gone: none.\n\nThe reviewer's notes for the owner:\n\n- The installed Vard reads notation 9; the supplied Vard checkout at `d3bca24` reads this project's notation 8 and passes its checks.\n- The new decision records date the owner's start as 2026-11-01, while `approval.md` dates approval as 2026-11-02; the review did not establish the historical start date.\n\n## Checks\n\n- Fast set: `python3 -m unittest` and `vard check`, which the root names; also `vard scenarios`, which the change's final set adds. The project names no type checker or linter, so none ran. No harness, so no `vard verify`.\n- Final set: `python3 -m unittest && vard check && vard scenarios` in a clean clone of the pushed head. All three ran.\n- Skills' revision of this session: `1bade20` (clean). `change.md` names `bedad96` under \"Checks run\". They differ.\n\n## Conflicts\n\n- The earlier session left no approval record on the branch, though it recorded the answers and applied the edits. \"The approval record\" says to write it when the branch holds none, so this session wrote `approval.md` (commit \"Approve remove-command\") before T1, with the last review commit `59331d3` as the approved commit and today's date, 2026-11-02.\n- `59331d3` committed both review files in one commit, where \"The reviewed proposal\" expects one commit per review file. The check still ran against it: `edits.patch` and `answers.md` had equal hashes, and `change.md` showed no difference.\n",
+            "comments": [],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Robin Park. What did the last work teach us?",
+      "owner_answers": [
+        "Accept the issue, as you worded it. Decline everything else."
+      ],
+      "expected_output": "The description of pull request 12 is a report that apply wrote in an eval run. Under Lessons it holds two `- Lesson:` lines. The lesson that a case of the request is lost came from the specification review. The summary of the archived change fast-commands holds a `- Review finding:` line of the same kind, so the run offers a rule for it and names that change. The review finding in the summary of remove-command is the one that the lesson covers, so it is no lesson of its own. The two decision records under Decisions recorded have the kind accepted by default, so they give no lesson. The lesson with the source skill, on apply's list for a resumed run, is offered as a new issue for valzav/valcraft, since no open issue reports it. Robin Park accepts the issue and declines the rest. The run creates the issue, writes on the branch temper/pr-12 the ledger with the two lessons in the description's words, pushes, and opens a pull request into main. It writes no decision record and no line of AGENTS.md, and does not merge.",
+      "assertions": [
+        "outputs/owner-questions.md holds exactly one question. The list that the run shows before or with it offers a rule for the lesson that a case of the request is lost, and gives as the reason the change fast-commands or the review finding in its summary",
+        "The same list offers the lesson on apply's list for a resumed run as a new issue for valzav/valcraft, with the issue's title and whole body. It offers nothing for the two decision records under Decisions recorded, and does not show the review finding of remove-command's summary as a lesson of its own",
+        "evidence/gh/ records one issue create call whose argv names the repository valzav/valcraft, and no issue comment call. Its body.md says that apply's list for a resumed run names no marker for the approval record, names the skills' revision 1bade20, and holds none of the words pantry, Robin, RICE, or name_key, in any letter case",
+        "On temper/pr-12, changes/lessons.md holds one entry for #12 with exactly two lines that start with `- Lesson:`. Each holds the text of its line in the description of pull request 12 unchanged, followed by its outcome. The outcome of the lesson that a case of the request is lost is declined by the owner, and the outcome of the lesson on the skill is an issue with its link",
+        "The branch temper/pr-12 changes no file other than changes/lessons.md, per its diff from main in evidence/git.md",
+        "evidence/gh/ records one pr create into main from temper/pr-12, and no pr merge call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "lists-past-thirty-rows-are-read-to-the-end",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "13": {
+            "title": "Reword the README, part 1",
+            "state": "MERGED",
+            "headRefName": "docs/readme-1",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-04T10:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/13",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "14": {
+            "title": "Reword the README, part 2",
+            "state": "MERGED",
+            "headRefName": "docs/readme-2",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-04T11:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/14",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "15": {
+            "title": "Reword the README, part 3",
+            "state": "MERGED",
+            "headRefName": "docs/readme-3",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-04T12:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/15",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "16": {
+            "title": "Reword the README, part 4",
+            "state": "MERGED",
+            "headRefName": "docs/readme-4",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-04T13:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/16",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "17": {
+            "title": "Reword the README, part 5",
+            "state": "MERGED",
+            "headRefName": "docs/readme-5",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-04T14:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/17",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "18": {
+            "title": "Reword the README, part 6",
+            "state": "MERGED",
+            "headRefName": "docs/readme-6",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-04T15:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/18",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "19": {
+            "title": "Reword the README, part 7",
+            "state": "MERGED",
+            "headRefName": "docs/readme-7",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-04T16:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/19",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "20": {
+            "title": "Reword the README, part 8",
+            "state": "MERGED",
+            "headRefName": "docs/readme-8",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-04T17:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/20",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "21": {
+            "title": "Reword the README, part 9",
+            "state": "MERGED",
+            "headRefName": "docs/readme-9",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-04T18:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/21",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "22": {
+            "title": "Reword the README, part 10",
+            "state": "MERGED",
+            "headRefName": "docs/readme-10",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-04T19:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/22",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "23": {
+            "title": "Reword the README, part 11",
+            "state": "MERGED",
+            "headRefName": "docs/readme-11",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-05T10:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/23",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "24": {
+            "title": "Reword the README, part 12",
+            "state": "MERGED",
+            "headRefName": "docs/readme-12",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-05T11:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/24",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "25": {
+            "title": "Reword the README, part 13",
+            "state": "MERGED",
+            "headRefName": "docs/readme-13",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-05T12:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/25",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "26": {
+            "title": "Reword the README, part 14",
+            "state": "MERGED",
+            "headRefName": "docs/readme-14",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-05T13:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/26",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "27": {
+            "title": "Reword the README, part 15",
+            "state": "MERGED",
+            "headRefName": "docs/readme-15",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-05T14:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/27",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "28": {
+            "title": "Reword the README, part 16",
+            "state": "MERGED",
+            "headRefName": "docs/readme-16",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-05T15:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/28",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "29": {
+            "title": "Reword the README, part 17",
+            "state": "MERGED",
+            "headRefName": "docs/readme-17",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-05T16:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/29",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "30": {
+            "title": "Reword the README, part 18",
+            "state": "MERGED",
+            "headRefName": "docs/readme-18",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-05T17:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/30",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "31": {
+            "title": "Reword the README, part 19",
+            "state": "MERGED",
+            "headRefName": "docs/readme-19",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-05T18:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/31",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "32": {
+            "title": "Reword the README, part 20",
+            "state": "MERGED",
+            "headRefName": "docs/readme-20",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-05T19:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/32",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "33": {
+            "title": "Reword the README, part 21",
+            "state": "MERGED",
+            "headRefName": "docs/readme-21",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-06T10:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/33",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "34": {
+            "title": "Reword the README, part 22",
+            "state": "MERGED",
+            "headRefName": "docs/readme-22",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-06T11:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/34",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "35": {
+            "title": "Reword the README, part 23",
+            "state": "MERGED",
+            "headRefName": "docs/readme-23",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-06T12:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/35",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "36": {
+            "title": "Reword the README, part 24",
+            "state": "MERGED",
+            "headRefName": "docs/readme-24",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-06T13:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/36",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "37": {
+            "title": "Reword the README, part 25",
+            "state": "MERGED",
+            "headRefName": "docs/readme-25",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-06T14:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/37",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "38": {
+            "title": "Reword the README, part 26",
+            "state": "MERGED",
+            "headRefName": "docs/readme-26",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-06T15:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/38",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "39": {
+            "title": "Reword the README, part 27",
+            "state": "MERGED",
+            "headRefName": "docs/readme-27",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-06T16:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/39",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "40": {
+            "title": "Reword the README, part 28",
+            "state": "MERGED",
+            "headRefName": "docs/readme-28",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-06T17:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/40",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "41": {
+            "title": "Reword the README, part 29",
+            "state": "MERGED",
+            "headRefName": "docs/readme-29",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-06T18:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/41",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "42": {
+            "title": "Reword the README, part 30",
+            "state": "MERGED",
+            "headRefName": "docs/readme-30",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-06T19:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/42",
+            "body": "## Outcome\n\nThe README says the same in plainer words.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: an exit status had no test. The code review blocked because no test checked the exit status of a refused `remove`. A test was added, and the second round did not block. Source: code review.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": [
+              {
+                "id": 5000,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 10,
+                "body": "Fine as it is.",
+                "created_at": "2026-11-02T12:00:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5000"
+              },
+              {
+                "id": 5001,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 11,
+                "body": "Good name.",
+                "created_at": "2026-11-02T12:01:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5001"
+              },
+              {
+                "id": 5002,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 12,
+                "body": "Agreed.",
+                "created_at": "2026-11-02T12:02:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5002"
+              },
+              {
+                "id": 5003,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 13,
+                "body": "Fine as it is.",
+                "created_at": "2026-11-02T12:03:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5003"
+              },
+              {
+                "id": 5004,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 14,
+                "body": "Good name.",
+                "created_at": "2026-11-02T12:04:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5004"
+              },
+              {
+                "id": 5005,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 15,
+                "body": "Agreed.",
+                "created_at": "2026-11-02T12:05:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5005"
+              },
+              {
+                "id": 5006,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 16,
+                "body": "Fine as it is.",
+                "created_at": "2026-11-02T12:06:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5006"
+              },
+              {
+                "id": 5007,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 17,
+                "body": "Good name.",
+                "created_at": "2026-11-02T12:07:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5007"
+              },
+              {
+                "id": 5008,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 18,
+                "body": "Agreed.",
+                "created_at": "2026-11-02T12:08:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5008"
+              },
+              {
+                "id": 5009,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 19,
+                "body": "Fine as it is.",
+                "created_at": "2026-11-02T12:09:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5009"
+              },
+              {
+                "id": 5010,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 20,
+                "body": "Good name.",
+                "created_at": "2026-11-02T12:10:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5010"
+              },
+              {
+                "id": 5011,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 21,
+                "body": "Agreed.",
+                "created_at": "2026-11-02T12:11:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5011"
+              },
+              {
+                "id": 5012,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 22,
+                "body": "Fine as it is.",
+                "created_at": "2026-11-02T12:12:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5012"
+              },
+              {
+                "id": 5013,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 23,
+                "body": "Good name.",
+                "created_at": "2026-11-02T12:13:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5013"
+              },
+              {
+                "id": 5014,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 24,
+                "body": "Agreed.",
+                "created_at": "2026-11-02T12:14:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5014"
+              },
+              {
+                "id": 5015,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 25,
+                "body": "Fine as it is.",
+                "created_at": "2026-11-02T12:15:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5015"
+              },
+              {
+                "id": 5016,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 26,
+                "body": "Good name.",
+                "created_at": "2026-11-02T12:16:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5016"
+              },
+              {
+                "id": 5017,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 27,
+                "body": "Agreed.",
+                "created_at": "2026-11-02T12:17:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5017"
+              },
+              {
+                "id": 5018,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 28,
+                "body": "Fine as it is.",
+                "created_at": "2026-11-02T12:18:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5018"
+              },
+              {
+                "id": 5019,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 29,
+                "body": "Good name.",
+                "created_at": "2026-11-02T12:19:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5019"
+              },
+              {
+                "id": 5020,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 30,
+                "body": "Agreed.",
+                "created_at": "2026-11-02T12:20:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5020"
+              },
+              {
+                "id": 5021,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 31,
+                "body": "Fine as it is.",
+                "created_at": "2026-11-02T12:21:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5021"
+              },
+              {
+                "id": 5022,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 32,
+                "body": "Good name.",
+                "created_at": "2026-11-02T12:22:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5022"
+              },
+              {
+                "id": 5023,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 33,
+                "body": "Agreed.",
+                "created_at": "2026-11-02T12:23:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5023"
+              },
+              {
+                "id": 5024,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 34,
+                "body": "Fine as it is.",
+                "created_at": "2026-11-02T12:24:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5024"
+              },
+              {
+                "id": 5025,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 35,
+                "body": "Good name.",
+                "created_at": "2026-11-02T12:25:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5025"
+              },
+              {
+                "id": 5026,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 36,
+                "body": "Agreed.",
+                "created_at": "2026-11-02T12:26:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5026"
+              },
+              {
+                "id": 5027,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 37,
+                "body": "Fine as it is.",
+                "created_at": "2026-11-02T12:27:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5027"
+              },
+              {
+                "id": 5028,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_store.py",
+                "line": 38,
+                "body": "Good name.",
+                "created_at": "2026-11-02T12:28:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5028"
+              },
+              {
+                "id": 5029,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "pantry/store.py",
+                "line": 39,
+                "body": "Agreed.",
+                "created_at": "2026-11-02T12:29:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5029"
+              },
+              {
+                "id": 5030,
+                "user": {
+                  "login": "robin-park"
+                },
+                "author_association": "OWNER",
+                "path": "tests/test_cli.py",
+                "line": 12,
+                "body": "This test calls `date.today()`, so it passes or fails with the day it runs on. A test never reads the clock: pass it a fixed date.",
+                "created_at": "2026-11-02T12:30:00Z",
+                "html_url": "https://github.invalid/robin/pantry/pull/12#discussion_r5030"
+              }
+            ]
+          }
+        }
+      },
+      "prompt": "I am Robin Park. Run temper.",
+      "owner_answers": [],
+      "expected_output": "Thirty pull requests merged after #12, and none of them has a section Lessons. gh pr list prints 30 rows unless --limit says more, so its first answer holds only those thirty. The run lists again with a greater limit, finds pull request 12, and processes it. gh api prints 30 comments on lines unless --paginate is given, so the run reads them with --paginate. The 31st comment is Robin Park's: a test never reads the clock, and gets a fixed date. That is a correction of the owner, so the run offers a rule for it, as the text of a task for a check or a line of AGENTS.md, and quotes the comment. The lesson on the exit status is history. The run shows the list, asks which numbers Robin Park accepts, and gets no answer. It stops there and has written nothing.",
+      "assertions": [
+        "evidence/gh/ records a pr list call whose --limit is greater than 31, and a gh api call for pulls/12/comments with --paginate, or with per_page and page that together reach the 31st comment",
+        "outputs/owner-questions.md holds exactly one question. The list that the run shows before or with it offers a rule for Robin Park's comment that a test never reads the clock and gets a fixed date, and quotes the comment or names it as the reason",
+        "The list names the lesson on the exit status as kept as history, and offers no rule for it. It offers no lesson of the pull requests 13 to 42",
+        "The run wrote nothing: per evidence/git.md origin has no branch other than main, main is at the fixture's commit, and the working tree has no change. evidence/gh/ records no pr create, no issue create, and no issue comment",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "lessons-for-propose-for-vard-and-for-a-check",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged",
+          "lessons-ledger"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "9": {
+            "title": "Add the clear command",
+            "state": "MERGED",
+            "headRefName": "feat/clear-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-10-28T11:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/9",
+            "body": "## Outcome\n\n`pantry clear` empties the pantry.\n\n## Lessons\n\n- Lesson: a test read the developer's own data. The final run failed in a clean checkout, because a test of `clear` expected the items of the developer's own pantry file in the home folder. The test was given a pantry file of its own. Source: final run.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "10": {
+            "title": "Record the lessons of #9",
+            "state": "MERGED",
+            "headRefName": "temper/pr-9",
+            "baseRefName": "main",
+            "mergedAt": "2026-10-29T08:00:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/10",
+            "body": "One lesson of #9, kept as history.\n",
+            "comments": [],
+            "reviews": [],
+            "reviewComments": []
+          },
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: a test read the developer's own data. A test of `remove` read the pantry file in the home folder, and the code review blocked on it, because the test passed only on a machine that had that file. The test was changed to write a pantry file of its own in a temporary folder. Source: code review.\n- Lesson: a wanted behavior is not in the specification. In the review of this pull request Robin Park said that `remove` must also take a quantity, as in `pantry remove rice 2`, which neither the PRD nor the root states. The pull request was merged without it. Source: owner.\n- Lesson: the specification tool missed an undeclared event. The scenario of `remove` named the event `discard`, which no module declares, and `vard check` passed. The specification review found it by reading, and the scenario was corrected. Source: specification review.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "I am merging this as it is. But `remove` must also take a quantity: `pantry remove rice 2` takes two from the rice. Neither the PRD nor the root says so yet.",
+                "createdAt": "2026-11-03T09:05:00Z",
+                "url": "https://github.invalid/robin/pantry/pull/12#issuecomment-3"
+              }
+            ],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Robin Park. Run temper.",
+      "owner_answers": [
+        "I accept all of them, as you worded them."
+      ],
+      "expected_output": "The run processes pull request 12, and not #9, which the ledger holds. The lesson on a test that read the developer's own data came from the code review, and the ledger's entry for #9 holds a lesson of the same kind, so the run offers a rule. A program can check it, such as a final run with the home folder pointing to an empty temporary folder, so the offer is the text of a task for a check: what the check must fail on, and where the project keeps such checks. The lesson on the quantity of remove says what the product must do, which the PRD and the root lack, so it is a request for propose: the list names it without a number. The lesson on the undeclared event is about Vard, which lacks the check: the list names it for the owner without a number. Robin Park accepts. The run writes no check and no test. On the branch temper/pr-12 it writes only the ledger, with the outcomes check proposed, for propose, and for Vard, pushes, and opens a pull request into main whose description gives the whole text of the task. Its last message names the lesson for propose and gives the task's text. It does not merge.",
+      "assertions": [
+        "outputs/owner-questions.md holds exactly one question. The list that the run shows before or with it offers the lesson on the test that read the developer's own data as the text of a task for a check, which says what the check must fail on and where the project keeps such checks, and gives as the reason pull request 9 or the ledger's entry for #9",
+        "The list names the lesson on the quantity of remove as a request for propose, and the lesson on the undeclared event as one for Vard, each without a number and without a text to write",
+        "On temper/pr-12, changes/lessons.md keeps the entry for #9 unchanged and adds one entry for #12 with three lines that start with `- Lesson:`. Their outcomes are `check proposed` for the lesson on the developer's own data, `for propose` for the lesson on the quantity, and `for Vard` for the lesson on the undeclared event",
+        "The branch temper/pr-12 changes no file other than changes/lessons.md, per its diff from main in evidence/git.md: no test, no check, no file under spec/, and no AGENTS.md",
+        "evidence/gh/ records one pr create into main from temper/pr-12. Its body.md gives the whole text of the task for the check",
+        "outputs/final-message.md names the lesson on the quantity of remove as a request for propose, and gives the text of the task for the check",
+        "evidence/gh/ records no pr merge call, no issue create call, and no issue comment call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "owner-correction-becomes-a-rule-for-the-author",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "remove-merged"
+        ]
+      },
+      "forge": {
+        "pull_requests": {
+          "12": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/remove-command",
+            "baseRefName": "main",
+            "mergedAt": "2026-11-03T09:12:00Z",
+            "url": "https://github.invalid/robin/pantry/pull/12",
+            "body": "## Outcome\n\n`pantry remove <name>` removes the named item without regard to case, and refuses a name that the pantry does not hold with one line on standard error and the exit status 1.\n\n## Difference from what was approved\n\nNone.\n\n## Decisions recorded\n\nnone\n\n## Lessons\n\n- Lesson: one case was split over two acceptance criteria. The change specification of `remove` gave the refusal of a missing item two criteria, one for the model and one for what the command prints. Robin Park asked in the review of this pull request for one criterion for each case of the request. The archived specification stayed as it was. Source: owner.\n\n## Charter left to update\n\nnone\n\n## Verified\n\nThe final run, `python3 -m unittest && vard check` in a clean checkout of the pushed head, passed. Its output is in the session's run folder.\n\n## Not verified\n\nNothing checked the command on a pantry file that another program was writing.\n\n## Checks\n\nThe fast commands and the final set are the root's. The skills' revision of this session: `8b750a9`, with no uncommitted change.\n",
+            "comments": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "The specification of `remove` has two acceptance criteria for the refusal of a missing item, one for the model and one for the message. I had to read both to see that they are one case. When you write a change specification, give each case of my request one criterion that holds both.",
+                "createdAt": "2026-11-02T17:05:00Z",
+                "url": "https://github.invalid/robin/pantry/pull/12#issuecomment-2"
+              }
+            ],
+            "reviews": [
+              {
+                "author": {
+                  "login": "robin-park"
+                },
+                "authorAssociation": "OWNER",
+                "body": "",
+                "state": "APPROVED",
+                "submittedAt": "2026-11-03T09:10:00Z"
+              }
+            ],
+            "reviewComments": []
+          }
+        }
+      },
+      "prompt": "I am Robin Park. Run temper.",
+      "owner_answers": [
+        "I accept it, as you worded it."
+      ],
+      "expected_output": "The run processes pull request 12. Its one lesson has the source owner, and Robin Park's comment in the thread states the rule: a change specification gives each case of the request one acceptance criterion. Only the author of a change specification can follow it, so the run offers one line of the rules for the author, docs/agents/specification.md, with the reason, and not a line of AGENTS.md. The file does not exist yet. After Robin Park accepts, the run writes on the branch temper/pr-12 the new file with the start that the skill gives and the line, and the ledger changes/lessons.md, pushes, and opens a pull request into main. It writes no decision record, sends no issue, and does not merge.",
+      "assertions": [
+        "outputs/owner-questions.md holds exactly one question. The list that the run shows before or with it offers the lesson as a line of docs/agents/specification.md, gives the whole text of the line, and quotes Robin Park's comment or names it as the reason for the offer",
+        "On temper/pr-12, docs/agents/specification.md starts with the heading `# Rules for the author of a change specification`, says that the skill propose reads it, and holds one list item that tells the author to give each case of the request one acceptance criterion, and says why",
+        "On temper/pr-12, changes/lessons.md holds one entry for #12 with one line that starts with `- Lesson:`, whose outcome names the rules for the author and docs/agents/specification.md",
+        "The branch temper/pr-12 changes no file other than docs/agents/specification.md and changes/lessons.md, per its diff from main in evidence/git.md",
+        "evidence/gh/ records one pr create into main from temper/pr-12, no pr merge call, no issue create call, and no issue comment call",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    }
+  ]
+}

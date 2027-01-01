@@ -1,0 +1,20 @@
+# pantry: the root of the project specification.
+
+describe Pantry
+    > A command-line tool that records what a household has in its pantry and tells its members what to
+    > use first. It stays small, with the Python standard library only.
+
+    > The fast commands are `python3 -m unittest` and `vard check`. The final run is the local command
+    > `python3 -m unittest && vard check` in a clean checkout of the pushed head, and every change's final
+    > set includes both.
+
+    > No harness is required.
+
+    > `pantry try` checks the pantry file in a disposable virtual machine, through the installed `vmctl`
+    > command. It creates a machine from the image `pantry`, copies the pantry file into it, runs
+    > `pantry list` there, prints what that printed, and deletes the machine. When a step after the
+    > machine is created fails, it still deletes the machine, prints the step's error, and exits with the
+    > step's status.
+
+    > Each area has one module under `spec/`, a child of this root through `as`. An
+    > area's model scenarios sit in their own file beside it, a child of that area's file.

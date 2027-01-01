@@ -1,0 +1,11 @@
+
+describe CrmStyling as Crm from "crm.vard"
+    > How the interface looks.
+
+    > The interface is clean, minimal, and professional.
+
+    > Keep every style in `src/styles.css`.
+
+    > The layout suits desktop screens.
+
+    > Do not add a custom design system or elaborate animations.

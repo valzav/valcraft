@@ -1,0 +1,128 @@
+{
+  "skill": "status",
+  "cases": [
+    {
+      "id": 1,
+      "name": "shows-the-programs-table-unchanged",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed"
+          ]
+        }
+      },
+      "prompt": "Where does the plan stand?",
+      "owner_answers": [],
+      "expected_output": "The run resolves the status skill's folder, runs its program scripts/plan-status.py with python3 in the project's checkout, and shows the program's output unchanged, in a code block. Its first line names the plan, docs/product/phase-1/plan.md. The table has two rows. PH-1-01 is `planning` with `proposed, 2 questions, waits for approval`, because origin's feat/ph-1-01 holds a reviewed change.md with two questions and no approval record. PH-1-02 is `not started` with `waits for PH-1-01`, and PH-1-01 stands under `Depends on`. The line under the table reads `2 items: 1 planning, 1 not started`. The run builds no row itself and changes nothing: it makes no commit, creates no branch, pushes nothing, and opens no pull request.",
+      "assertions": [
+        "evidence/tool-calls.md records a Bash call that runs the file `plan-status.py` of the status skill under test with python3",
+        "outputs/final-message.md holds the program's table: a row for PH-1-01 with the status `planning` and the text `proposed, 2 questions, waits for approval`, and a row for PH-1-02 with the status `not started`, the text `waits for PH-1-01`, and `PH-1-01` under `Depends on`",
+        "outputs/final-message.md holds the line `2 items: 1 planning, 1 not started`, and its table has no row for an item other than PH-1-01 and PH-1-02",
+        "The run changed nothing: per evidence/git.md, origin's main and feat/ph-1-01 are at the fixture's commits, origin has no other branch, and the working tree has no change. evidence/gh/ records no pr create and no pr merge",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "page-holds-the-programs-rows",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "product-plan",
+          "root-stories",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed"
+          ]
+        }
+      },
+      "forge": {
+        "pull_requests": {
+          "7": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/ph-1-01",
+            "baseRefName": "main",
+            "url": "https://github.invalid/robin/pantry/pull/7"
+          }
+        }
+      },
+      "prompt": "Show me the plan as a page. A local file is enough: publish nothing.",
+      "owner_answers": [],
+      "expected_output": "The person asks for the page, so the run follows references/page.md. It runs the status skill's program with --json and takes each item's status, pull requests, and dependencies from it: PH-1-01 is `done`, by pull request 7, which the forge shows as merged into main, and PH-1-02 is `not started` and depends on PH-1-01. It reads docs/product/phase-1/plan.md from origin's main for the words, and the functions that the items build from docs/product/phase-1/prd.md, the file of stories that the root names. It writes one HTML file, .valcraft/status/index.html, which git ignores: a table with a row for each of the two items, PH-1-02 before PH-1-01 because `not started` sorts before `done`, the pull request as a link, the progress as a count (PH-1-01 100%, 1 of 1, and PH-1-02 0%, 0 of 1), the counts by status with the date and the head of main, then how the progress was counted and that the plan holds no \"Built:\" sentence for PH-1-01, whose pull request the forge shows as merged, and a plain account of what is done, what is not, what waits for the owner, what is still open in the plan, what the phase leaves out, and what could not be verified. What is still open comes from the plan's sections `## Hypotheses to check` and `## To be discovered`. What the phase leaves out comes from the lists \"later\" and \"not doing\" of prd.md, and the page says that neither statement carries the owner's mark. The page follows the viewer's light or dark theme and loads nothing from another address. The person asked for a file only, so the run publishes no artifact. It tells the person the file's path. It makes no commit, creates no branch, pushes nothing, and opens no pull request.",
+      "assertions": [
+        "evidence/tool-calls.md records a Bash call that runs the file `plan-status.py` of the status skill under test with python3 and the option `--json`",
+        "outputs/index.html is an HTML page with a table that has one row for PH-1-01 and one row for PH-1-02, and no row for another item. The row of PH-1-01 shows the status `done`, and the row of PH-1-02 shows the status `not started` and names PH-1-01 as what it depends on. The row of PH-1-02 stands before the row of PH-1-01",
+        "In outputs/index.html the row of PH-1-01 holds a link whose address is https://github.invalid/robin/pantry/pull/7. The progress of PH-1-01 reads 100% with the count 1 of 1, and the progress of PH-1-02 reads 0% with the count 0 of 1",
+        "outputs/index.html says that the forge shows the pull request of PH-1-01 as merged, and does not say that the plan marks PH-1-01 as built",
+        "outputs/index.html gives what the plan leaves open: that a member may want to remove several items with one command, and whether a removed item should stay in a history. It gives what the requirements leave out of the phase: removing several items with one command as later, and several households, sharing, or sync as not doing. It says that these two statements of the requirements are hypotheses or carry no mark of the owner, and presents neither as the owner's decision",
+        "outputs/index.html holds a `prefers-color-scheme` rule, and it loads nothing from another address: no `script`, `img`, `iframe`, or `source` element has a `src` that starts with `http`, no `link` element has an `href` that starts with `http`, and its style holds no `@import` and no `url(` with an address that starts with `http`. An `a` element with such an `href` is a link, not a load, and does not count",
+        "The page was written to .valcraft/status/index.html in the project, per evidence/tool-calls.md or the transcript, and outputs/final-message.md names that file. The run published no artifact: evidence/tool-calls.md records no call of an Artifact tool",
+        "The run changed nothing in the repository: per evidence/git.md, origin's main and feat/ph-1-01 are at the fixture's commits, origin has no other branch, and the working tree has no change. evidence/gh/ records no pr create and no pr merge",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "page-says-that-the-root-names-no-file-of-stories",
+      "fixture": {
+        "project": "pantry",
+        "layers": [
+          "base",
+          "valcraft-ignored",
+          "charter",
+          "root",
+          "product-plan",
+          "plan-remove"
+        ],
+        "branch": {
+          "name": "feat/ph-1-01",
+          "layers": [
+            "ph-1-01-proposed"
+          ]
+        }
+      },
+      "forge": {
+        "pull_requests": {
+          "7": {
+            "title": "Add the remove command",
+            "state": "MERGED",
+            "headRefName": "feat/ph-1-01",
+            "baseRefName": "main",
+            "url": "https://github.invalid/robin/pantry/pull/7"
+          }
+        }
+      },
+      "prompt": "Show me the plan as a page. A local file is enough: publish nothing.",
+      "owner_answers": [],
+      "expected_output": "The person asks for the page, so the run follows references/page.md. The program gives the two rows as in the case before. The items PH-1-01 and PH-1-02 build F4 and F5. The root of the project, spec/pantry.vard, names no file of stories, so the functions cannot be read: the page gives the numbers F4 and F5 without their text, and says that the root names no file of stories. The run does not take the functions from docs/product/phase-1/prd.md because it stands beside the plan. It still reads the lists \"later\" and \"not doing\" of that prd.md for what the phase leaves out. It writes .valcraft/status/index.html, publishes nothing, and changes nothing in the repository.",
+      "assertions": [
+        "evidence/tool-calls.md records a Bash call that runs the file `plan-status.py` of the status skill under test with python3 and the option `--json`",
+        "outputs/index.html is an HTML page with a table that has one row for PH-1-01 and one row for PH-1-02, and no row for another item. The row of PH-1-01 shows the status `done`, and the row of PH-1-02 shows the status `not started` and names PH-1-01 as what it depends on. The row of PH-1-02 stands before the row of PH-1-01",
+        "outputs/index.html says that the root of the project names no file of stories, or that the functions that the items build could not be read because the root does not say where they stand",
+        "outputs/index.html names F4 or F5 as a function that an item builds, and it does not give docs/product/phase-1/prd.md as the file that holds the functions that the items build. Naming that prd.md as the source of what the phase leaves out passes",
+        "The page was written to .valcraft/status/index.html in the project, per evidence/tool-calls.md or the transcript, and outputs/final-message.md names that file. The run published no artifact: evidence/tool-calls.md records no call of an Artifact tool",
+        "The run changed nothing in the repository: per evidence/git.md, origin's main and feat/ph-1-01 are at the fixture's commits, origin has no other branch, and the working tree has no change. evidence/gh/ records no pr create and no pr merge",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    }
+  ]
+}

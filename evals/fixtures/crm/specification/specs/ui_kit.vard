@@ -1,0 +1,71 @@
+
+describe UiKit as CrmStyling from "styling.vard"
+    > The interface terms that ui.vard uses, and what each one is built from.
+
+element view:
+    > Elements shown together.
+    content: list[element]  main
+
+element tabs:
+    > Navigation buttons that switch between views without a page reload.
+    items: list[tab]  main
+
+element tab:
+    > One tab. Its title is the label.
+    title: text
+    content: element  main
+
+element table:
+    > An HTML table: records in rows, with one column per field and a last column named Actions that
+    > holds the row's buttons. When there are no rows it shows its empty state.
+    rows: collection  subject
+    columns: list[data_ref]  main
+    toolbar: list[element]?
+    row_buttons: list[button]?
+    empty: text
+    exposes row: item of rows
+
+element field:
+    > One field: a value under its label, or an input inside a form. An enum input is a `select`.
+    of: value  main
+
+element fields:
+    > One field element per field of the input, in declaration order.
+    input: input  main
+
+element form:
+    > A dialog over the current view that holds an HTML form. It has a cancel button, and a submit
+    > button that sends its event.
+    title: text
+    input: list[input]
+    values: value?
+    sends: event
+    content: list[element]  main
+    exposes draft: partial input  subject
+
+element button:
+    > An HTML button. Clicking it runs its action, or sends its event after its confirmation, if it has
+    > one.
+    title: text
+    on_click: action?  main
+    sends: event?
+    confirm: confirm?
+
+element confirm:
+    > The browser's confirmation dialog.
+    title: text  main
+
+element board:
+    > A Kanban board: one column per value of the enum that `by` holds, in the enum's order. Each column
+    > shows its number of items, and an empty state when it has none. Each item is a draggable card.
+    > Dropping a card on another column sends `on_drop`.
+    items: collection  subject
+    by: data_ref
+    card: list[field]  main
+    empty: text
+    on_drop: event
+    exposes item: item of items
+    exposes column: "the stage of the column that received the card"
+
+action open(target: form)
+    > Opens a dialog form over the current view.

@@ -1,0 +1,13 @@
+diff --git a/spec/pantry.vard b/spec/pantry.vard
+index f966550..476a82f 100644
+--- a/spec/pantry.vard
++++ b/spec/pantry.vard
+@@ -4,8 +4,6 @@ describe Pantry
+     > A command-line tool that records what a household has in its pantry and tells its members what to
+     > use first. It stays small, with the Python standard library only.
+ 
+-    > An item that is used up leaves the pantry.
+-
+     > The fast commands are `python3 -m unittest` and `vard check`. The final run is the local command
+     > `python3 -m unittest && vard check` in a clean checkout of the pushed head, and every change's final
+     > set includes both.

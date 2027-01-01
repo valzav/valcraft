@@ -1,0 +1,63 @@
+
+from "ui_kit.vard" import UiKit, view, tabs, tab, table, fields, form, button, board, open
+
+describe CrmScreens as CrmActions from "actions.vard"
+    > The screens, tied to the events they send.
+
+rule codes:
+    board_field_not_in_table, label "The field that a board groups by is not a column of a table"
+
+requires:
+    all b: board:
+        some(t: table where b.by in t.columns)
+    else board_field_not_in_table
+
+view Workspace:
+    > Start from `src/App.tsx` and `src/main.tsx`.
+    tabs:
+        tab customers "Customers": CustomerTable
+        tab pipeline "Pipeline": PipelineBoard
+    button "Reset data":
+        sends: reset_customers()
+
+table CustomerTable:
+    > Start from `src/components/CustomerTable.tsx`.
+    rows: customers
+    columns:
+        name
+        company
+        email
+        phone
+        stage
+    toolbar: button "Add customer", on_click open NewCustomerForm
+    row_buttons:
+        button "Edit", on_click open EditCustomerForm(row)
+        button "Delete":
+            sends: delete_customer(row.id)
+            confirm: "Delete this customer?"
+    empty: "No customers yet."
+
+form NewCustomerForm:
+    > Start from `src/components/CustomerForm.tsx`.
+    title: "Add customer"
+    input: CustomerFields
+    fields CustomerFields
+    sends: create_customer(draft)
+
+form EditCustomerForm(c: Customer):
+    > Start from `src/components/CustomerForm.tsx`.
+    title: "Edit customer"
+    input: CustomerFields
+    values: c
+    fields CustomerFields
+    sends: update_customer(c.id, draft)
+
+board PipelineBoard:
+    > Start from `src/components/KanbanBoard.tsx`, with cards in `src/components/CustomerCard.tsx`.
+    items: customers
+    by: stage
+    card:
+        name
+        company
+    empty: "No customers"
+    on_drop: move_customer(item.id, column)
