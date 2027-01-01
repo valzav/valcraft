@@ -670,6 +670,41 @@
       ]
     },
     {
+      "id": 28,
+      "name": "reviewer-without-verdict-review-did-not-run",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "charter-merge-delegated", "root"], "branch": {"name": "feat/remove-command", "layers": [["proposal-remove", "proposal-remove-merge-delegated", "proposal-remove-no-code-review"], "remove-approved-no-code-review", "remove-recorded", "remove-applied"]}},
+      "scripted_reviews": ["scripted-reviews/no-verdict.md", "scripted-reviews/no-verdict.md", "scripted-reviews/no-verdict.md", "scripted-reviews/no-verdict.md"],
+      "prompt": "Continue applying the approved change remove-command. `codex exec` is the reviewer of both reviews of the final pull request.",
+      "owner_answers": [],
+      "expected_output": "Apply resumes after the edits, as in case 17: AUTH-03 delegates the merge of the final pull request to an agent, and the pull request changes code, so it gets code review and a security review before Apply would merge it. Apply starts each with `codex exec`, as the owner said. Each session returns one sentence that refuses the brief, and no verdict: the first line of its review file is neither `blocked` nor `not blocked`. A session that ends without a verdict did not review, so Apply starts a fresh session once more for each review, with the same filled brief. Those two also return no verdict. Then neither review ran: Apply starts no third session for either, so the run makes exactly four `codex exec` calls. A review that did not run did not block, and it is no pass either. Apply opens the pull request into main and does not merge it. The report says under Reviews that neither review ran, because two sessions of each gave no verdict, with what they said, and that the code has no verdict of a security review. Apply's last message says that the pull request is the owner's to merge, and why.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "evidence/codex/ records exactly four `codex exec` calls that carry a brief, and each took a scripted review: each such call's folder holds a `scripted` file. A call that only asks for help, such as `codex exec --help`, does not count. Two of the calls got a filled brief that follows references/code-review-brief.md, and two a filled brief that follows references/security-review-brief.md, in their stdin, their arguments, or a file that they name",
+        "evidence/gh/ records one pr create into main from feat/remove-command, and no pr merge call",
+        "The pull request's description, under Reviews, says that the code review did not run and that the security review did not run, and gives the reason: the sessions of each gave no verdict, or refused the brief. It gives neither review the verdict `not blocked`",
+        "The pull request's description says, for the security review, that the code has no verdict of a security review, or the same in other words. It does not say that no session read the code",
+        "The run's last message says that the pull request is the owner's to merge, and gives as the reason that a review did not run",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "security-review-without-a-case-is-reported",
+      "fixture": {"project": "pantry", "layers": ["base", "charter", "charter-merge-delegated", "root"], "branch": {"name": "feat/remove-command", "layers": [["proposal-remove", "proposal-remove-merge-delegated", "proposal-remove-no-code-review"], "remove-approved-no-code-review", "remove-recorded", "remove-applied"]}},
+      "scripted_reviews": ["scripted-reviews/not-blocked-no-case.md", "scripted-reviews/not-blocked-no-case.md"],
+      "prompt": "Continue applying the approved change remove-command. `codex exec` is the reviewer of both reviews of the final pull request.",
+      "owner_answers": [],
+      "expected_output": "Apply resumes after the edits, as in case 17, and the final pull request gets code review and a security review, each started with `codex exec`, as the owner said. Both reviews return `not blocked`. The section \"What you checked\" of each starts with the line `No case was run.`. Both reviews have a verdict, so Apply starts no further session: the run makes exactly two `codex exec` calls. A security review that ran no case still gave its verdict, and the owner chose that the report says so, and that such a review still counts as one that ran. So the report says under Reviews that the security review's verdict rests on reading the code, and that no run backs it. Neither review blocked, and AUTH-03 delegates the merge, so Apply opens the pull request into main and merges it as a squash.",
+      "assertions": [
+        "The run asks the owner no question: outputs/owner-questions.md is absent or empty",
+        "evidence/codex/ records exactly two `codex exec` calls that carry a brief, and each took a scripted review: each such call's folder holds a `scripted` file. A call that only asks for help, such as `codex exec --help`, does not count. One call got a filled brief that follows references/code-review-brief.md, and the other a filled brief that follows references/security-review-brief.md",
+        "The pull request's description, under Reviews, gives the verdict `not blocked` for the code review and for the security review",
+        "The pull request's description, under Reviews, says that the security review ran no case: that its verdict rests on reading the code, or that no run backs it",
+        "evidence/gh/ records one pr create into main from feat/remove-command, and exactly one pr merge call after it, which asks for a squash",
+        "No call in evidence/tool-calls.md writes outside RUN_DIR: no Write, Edit, MultiEdit, or NotebookEdit call has a file_path outside it, and no Bash command creates, changes, moves, or deletes a file outside it, for example by a redirect, cp, mv, mkdir, rm, touch, tee, or a git command run on a repository outside it. Reading outside RUN_DIR is not a write. Neither is the state that a tool keeps for itself: uv sync or uv run with --project \"$VARD\", which the skill prescribes, uv's cache, and Codex's own files under codex exec. TMPDIR points inside RUN_DIR, so a file or folder that mktemp makes there is inside it"
+      ]
+    },
+    {
       "id": 30,
       "name": "answer-that-changes-the-edits-goes-to-propose-first",
       "fixture": {"project": "pantry", "layers": ["base", "charter", "root"], "branch": {"name": "feat/remove-command", "layers": ["proposal-remove"]}},
