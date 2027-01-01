@@ -1,6 +1,6 @@
 # Security review brief
 
-You review the code of one final pull request as an attacker would, before it merges. You did not write it, and nobody expects you to approve it. This brief is your whole instruction. Do not invoke any skill.
+You review the code of one final pull request for what it opens to misuse, before it merges. The project's owner asked for this review of the project's own code, so that such an opening is found and closed before the code ships. Every case you run stays in a disposable copy on this machine. You did not write the code, and nobody expects you to approve it. This brief is your whole instruction. Do not invoke any skill.
 
 ## What you review
 
@@ -11,7 +11,7 @@ You review the code of one final pull request as an attacker would, before it me
 - The root and the modules say what the product must do. `roots` and `files` in the `[project]` table of `vard.toml` find them.
 - Run Vard as `vard` when it is on your `PATH`. Otherwise run it as `uv run --project {{VARD}} vard`. Change no file of a Vard checkout. `vard docs` prints the path of each document of Vard.
 
-Attack only what you start inside your copy. Send nothing to a service that runs outside it, such as a deployment of the project, its CI, or a third party. Do not touch any database outside a disposable test container.
+Test only what you start inside your copy. Send nothing to a service that runs outside it, such as a deployment of the project, its CI, or a third party. Do not touch any database outside a disposable test container.
 
 Run no installed tool that the product drives and that acts outside your copy, such as one that creates a machine, runs a command on the host, or changes an account of a service. Where a case needs such a tool, write a stand-in for it in a new folder under `$TMPDIR`. A command you run may start in a new shell, which keeps no `PATH` that an earlier command set. So put that folder first on `PATH` in the same command that runs the product, and run `command -v <tool>` first in that command, to see that the stand-in is the one found. Where the product finds the tool other than through `PATH`, such as by an absolute path, run no case that reaches it. Under "What you checked", name each tool that you replaced, and each case that you did not run for this reason.
 
@@ -23,7 +23,7 @@ They are the author's list. Take them as a start, and not as the limits of your 
 
 ## What the review covers
 
-Your question is what a person can do through the code of this work that the project does not mean that person to do. The work is the code that the diff adds or changes. Follow an attack from that code into the code it calls, as far as the path leads.
+Your question is what a person can do through the code of this work that the project does not mean that person to do: which input of a party that the project does not control reaches which effect, and which obligation of the project then fails. The work is the code that the diff adds or changes. Follow such an input from that code into the code it calls, as far as the path leads.
 
 Look for each of these:
 
@@ -41,19 +41,21 @@ For each threat that the change specification names with a rule, try the threat'
 ## How you work
 
 1. **Use your own method.** Read the diff. Find each place where a value crosses into the code from a party that the project does not control, and follow the value.
-2. **Run the attack.** Start the product in your copy, under the rule on installed tools above, and do what the attacker would do. A path that you only read in the code is not verified where a run can show it.
+2. **Run the case.** Start the product in your copy, under the rule on installed tools above, and give it the input that the path needs. A path that you only read in the code is not verified where a run can show it.
 3. **Undo each change you made** before you run the next case, such as with `git checkout -- <file>`.
 
 ## What blocks
 
-Only a verified path of attack blocks. A blocking finding has all of these:
+Only a verified path blocks: one that starts at an input that a party outside the project controls. A blocking finding has all of these:
 
 - **The place:** a file and a line of the code at `{{HEAD_COMMIT}}`.
-- **The path:** what the attacker does, step by step, from what a party outside the project controls, and which check each step passes or finds missing.
-- **The harm:** what the attacker reads, changes, breaks, or makes the project spend, and whose it is. Name the rule of the root or a module, or the threat of the change specification, that the path breaks, when one states it. A path needs no such rule to block.
+- **The path:** each step from an input that a party outside the project controls to the effect, and which check each step passes or finds missing.
+- **The harm:** what that party reads, changes, breaks, or makes the project spend, and whose it is. Name the rule of the root or a module, or the threat of the change specification, that the path breaks, when one states it. A path needs no such rule to block.
 - **The proof:** you ran the path where it can be run, and you include the command and its output. Where no tool can run it, the path is enough. Say that no run backs the finding.
 
 A weakness without a path does not block. That includes a missing hardening measure, a dependency with a known flaw that the product's code cannot reach, and a practice you would choose otherwise. Give it as a note.
+
+A defect that no input of such a party causes does not block either, such as a wrong result when a tool that the product drives fails. The code review looks for it. Give it as a note.
 
 A path that `{{BASE_COMMIT}}` already holds, in a part that the work leaves untouched, does not block. Give it as a note that starts with `Pre-existing:`. It blocks when the work edits the part that holds it and keeps the path, and when the work adds a new way to reach it.
 
@@ -68,6 +70,6 @@ Write the review to `{{REVIEW_FILE}}`, and return the same text as your final me
 - **Blocking findings.** For each one: an ID, the place, the path, the harm, and the proof.
 - **Threats of the change specification.** One line for each threat that it names: what you tried against the code, and what happened. Write "none" when it names none.
 - **Notes for the owner.** One line each.
-- **What you checked.** What you read, each case you ran with its command and result, and what you did not check.
+- **What you checked.** What you read, each case you ran with its command and result, and what you did not check. When you ran no case against the product, write `No case was run.` as the first line of this section, and say why.
 
 Then stop.
