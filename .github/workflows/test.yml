@@ -1,0 +1,43 @@
+name: test
+
+# A pull request is the only way into main, and the ruleset of main requires its branch to be up to
+# date. So the tree that a merge makes is the tree that this run tested, and a push to main runs nothing.
+# Put no path filter here: the check is required, and a skipped workflow would block the merge.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # Ubuntu 26.04 has no build of Python 3.9 for actions/setup-python.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          # The last version is the default, `python`.
+          python-version: |
+            3.9
+            3.13
+
+      - name: All tests, on Python 3.13
+        run: python -m unittest discover tests
+
+      # The README promises Python 3.9 for these programs. The eval harness needs a newer Python.
+      - name: Tests of the plugin's programs, on Python 3.9
+        if: ${{ !cancelled() }}
+        run: >-
+          python3.9 -m unittest
+          tests/test_audit_scripts.py
+          tests/test_claim.py
+          tests/test_hc_wait.py
+          tests/test_plan_status.py
