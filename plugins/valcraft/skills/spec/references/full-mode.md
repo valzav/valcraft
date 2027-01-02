@@ -22,7 +22,7 @@ Read this only in the full mode. It is the order of the work, from the first que
    - Run `vard scenarios --json`, and read the result of each journey, as "Checks" of `propose` says.
    - Run `vard journeys`, and read the plan of each journey, as "The start and the place" says.
    - Change no module to shorten a way. The modules state what the code does. Report in the description each way that the plan shows as long, and each step that it marks `unserved`, with your judgement: a gap of the interface, or a limit of the plan.
-   - Ask the owner about all the journeys together. Show each journey in full, with its result, and with each difference from the order of its map and the refusal that Vard printed for the map's order. Ask whether its order and its checks are the ones that the owner means. The question has no default: wait for the answers, and make the edit that each one asks for.
+   - Ask the owner about all the journeys together. Show each journey in full, with its result, and with each difference from the order of its map and the refusal of the map's order. Ask whether its order and its checks are the ones that the owner means. The question has no default: wait for the answers, and make the edit that each one asks for.
    - Run "Checks" of `../SKILL.md` again.
 
 ## Review by area

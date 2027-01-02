@@ -58,7 +58,7 @@ No module requires anything that the code does not do, and no module must change
 
 ## Journeys
 
-Copied from `specs/journeys.vard` with the patch applied. Both journeys read these `let` lines:
+Copied from `specs/journeys.vard` with the patch applied. The first journey reads `card`, and the second reads `lost` and `active`:
 
 ```vard
 let card = CustomerFields(name: "Ada Lovelace", company: "Analytical Engines", email: "ada@example.com", phone: "+1 555 0100", stage: "prospect")

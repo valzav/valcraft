@@ -1084,6 +1084,8 @@ def plan_before(
         title = "vard journeys on the base, with these journey files of the target: "
         title += ", ".join(copied) or "none"
         r = journeys_run(root, vard, env)
+        while r.returncode and take_out_failing(root, copied, r.stderr):
+            r = journeys_run(root, vard, env)
         read = set(copied)
         if r.returncode == 0:
             kept = json.loads(r.stdout)
@@ -1096,15 +1098,44 @@ def plan_before(
             r.stdout = json.dumps(kept)
             r.stderr = ""
         section = journeys_section(r, title)
+        stated = {rel: (root / rel).read_text() for rel in copied}
+        taken_out = [
+            title
+            for file, title in sorted(others)
+            if file in copied and f'journey "{title}"' not in stated[file]
+        ]
+        unread = [
+            rel for rel in copied if rel not in read and "\njourney " in stated[rel]
+        ]
         for reason, missing in (
+            ("Taken out at a term that the base lacks", taken_out),
             ("Not copied", [rel for rel in files if rel not in copied]),
-            ("Not read by the base's `[project]`", sorted(set(copied) - read)),
+            ("Not read by the base's `[project]`", unread),
         ):
             if missing:
                 section += (
                     f"\n{reason}, so without a plan before: {', '.join(missing)}\n"
                 )
         return "\n".join([*sections, section])
+
+
+def take_out_failing(root: Path, copied: list[str], report: str) -> bool:
+    """Blank each journey, `let`, and `given` of the copied files that Vard's report names, so
+    that the other journeys keep their lines. Say whether anything was blanked."""
+    changed = False
+    for rel in copied:
+        path = root / rel
+        lines = path.read_text().split("\n")
+        tops = [i for i, line in enumerate(lines) if line and line[0] not in " #"]
+        for number in re.findall(rf"{re.escape(rel)}:(\d+):", report):
+            top = max((i for i in tops if i < int(number)), default=None)
+            if top is None or not re.match(r"(journey|let|given)\b", lines[top]):
+                continue
+            end = min((i for i in tops if i > top), default=len(lines))
+            lines[top:end] = [""] * (end - top)
+            changed = True
+        path.write_text("\n".join(lines))
+    return changed
 
 
 def without_values(plan: dict, journey: dict) -> tuple:
