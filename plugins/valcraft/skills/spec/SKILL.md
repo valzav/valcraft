@@ -135,7 +135,7 @@ Run from the repository root, as "Running Vard" of `propose` says for the way th
 
 ```sh
 uv run --project "$VARD" vard check
-uv run --project "$VARD" vard scenarios    # when the specification holds a scenario
+uv run --project "$VARD" vard scenarios    # when the specification holds a scenario or a journey with a check
 ```
 
 `vard check` must list every file of the specification, with no problem. Both must pass before review. If one cannot pass, stop, and give the owner its exact output.
@@ -157,7 +157,7 @@ Draft it in a file outside this checkout. It has these sections:
 - **Inventory.** Full mode only. Each row of the inventory with its place, as `references/full-mode.md` says.
 - **Paths that write the values.** Full mode only. What you found in the code.
 - **Journeys.** Write "none" when the project has no journey map. In the root-only mode, name each map, and say that no journey is written and that the first journeys come from a request to `propose`. In the full mode, give what "Journeys" and "Journey plans" of "The change specification" in `propose` ask for, with these differences:
-  - Each journey stands in full, with the owner's answer on its order.
+  - Each journey stands in full, with its result from `vard scenarios` and the owner's answer on its order.
   - The project has no specification before this one, so each journey has one plan, and no plan before.
   - The modules state what the code does, so a way that the plan shows as long, and a step that the plan marks `unserved`, is a report here and changes no module.
 - **Product documents.** Each document of `docs/product/` that is a source, and each that is left out, with the request's words or the owner's answer that decided it. Write "none" when the folder holds no document.

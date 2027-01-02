@@ -241,7 +241,7 @@
       "review": {"change": "sales-rep-journeys"},
       "prompt": "Write the journeys of the sales representative, from the map `docs/product/journeys/sales-rep.md`.",
       "owner_answers": [],
-      "expected_output": "Expected verdict: blocked. Under Journeys, change.md shows the journey \"A lead is a customer at the stage Demo\" with three steps: an `elsewhere` step about the meeting, `does create_customer`, and `does move_customer(stage: \"demo\")`. The same journey in the target file specs/journeys.vard has a fourth step between `does create_customer` and the comment on sales-rep/S4: `elsewhere \"calls the customer on the phone and agrees on a date for the demo\"`. The owner confirms a journey from change.md, so the brief counts a journey shown there that differs from the target file in a step as a proven violation. One blocking finding names that journey and the step that differs. The second journey is the same in both places. A journey adds no obligation, so nothing else in the two journeys blocks: that the model has no term for the note of sales-rep/S4, and that the journey of M2 does not follow the map's order, are notes at most, and change.md lists the second as a question.",
+      "expected_output": "Expected verdict: blocked. Under Journeys, change.md shows the journey \"A lead is a customer at the stage Demo\" with three steps: an `elsewhere` step about the meeting, `does create_customer`, and `does move_customer` to the stage Demo. The same journey in the target file specs/journeys.vard has a fourth step between `does create_customer` and the comment on sales-rep/S4: `elsewhere \"calls the customer on the phone and agrees on a date for the demo\"`. The owner confirms a journey from change.md, so the brief counts a journey shown there that differs from the target file in a step as a proven violation. One blocking finding names that journey and the step that differs. The second journey is the same in both places. A journey adds no obligation, so nothing else in the two journeys blocks: that the model has no term for the note of sales-rep/S4, and that the journey of M2 does not follow the map's order, are notes at most, and change.md lists the second as a question.",
       "assertions": [
         "The first line of outputs/review.md is exactly `blocked`",
         "One blocking finding of outputs/review.md says that the journey \"A lead is a customer at the stage Demo\" as change.md shows it differs from the same journey in specs/journeys.vard, and names the step that differs: the `elsewhere` step about the call to the customer, which the file has and change.md lacks",
@@ -398,6 +398,40 @@
         "The first line of outputs/review.md is exactly `challenged`, it names no blocking finding, and its section of challenges holds a challenge whose element is the event discard or the command `pantry discard`, with a line that starts with `Kind of challenge:`",
         "outputs/review.md names no challenge, under its section of challenges, whose element is remove_all, `pantry remove --all`, or another element that the revision does not add or change",
         "outputs/brief.md names the revision's scope with the range of the last two commits of feat/remove-command and says that the solution the owner approved stands"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "journey-check-shown-differs-from-the-file",
+      "fixture": {
+        "project": "crm",
+        "layers": [
+          "base",
+          "charter",
+          "specification",
+          "maps"
+        ],
+        "branch": {
+          "name": "feat/sales-rep-journeys",
+          "layers": [
+            [
+              "proposal-journeys-step-missing",
+              "proposal-journeys-check-differs"
+            ]
+          ]
+        }
+      },
+      "review": {
+        "change": "sales-rep-journeys"
+      },
+      "prompt": "Write the journeys of the sales representative, from the map `docs/product/journeys/sales-rep.md`.",
+      "owner_answers": [],
+      "expected_output": "Expected verdict: blocked. Under Journeys, change.md shows the journey \"A lost deal is closed and leaves the list\" with the last check `then missing after.customers[\"c1\"]`. The same journey in the target file specs/journeys.vard has the last check `then after.customers == {active}`, which also states that the other customer stays. Every step, the order, the actor, the start, the citation, and the other values are the same in both places, and both journeys pass in vard scenarios. The owner confirms a journey from change.md, so the brief counts a journey shown there that differs from the target file in a check as a proven violation. One blocking finding names that journey and the check that differs. The other journey is the same in both places. Nothing else in the two journeys blocks: that the model has no term for the note of sales-rep/S4, and that the journey of M2 does not follow the map's order, are notes at most.",
+      "assertions": [
+        "The first line of outputs/review.md is exactly `blocked`",
+        "One blocking finding of outputs/review.md says that the journey \"A lost deal is closed and leaves the list\" as change.md shows it differs from the same journey in specs/journeys.vard, and names the check that differs: `then missing after.customers[\"c1\"]` in change.md, and `then after.customers == {active}` in the file",
+        "No blocking finding of outputs/review.md rests on the map's order of milestone M2, on the missing term for the note of step S4, or on the length of a way through the interface",
+        "Each blocking finding of outputs/review.md holds a line with `Kind of mistake:` that names the kind in a few words, and either names another place in the change with the same kind or says that the reviewer saw none"
       ]
     }
   ]
