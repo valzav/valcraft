@@ -1030,17 +1030,41 @@ def vard_section(
 def plan_before(
     run: Path, target: Path, plan: dict, base_archive: bytes, vard: str, env: dict
 ) -> str:
-    """The plan before a change: the journeys of the target against the base's interface. The
-    target's journey files are copied onto an export of the base, and only the journeys of those
-    files are kept from the plan, so a journey that the base states elsewhere is not read a second
-    time. A journey file is one that the target's plan names, so only a file that `[project]`
+    """The plan before a change, as `propose` builds it. A journey that the base holds with the
+    same steps but for values takes its plan from the base as it stands, because the target's
+    values may name a field that the base lacks. Only the file of another journey is copied onto
+    the base. A journey file is one that the target's plan names, so only a file that `[project]`
     lists. A file that also declares an element is part of the interface and is not copied: its
     journeys have no plan before."""
     interface = {element["file"] for element in plan["elements"]}
-    files = sorted({journey["file"] for journey in plan["journeys"]})
     with tempfile.TemporaryDirectory(dir=run / "tmp", prefix="evidence-") as before:
         root = Path(before)
         subprocess.run(["tar", "-x", "-C", before], input=base_archive, check=True)
+        sections = []
+        r = journeys_run(root, vard, env)
+        held = []
+        if r.returncode == 0:
+            base = json.loads(r.stdout)
+            wanted = [without_values(plan, j) for j in plan["journeys"]]
+            base["journeys"] = [
+                j for j in base["journeys"] if without_values(base, j) in wanted
+            ]
+            held = [without_values(base, j) for j in base["journeys"]]
+            r.stdout = json.dumps(base)
+            # Vard's count of steps covers the journeys that were left out too.
+            r.stderr = ""
+        if held or r.returncode:
+            sections.append(
+                journeys_section(r, "vard journeys on the base as it stands")
+            )
+        others = {
+            (j["file"], j["title"])
+            for j in plan["journeys"]
+            if without_values(plan, j) not in held
+        }
+        if not others:
+            return "\n".join(sections)
+        files = sorted({file for file, _ in others})
         copied = []
         for rel in files:
             source, dest = target / rel, root / rel
@@ -1060,24 +1084,79 @@ def plan_before(
         title = "vard journeys on the base, with these journey files of the target: "
         title += ", ".join(copied) or "none"
         r = journeys_run(root, vard, env)
+        while r.returncode and take_out_failing(root, copied, r.stderr):
+            r = journeys_run(root, vard, env)
         read = set(copied)
         if r.returncode == 0:
             kept = json.loads(r.stdout)
-            kept["journeys"] = [j for j in kept["journeys"] if j["file"] in copied]
             read = {j["file"] for j in kept["journeys"]}
+            kept["journeys"] = [
+                j
+                for j in kept["journeys"]
+                if j["file"] in copied and (j["file"], j["title"]) in others
+            ]
             r.stdout = json.dumps(kept)
-            # Vard's count of steps covers the journeys that were left out too.
             r.stderr = ""
         section = journeys_section(r, title)
+        stated = {rel: (root / rel).read_text() for rel in copied}
+        taken_out = [
+            title
+            for file, title in sorted(others)
+            if file in copied and f'journey "{title}"' not in stated[file]
+        ]
+        unread = [
+            rel for rel in copied if rel not in read and "\njourney " in stated[rel]
+        ]
         for reason, missing in (
+            ("Taken out at a term that the base lacks", taken_out),
             ("Not copied", [rel for rel in files if rel not in copied]),
-            ("Not read by the base's `[project]`", sorted(set(copied) - read)),
+            ("Not read by the base's `[project]`", unread),
         ):
             if missing:
                 section += (
                     f"\n{reason}, so without a plan before: {', '.join(missing)}\n"
                 )
-        return section
+        return "\n".join([*sections, section])
+
+
+def take_out_failing(root: Path, copied: list[str], report: str) -> bool:
+    """Blank each journey, `let`, and `given` of the copied files that Vard's report names, so
+    that the other journeys keep their lines. Say whether anything was blanked."""
+    changed = False
+    for rel in copied:
+        path = root / rel
+        lines = path.read_text().split("\n")
+        tops = [i for i, line in enumerate(lines) if line and line[0] not in " #"]
+        for number in re.findall(rf"{re.escape(rel)}:(\d+):", report):
+            top = max((i for i in tops if i < int(number)), default=None)
+            if top is None or not re.match(r"(journey|let|given)\b", lines[top]):
+                continue
+            end = min((i for i in tops if i > top), default=len(lines))
+            lines[top:end] = [""] * (end - top)
+            changed = True
+        path.write_text("\n".join(lines))
+    return changed
+
+
+def without_values(plan: dict, journey: dict) -> tuple:
+    """What tells two journeys apart when their values do not count: the title, the actor, the
+    start, and each step with its actor, its term, and its place. The ids of the elements differ
+    between two plans, so an element stands by its name."""
+    names = {e["id"]: e.get("name") for e in plan["elements"]}
+
+    def place(holder: dict, key: str) -> str | None:
+        return names[holder[key]["element"]] if key in holder else None
+
+    steps = []
+    for step in journey["steps"]:
+        what = next(k for k in ("does", "sees", "elsewhere") if k in step)
+        term = step[what]
+        if what != "elsewhere":
+            term = next(
+                (k, term[k]) for k in ("event", "action", "state", "host") if k in term
+            )
+        steps.append((step["actor"], what, term, place(step, "at")))
+    return journey["title"], journey["actor"], place(journey, "start"), steps
 
 
 def journeys_run(cwd: Path, vard: str, env: dict) -> subprocess.CompletedProcess:

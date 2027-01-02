@@ -5,6 +5,7 @@
   "specification": "Add the specification: the root and its modules",
   "maps": "Add the customer journey map of the sales representative",
   "proposal-journeys-step-missing": "Propose the journeys of the sales representative, before review",
+  "proposal-journeys-check-differs": "Propose the journeys of the sales representative, before review",
   "journeys": "Add the journeys of the sales representative",
   "exploration": "Add an exploration of the application by a browser to the final run",
   "proposal-card-email": "Propose card-email",

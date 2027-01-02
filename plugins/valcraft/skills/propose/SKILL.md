@@ -232,7 +232,7 @@ Section 12 of the notation gives the form of a journey. Write a journey in two c
 
 **Journey maps are hypotheses.** A map is not the owner's words, and no statement of a map adds a rule, an event, or a refusal to the root or a module: that takes the request or the owner's words. A field of a map with the line `_provenance: user-modified, <date>` under it is the owner's decision about the map. It decides nothing about what the product does, and it is not the owner's words: cite it under "Journeys" in `change.md`, and give it no row in the table of the owner's decisions.
 
-**One journey for one milestone.** A journey follows one milestone of a map whose last step has a touchpoint `in the product`. Its title names the milestone's outcome, and its last step reaches that outcome. Its first `>` line cites the milestone as `<map>/<milestone id>`. Follow the steps by their `next` links. A link into another map, `→ <map>/<step id>`, takes the journey there, so read every map before you write.
+**One journey for one milestone.** A journey follows one milestone of a map whose last step has a touchpoint `in the product`. Its title names the milestone's outcome, and its last step reaches that outcome. Its line `milestone "<map>/<milestone id>"` cites the milestone. Follow the steps by their `next` links. A link into another map, `→ <map>/<step id>`, takes the journey there, so read every map before you write.
 
 **From a step to its lines.** A step of a map gives one line or more. The model gives every name, because a map names no event.
 
@@ -243,7 +243,11 @@ Section 12 of the notation gives the form of a journey. Write a journey in two c
 - A wait gives the step of whoever ends it: `does NAME by ACTOR` when another actor of the model ends it, `elsewhere "TEXT"` when something outside the product ends it, and a `#` comment with a report, as above, when the product itself ends it and the model has no term.
 - A journey is one path. `failureMode`, `recoveryPath`, `emotion`, `painPoint`, `opportunity`, and `momentOfTruth` give no line.
 
-**The order.** Vard does not check that a step is admitted after the steps before it, so check it by reading: read the `requires` lines of each step's event against the state that the earlier steps leave. Where a map states an order that the model refuses, write the order that the model admits, and list the difference as a question for the owner. Its default is the order that the model admits. When a step that you moved carries the mark `user-modified`, the question names no default.
+**The values.** The model runs each new or changed journey, as section 12.3 of the notation says. So the journey states its `given` lines, the values of its steps, and at least one check. Its last check states the outcome that its title names, as far as the model's state can. Name a record once, in a `let` line.
+
+**The order.** `vard scenarios` runs the journey, and fails it at a step that the model refuses. Where a map states an order that the model refuses, run that order in a scratch copy, and quote the refusal. Then write the order that the model admits, and list the difference as a question for the owner. Its default is the order that the model admits. When a step that you moved carries the mark `user-modified`, the question names no default.
+
+**A journey that the model cannot run.** Leave the values out only where `vard check` refuses them, as for a journey over two roots. Check the order of a journey with the result `not run` by reading: read the `requires` lines of each step's event against the state that the earlier steps leave.
 
 **The file.** Journeys stand in a Vard file of their own beside the interface file, as its child through `as`. In a project with no interface file, the file is a child of the model's file.
 
@@ -252,7 +256,7 @@ Section 12 of the notation gives the form of a journey. Write a journey in two c
 - A journey names no start. The person then starts at the frame: the one declared element that no line places or opens, such as `app` of `WebUI`. Where the interface has no such element, or more than one, `from` names the declared element where the person starts.
 - Write no block `at` first. Run `vard journeys` in the worktree that holds your edits, and read the plan. Where the plan takes another element than the one that the map's step means, tell the steps apart by an argument. Write a block `at` only when no argument does.
 
-**The owner confirms each journey.** The order of a journey's steps is a decision on the product. "Journeys" in `change.md` shows each new or changed journey in full, and each one is a question for the owner, as "The change specification" says.
+**The owner confirms each journey.** The order of a journey's steps is a decision on the product, and so is what its checks state. A new journey is a question for the owner, and so is one that changes in more than its values, as "The change specification" says. The values are the arguments, the `given` lines, and the `let` lines.
 
 A journey adds no obligation, so it needs no task and no model scenario. A change that only adds or changes journeys has no tasks.
 
@@ -287,7 +291,7 @@ A request may say that the change is specification only, and name the item that 
 
 The rest of this skill applies, with these differences:
 
-- **Marks.** A planned mark with the named item's ID covers each declaration and each `>` line that the patch adds and that the code does not meet yet, wherever section 10.6 of the notation lets a mark stand. A new file whose every declaration the named item will build carries one mark, under its first description. What the notation gives no mark, such as a code or a host value, stands without one, and "Edits" names it. A model scenario needs no mark, and neither does a `let` that only scenarios read: section 10.6 says how Vard sets the scenarios of a planned event aside with their event.
+- **Marks.** A planned mark with the named item's ID covers each declaration and each `>` line that the patch adds and that the code does not meet yet, wherever section 10.6 of the notation lets a mark stand. A new file whose every declaration the named item will build carries one mark, under its first description. What the notation gives no mark, such as a code or a host value, stands without one, and "Edits" names it. A model scenario needs no mark, and neither does a `let` that only scenarios or journeys read: section 10.6 says how Vard sets the scenarios of a planned event aside with their event.
 - **Built declarations.** A declaration that the code implements states only what the code does today. The patch edits one only to state what the code already does, and "Edits" says where the code does it.
 - **A requirement that changes a built declaration.** State it as a new `rule "ID":` block with the mark, under the description of the file that holds the declaration. A new refusal of an event that the code implements is one, and so is a new line of a page that the code shows. The block's `>` lines name the declaration and say what it will do. A requirement that only prose can state, and that the code does not meet yet, is such a block too, in the root or the module where "Placement" puts it. The mark needs a declaration of its own, so the rule takes an ID though "Placement" would give it none. The ID goes away with the block, so cite it nowhere.
 - **Model scenarios.** Write them as for any change. At this step they are what proves the design, and `vard scenarios` runs the scenarios of a planned event.
@@ -313,16 +317,17 @@ The rest of this skill applies, with these differences:
   A criterion names "Code review" as its proof only where that section already lists the obligation: a criterion never adds one there by itself. A criterion binds nothing after the merge. What must hold for good is a rule of the root or a module, as "Placement" says.
 
   The intent and the criteria are yours, as a protective rule is. Ask no question for them. The owner reads them in this file, and starting `apply` accepts them with the rest.
-- **Questions for the owner.** Only the questions that the charter does not answer, one line each. Each names the default that starting `apply` without an answer accepts. A substantive edit the owner did not ask for, a conflict inside the charter, and a finding or a dispute that the review leaves open, as "Review" says, name no default, so `apply` stops until the owner answers them. Neither does a question that "Foreman's route" has you list with your recommendation: it gives the recommendation and says that the edits are written on it. Each question also carries a proposed scope for its answer: the later cases that the same answer would decide, or "this change only". `apply` records the answer with the scope the owner accepts, so that the charter answers the same question next time. Each new or changed journey gives one question: whether its order is the one that the owner means. Its default is the order as written, and its proposed scope is this change only. When `docs/charter/authority.md` names more than one authority, each question names the one it goes to. The section ends by naming `answers.md`, when the charter answered any question.
+- **Questions for the owner.** Only the questions that the charter does not answer, one line each. Each names the default that starting `apply` without an answer accepts. A substantive edit the owner did not ask for, a conflict inside the charter, and a finding or a dispute that the review leaves open, as "Review" says, name no default, so `apply` stops until the owner answers them. Neither does a question that "Foreman's route" has you list with your recommendation: it gives the recommendation and says that the edits are written on it. Each question also carries a proposed scope for its answer: the later cases that the same answer would decide, or "this change only". `apply` records the answer with the scope the owner accepts, so that the charter answers the same question next time. Each new journey gives one question, and so does each journey whose steps, their order or places, an actor, the start, a check, or a citation changed: whether its order and its checks are the ones that the owner means. Its default is the journey as written, and its proposed scope is this change only. A journey whose values alone changed gives no question. When `docs/charter/authority.md` names more than one authority, each question names the one it goes to. The section ends by naming `answers.md`, when the charter answered any question.
 - **Affected contracts.** The files, events, and interface elements the change touches, and the descendants of each edited file, because a parent's rules and imports bind them too. Name each document of the charter that the change will leave out of date, such as one that cites a rule the change removes. You do not edit it: `apply` passes it on in its report.
 - **Root conformity.** Each obligation the change adds or relies on, and why it holds afterward. Each obligation of the root that the change removes or loosens, with the owner's words or the `stable` decision that asks for it. Then a table of the owner's decisions: one row for each decision that `change.md` quotes in the owner's words, and one for each entry of `answers.md`. Beside each decision, name the rule of the target root or module that states it. When the decision says nothing of what the product does, give the reason instead, such as that it decides the scope of this change, the order of the work, or who approves. A task, or a document that a task writes, never stands there, as "The owner's decisions on the product" says.
 - **Edits.** What the patch does and why. Say where a module already requires something the code does not do, and where a module itself must change.
-- **Journeys.** Each new or changed journey in full, in a code block, as the target file states it: copy it from the file with the patch applied, because the owner confirms the journey from this text and the reviewer blocks when the two differ. Under each journey, give:
-  - the milestone that it follows, as `<map>/<milestone id>`;
+- **Journeys.** Each journey that gives a question, in full, in a code block, as the target file states it, with the file's `let` and `given` lines that it reads: copy it from the file with the patch applied, because the owner confirms the journey from this text and the reviewer blocks when the two differ. Under each journey, give:
   - each step whose field of the map carries the mark `user-modified`, with the mark;
-  - each difference from the order of the map, with the line of the model that refuses the map's order;
+  - each difference from the order of the map, with the refusal that Vard printed for the map's order, or the line of the model that refuses it when the journey did not run;
   - each step in the product that the model has no term for;
-  - the sentence that you checked the order by reading the model, and that nothing ran it.
+  - its result from `vard scenarios`, with the number of its steps that took no part. A journey that passes shows that the model admits its steps in this order with these values: claim no more. For the result `not run`, give Vard's reason, and say that you checked the order by reading.
+
+  Then list each journey whose values alone changed: its title, each value before and after, and its result.
 
   Write "none" when the change adds or changes no journey.
 - **Journey plans.** What `vard journeys` prints before and after the change, as "Checks" says how to run it. Give the journeys whose plan differs between the two runs, and each new or changed journey. For each of their steps, give the element that performs it, what the person leaves, and what the person enters, before and after. Name an element by its name, or by its kind and its title when it has no name. Give no totals and no judgement of length: the plan compares, and the owner judges.
@@ -415,25 +420,30 @@ uv run --project "$VARD" vard check
 uv run --project "$VARD" vard scenarios
 ```
 
-Both must pass before review. If one cannot pass, stop, and give the owner its exact output. `vard scenarios` applies when the target holds a scenario. Otherwise say that scenarios do not apply. `vard scenarios --mutate` is not required.
+Both must pass before review. If one cannot pass, stop, and give the owner its exact output. `vard scenarios` applies when the target holds a scenario or a journey with a check. Otherwise say that scenarios do not apply. `vard scenarios --mutate` is not required.
 
-When the target holds a journey, also run the plan of the journeys twice, and keep both files for "Journey plans":
+A journey that did not run has the mark `SKIP`, and the command still exits 0. So read the result of each new or changed journey from `vard scenarios --json`. An old journey without a check is not this change's work.
+
+When the target holds a journey, also run the plan of the journeys on the target and on the base, and keep the files for "Journey plans":
 
 ```sh
 uv run --project "$VARD" vard journeys -o "$tmp/after.json"    # still in the scratch copy with the edits
 base=$(mktemp -d)
 git -C /absolute/path/to/this/checkout archive <base commit> | tar -x -C "$base"    # the scratch copy is no repository
-# Copy each file that a journey of after.json names as its `file` from "$tmp" to the same path under "$base".
+(cd "$base" && uv run --project "$VARD" vard journeys -o "$base/before.json")    # the base as it stands
+# Only for a journey that takes no plan from before.json, as the list below says:
+# copy the journey's `file` from "$tmp" to the same path under "$base".
 # Do not copy a file that also declares an element: it is part of the interface.
-(cd "$base" && uv run --project "$VARD" vard journeys -o "$base/before.json")
+(cd "$base" && uv run --project "$VARD" vard journeys -o "$base/copied.json")
 ```
 
-`<base commit>` is the commit the feature branch started from. The second run reads the journeys of the target against the interface of the base, so that both plans read the same journeys.
+`<base commit>` is the commit the feature branch started from.
 
-- From `before.json`, read only the journeys whose `file` is a file that you copied. The base may state a journey in another file, such as a file that the change renames, and that journey is not the target's.
-- A journey of `after.json` that is not among them has no plan before. Say so in "Journey plans", with the reason: its file also declares an element, or `[project]` of the base does not list its file.
-- When the second run fails because a journey names a term that only the target has, take that journey out of the copy and run it again: that journey has no plan before.
-- When the change edits no interface file, only the first run is needed.
+- A journey that the base holds under the same title, with the same actor, start, steps, and places, but for values, takes its plan before from `before.json`. Do not copy it for its new values: they may name a field that the base lacks.
+- Each other journey takes its plan before from `copied.json`, which reads it against the interface of the base.
+- When the run on the copies fails at a term that only the target has, take each journey that reads the term out of the copy, with its `let` lines, and run again.
+- A journey that neither file gives has no plan before. Say so in "Journey plans", with the reason: it names a term that only the target has, its file also declares an element, or `[project]` of the base does not list its file.
+- When the change edits no interface file, only the run on the target is needed.
 
 The command exits 0 also when a step has no way, so read the plans and not the exit code.
 

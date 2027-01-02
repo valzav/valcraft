@@ -1,24 +1,35 @@
 diff --git a/specs/journeys.vard b/specs/journeys.vard
 new file mode 100644
-index 0000000..fe37f29
+index 0000000..d47a13e
 --- /dev/null
 +++ b/specs/journeys.vard
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,29 @@
 +
 +describe CrmJourneys as CrmScreens from "ui.vard"
 +    > The paths of a user through the screens, toward one outcome each.
 +
++let card = CustomerFields(name: "Ada Lovelace", company: "Analytical Engines", email: "ada@example.com", phone: "+1 555 0100", stage: "prospect")
++let lost = Customer(id: "c1", name: "Grace Hopper", company: "Compilers Inc", email: "grace@example.com", phone: "+1 555 0101", stage: "proposal")
++let active = Customer(id: "c2", name: "Alan Turing", company: "Bletchley", email: "alan@example.com", phone: "+1 555 0102", stage: "demo")
++
 +journey "A lead is a customer at the stage Demo" by user:
-+    > Follows `sales-rep/M1`.
++    milestone "sales-rep/M1"
++    > Starts with no customer.
 +    elsewhere "meets a lead at a trade fair and takes the lead's business card"
-+    does create_customer
++    does create_customer(input: card) as created:
++        given new_id == "c3"
 +    elsewhere "calls the customer on the phone and agrees on a date for the demo"
 +    # sales-rep/S4: writes a note of the call, with the agreed date, into the customer's record. The
 +    # model has no term for a note.
-+    does move_customer(stage: "demo")
++    does move_customer(id: created.new_id, stage: "demo"):
++        then after.customers["c3"].stage == "demo"
 +
 +journey "A lost deal is closed and leaves the list" by user:
-+    > Follows `sales-rep/M2`.
++    milestone "sales-rep/M2"
++    > Starts with the customer of the lost deal and one other customer.
++    given customers == {lost, active}
 +    elsewhere "learns from an email that the customer chose another supplier"
-+    does move_customer(stage: "closed")
-+    does delete_customer
++    does move_customer(id: "c1", stage: "closed"):
++        then after.customers["c1"].stage == "closed"
++    does delete_customer(id: "c1"):
++        then after.customers == {active}
